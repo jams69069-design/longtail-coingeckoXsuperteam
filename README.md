@@ -128,8 +128,8 @@ npm run dev
 
 Started on 1 December 2026, during the hackathon. It's written from scratch: it's not a reskin of the Builder Kit's RWA recipe, and no earlier code is reused.
 
-- [ ] CoinGecko client and NYSE session calendar
-- [ ] Off-Hours Gap Monitor: gap, parity and liquidity
+- [x] CoinGecko client and NYSE session calendar
+- [x] Off-Hours Gap Monitor: gap, parity and liquidity
 - [ ] Treasury Risk Score
 - [ ] Bulletins, cards and exports
 - [ ] Memo anchoring and Monday check track record
