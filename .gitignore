@@ -31,3 +31,7 @@ data/*
 *.njsproj
 *.sln
 *.sw?
+
+# Rust build caches
+.cargo-cache
+api-rs/target

@@ -1,0 +1,184 @@
+//! CoinGecko client with an in-memory TTL cache, endpoint capture for the
+//! recorder, and a replay mode that serves recorded responses for parity tests.
+//! The API key lives only here, read from the environment, and is never logged,
+//! returned or recorded.
+use std::{
+    collections::HashMap,
+    fmt,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+
+use jiff::Timestamp;
+use serde::Serialize;
+use serde_json::Value;
+
+use crate::{env, snapshots::iso};
+
+#[derive(Debug, Clone)]
+pub struct CgError {
+    pub status: Option<u16>,
+    pub message: String,
+    pub missing_key: bool,
+}
+
+impl CgError {
+    pub fn new(status: Option<u16>, message: impl Into<String>) -> Self {
+        Self { status, message: message.into(), missing_key: false }
+    }
+}
+
+impl fmt::Display for CgError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for CgError {}
+
+/// One recorded call, in the shape snapshots store under `endpoints[]`.
+#[derive(Serialize, Debug, Clone)]
+pub struct Endpoint {
+    pub path: String,
+    pub ok: bool,
+    pub cached: bool,
+    pub at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body: Option<Arc<Value>>,
+}
+
+enum Mode {
+    Live { http: reqwest::Client, key: Option<String>, header: &'static str },
+    Replay { responses: HashMap<String, Result<Arc<Value>, CgError>>, now_ms: i64 },
+}
+
+pub struct Cg {
+    origin: String,
+    mode: Mode,
+    cache: Mutex<HashMap<String, (Instant, Arc<Value>)>>,
+    capture: Mutex<Option<Vec<Endpoint>>>,
+}
+
+fn now_iso() -> String {
+    iso(Timestamp::now())
+}
+
+impl Cg {
+    pub fn origin_for_plan(demo: bool) -> &'static str {
+        if demo { "https://api.coingecko.com/api/v3" } else { "https://pro-api.coingecko.com/api/v3" }
+    }
+
+    /// Live client. The key is read from the environment; if it is missing the
+    /// client still builds and every uncached call fails with `missing_key`.
+    pub fn live() -> Self {
+        let demo = env::plan_is_demo();
+        let http = reqwest::Client::builder().timeout(Duration::from_secs(60)).build().expect("http client");
+        Self {
+            origin: Self::origin_for_plan(demo).to_string(),
+            mode: Mode::Live {
+                http,
+                key: env::api_key(),
+                header: if demo { "x-cg-demo-api-key" } else { "x-cg-pro-api-key" },
+            },
+            cache: Mutex::new(HashMap::new()),
+            capture: Mutex::new(None),
+        }
+    }
+
+    /// Replay client for tests: answers from recorded responses and uses a fixed clock.
+    pub fn replay(responses: HashMap<String, Result<Arc<Value>, CgError>>, now_ms: i64, origin: &str) -> Self {
+        Self {
+            origin: origin.to_string(),
+            mode: Mode::Replay { responses, now_ms },
+            cache: Mutex::new(HashMap::new()),
+            capture: Mutex::new(None),
+        }
+    }
+
+    pub fn origin(&self) -> &str {
+        &self.origin
+    }
+
+    pub fn now_ms(&self) -> i64 {
+        match &self.mode {
+            Mode::Replay { now_ms, .. } => *now_ms,
+            Mode::Live { .. } => SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64),
+        }
+    }
+
+    pub fn now_ts(&self) -> Timestamp {
+        Timestamp::from_millisecond(self.now_ms()).unwrap_or(Timestamp::UNIX_EPOCH)
+    }
+
+    pub fn begin_capture(&self) {
+        *self.capture.lock().unwrap() = Some(Vec::new());
+    }
+
+    pub fn end_capture(&self) -> Vec<Endpoint> {
+        self.capture.lock().unwrap().take().unwrap_or_default()
+    }
+
+    fn note(&self, endpoint: Endpoint) {
+        if let Some(rows) = self.capture.lock().unwrap().as_mut() {
+            rows.push(endpoint);
+        }
+    }
+
+    pub async fn get(&self, path: &str, ttl: Duration) -> Result<Arc<Value>, CgError> {
+        let (http, key, header) = match &self.mode {
+            Mode::Replay { responses, .. } => {
+                return responses.get(path).cloned().unwrap_or_else(|| Err(CgError::new(None, format!("not recorded: {path}"))));
+            }
+            Mode::Live { http, key, header } => (http, key, *header),
+        };
+        let hit = {
+            let cache = self.cache.lock().unwrap();
+            cache.get(path).filter(|(at, _)| at.elapsed() < ttl).map(|(_, body)| body.clone())
+        };
+        if let Some(body) = hit {
+            self.note(Endpoint { path: path.into(), ok: true, cached: true, at: now_iso(), status: None, error: None, body: Some(body.clone()) });
+            return Ok(body);
+        }
+        let Some(key) = key else {
+            return Err(CgError {
+                status: None,
+                message: "Falta COINGECKO_API_KEY. Copiá .env.example a .env en la raíz del repo.".into(),
+                missing_key: true,
+            });
+        };
+        let fail = |status: Option<u16>, error: String| {
+            self.note(Endpoint { path: path.into(), ok: false, cached: false, at: now_iso(), status, error: Some(error.clone()), body: None });
+        };
+        let response = match http.get(format!("{}{}", self.origin, path)).header("accept", "application/json").header(header, key).send().await {
+            Ok(r) => r,
+            Err(e) => {
+                let message = e.without_url().to_string();
+                fail(None, message.clone());
+                return Err(CgError::new(None, message));
+            }
+        };
+        let status = response.status();
+        if !status.is_success() {
+            let text: String = response.text().await.unwrap_or_default().chars().take(220).collect();
+            fail(Some(status.as_u16()), text.clone());
+            let short = path.split('?').next().unwrap_or(path);
+            return Err(CgError::new(Some(status.as_u16()), format!("CoinGecko respondió {} en {short}. {text}", status.as_u16())));
+        }
+        let body: Value = match response.json().await {
+            Ok(b) => b,
+            Err(e) => {
+                let message = e.without_url().to_string();
+                fail(None, message.clone());
+                return Err(CgError::new(None, message));
+            }
+        };
+        let body = Arc::new(body);
+        self.cache.lock().unwrap().insert(path.to_string(), (Instant::now(), body.clone()));
+        self.note(Endpoint { path: path.into(), ok: true, cached: false, at: now_iso(), status: Some(status.as_u16()), error: None, body: Some(body.clone()) });
+        Ok(body)
+    }
+}

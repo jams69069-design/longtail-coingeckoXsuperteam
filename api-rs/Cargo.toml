@@ -1,0 +1,29 @@
+[package]
+name = "longtail-api"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "longtail_api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "api"
+path = "src/bin/api.rs"
+
+[[bin]]
+name = "record"
+path = "src/bin/record.rs"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "net"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+futures = "0.3"
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+
+[profile.release]
+lto = "thin"
