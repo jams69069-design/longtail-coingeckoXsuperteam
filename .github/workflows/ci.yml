@@ -9,7 +9,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # This repo uses Git SHA-256. actions/checkout cannot fetch a SHA-256
+      # object by id from GitHub, so check out the branch or PR ref instead.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
