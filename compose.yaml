@@ -1,5 +1,5 @@
 # docker compose up --build
-#   web      http://localhost:8080   (nginx, proxies /api to the api)
+#   web      http://127.0.0.1:8080   (nginx, proxies /api to the api)
 #   api      http://127.0.0.1:8787   (/health, /desk, /snapshots)
 #   recorder writes a CoinGecko snapshot to ./data every 15 minutes
 # The API key comes from .env (copy .env.example). It is only passed to api and recorder.
@@ -30,12 +30,26 @@ services:
   recorder:
     <<: *rust
     command: ["record"]
+  # Devnet anchoring tool: docker compose run --rm anchor send --kind live
+  # The devnet keypair lives outside the repo (KEYPAIR_DIR, default ./keys, gitignored).
+  anchor:
+    <<: *rust
+    profiles: ["tools"]
+    restart: "no"
+    entrypoint: ["anchor"]
+    command: ["verify"]
+    environment:
+      DATA_DIR: /data
+      ANCHOR_KEYPAIR: /keys/devnet-keypair.json
+    volumes:
+      - ./data:/data
+      - ${KEYPAIR_DIR:-./keys}:/keys:ro
   web:
     build:
       context: .
       dockerfile: web/Dockerfile
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
     depends_on:
       - api
     restart: unless-stopped

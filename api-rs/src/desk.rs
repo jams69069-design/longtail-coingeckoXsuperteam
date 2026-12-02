@@ -457,3 +457,35 @@ pub async fn build_desk(cg: &Cg) -> Result<Desk, CgError> {
     let companies = build_companies(cg).await;
     Ok(Desk { source: "coingecko", fetched_at: iso(cg.now_ts()), assets, companies })
 }
+
+/// Solana mints of the tokenized assets in the desk, so a wallet view can join balances to gaps.
+/// Reuses the cached market and detail responses; adds no new CoinGecko endpoints.
+pub async fn build_mints(cg: &Cg) -> Result<Vec<serde_json::Value>, CgError> {
+    let markets = cg
+        .get(&format!("/rwas/markets?order=volume_desc&per_page={ASSET_LIMIT}&page=1&sparkline=false"), Duration::from_secs(60))
+        .await?;
+    let ids: Vec<String> = markets
+        .as_array()
+        .ok_or_else(|| CgError::new(None, "CoinGecko devolvió un formato inesperado en /rwas/markets."))?
+        .iter()
+        .take(ASSET_LIMIT)
+        .filter_map(|m| m.get("id").and_then(Value::as_str).map(str::to_string))
+        .collect();
+    let idr = &ids;
+    let details = map_pool(ids.len(), 4, |i| async move { cg.get(&format!("/rwas/{}?tokens=true", idr[i]), mins(5)).await }.boxed()).await;
+    let mut out = Vec::new();
+    for (id, detail) in ids.iter().zip(details) {
+        let Ok(detail) = detail else { continue };
+        for token in detail.get("tokens").and_then(Value::as_array).into_iter().flatten() {
+            let Some(mint) = token.pointer("/platforms/solana").and_then(Value::as_str).filter(|s| !s.is_empty()) else { continue };
+            out.push(serde_json::json!({
+                "assetId": id,
+                "tokenId": token.get("id"),
+                "symbol": token.get("symbol"),
+                "issuer": token.pointer("/issuer_details/name"),
+                "mint": mint,
+            }));
+        }
+    }
+    Ok(out)
+}

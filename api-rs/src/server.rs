@@ -9,7 +9,7 @@ use std::{
 };
 
 use axum::{
-    extract::State,
+    extract::{Path as UrlPath, State},
     http::{header, HeaderValue, StatusCode},
     middleware,
     response::{IntoResponse, Response},
@@ -20,9 +20,11 @@ use futures::future::{BoxFuture, FutureExt, Shared};
 use serde_json::json;
 
 use crate::{
+    anchors,
+    bulletin,
     cg::{Cg, CgError},
     desk::{build_desk, Desk},
-    snapshots::list_snapshots,
+    snapshots::{data_dir, iso, list_snapshots},
 };
 
 type DeskResult = Result<Arc<Desk>, Arc<CgError>>;
@@ -94,6 +96,59 @@ async fn desk(State(state): State<Arc<AppState>>) -> Response {
     }
 }
 
+async fn mints(State(state): State<Arc<AppState>>) -> Response {
+    match crate::desk::build_mints(&state.cg).await {
+        Ok(list) => Json(json!({ "network": "solana", "mints": list })).into_response(),
+        Err(error) => {
+            let status = if error.missing_key { 503 } else { error.status.unwrap_or(502) };
+            (StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_GATEWAY), Json(json!({ "message": error.message }))).into_response()
+        }
+    }
+}
+
+/// Anchors with the server-side recomputation of each hash. The browser repeats the same check.
+async fn anchors_list() -> Json<serde_json::Value> {
+    let list: Vec<_> = anchors::load()
+        .into_iter()
+        .map(|a| {
+            let verification = anchors::verify(&a);
+            let mut v = serde_json::to_value(&a).unwrap_or_default();
+            v["verification"] = serde_json::to_value(verification).unwrap_or_default();
+            v
+        })
+        .collect();
+    Json(json!({ "cluster": "devnet", "anchors": list }))
+}
+
+/// Latest bulletin per kind, built from recorded snapshots. `null` until the data exists.
+async fn bulletins(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    let now = state.cg.now_ms();
+    let out = tokio::task::spawn_blocking(move || {
+        let mut map = serde_json::Map::new();
+        for kind in ["open", "close", "weekend", "live"] {
+            let value = bulletin::select(kind, now).map_or(serde_json::Value::Null, |(cur, prev)| bulletin::generate(kind, &cur, prev.as_ref()));
+            map.insert(kind.to_string(), value);
+        }
+        serde_json::Value::Object(map)
+    })
+    .await
+    .unwrap_or_default();
+    Json(json!({ "generatedAt": iso(state.cg.now_ts()), "bulletins": out }))
+}
+
+/// Raw snapshot file, so anyone can recompute its sha256. Names are validated: no path tricks.
+async fn snapshot_file(UrlPath((day, name)): UrlPath<(String, String)>) -> Response {
+    let ok_day = day == "sample" || (day.len() == 10 && day.bytes().all(|b| b.is_ascii_digit() || b == b'-'));
+    let ok_name = name.ends_with(".json") && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'));
+    if !ok_day || !ok_name {
+        return not_found().await;
+    }
+    match std::fs::read(data_dir().join(&day).join(&name)) {
+        Ok(bytes) => ([(header::CONTENT_TYPE, "application/json; charset=utf-8")], bytes).into_response(),
+        Err(_) => not_found().await,
+    }
+}
+
 async fn not_found() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "message": "No existe esa ruta." }))).into_response()
 }
@@ -109,6 +164,10 @@ pub fn router(cg: Arc<Cg>) -> Router {
         .route("/health", get(health))
         .route("/snapshots", get(snapshots))
         .route("/desk", get(desk))
+        .route("/mints", get(mints))
+        .route("/anchors", get(anchors_list))
+        .route("/bulletins", get(bulletins))
+        .route("/snapshot/{day}/{name}", get(snapshot_file))
         .fallback(not_found)
         .layer(middleware::map_response(cors))
         .with_state(Arc::new(AppState::new(cg)))

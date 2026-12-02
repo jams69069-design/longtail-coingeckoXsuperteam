@@ -18,6 +18,7 @@ lerna-debug.log*
 # Live recorder output. A small sample stays in data/sample/; weekend archives are committed later.
 data/*
 !data/README.md
+!data/anchors.json
 !data/sample/
 !data/sample/**
 
@@ -35,3 +36,5 @@ data/*
 # Rust build caches
 .cargo-cache
 api-rs/target
+keys
+*keypair*.json
