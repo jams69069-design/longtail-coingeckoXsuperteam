@@ -33,6 +33,31 @@ function Card({ id, title, bulletin }: { id: string; title: string; bulletin: Bu
           {line}
         </p>
       ))}
+      {bulletin.insights?.length ? (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Contexto CoinGecko</th>
+                <th>Monedas</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bulletin.insights.map((insight) => (
+                <tr key={`${insight.postedAt}-${insight.title}`}>
+                  <td>
+                    <b>{insight.title}</b>
+                    {insight.description ? <p className="sub">{insight.description}</p> : null}
+                  </td>
+                  <td>{insight.relatedCoinIds.join(', ')}</td>
+                  <td className="num">{insight.postedAt.slice(0, 10)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
       <div className="panel-actions">
         <CopyButton text={bulletin.text} />
         <button type="button" className="btn" onClick={() => void downloadCardPng(title, lines, `247-${id}.png`, bulletin.capturedAt)}>

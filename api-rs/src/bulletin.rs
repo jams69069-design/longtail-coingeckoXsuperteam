@@ -17,6 +17,7 @@ pub struct SnapRef {
     pub captured_at_ms: i64,
     pub desk: Value,
     pub sha256: String,
+    pub insights: Vec<Value>,
 }
 
 fn r4(x: f64) -> Value {
@@ -132,6 +133,12 @@ pub fn generate(kind: &str, cur: &SnapRef, prev: Option<&SnapRef>) -> Value {
     } else if let Some(t) = treasury.first() {
         lines.push(format!("Treasury más frágil: {} ({}) con score {}.", t["name"].as_str().unwrap_or(""), t["coin"].as_str().unwrap_or(""), t["score"]));
     }
+    let insights = cur.insights.clone();
+    if let Some(first) = insights.first() {
+        if let Some(title) = first.get("title").and_then(Value::as_str) {
+            lines.push(format!("Contexto CoinGecko: {title}"));
+        }
+    }
     lines.push("Datos: CoinGecko. Solo informativo.".into());
 
     json!({
@@ -147,6 +154,7 @@ pub fn generate(kind: &str, cur: &SnapRef, prev: Option<&SnapRef>) -> Value {
         "scoreChanges": score_changes,
         "treasury": treasury,
         "text": lines.join("\n"),
+        "insights": insights,
     })
 }
 
@@ -159,7 +167,10 @@ pub fn read_snapshot(info: &SnapshotInfo) -> Option<SnapRef> {
     let bytes = fs::read(data_dir().join(rel)).ok()?;
     let doc: Value = serde_json::from_slice(&bytes).ok()?;
     let desk = doc.get("desk").filter(|d| d.is_object())?.clone();
-    Some(SnapRef { file: info.path.clone(), captured_at_ms: info_time(info), desk, sha256: crate::canon::sha256_hex(&bytes) })
+    let empty: Vec<Value> = Vec::new();
+    let endpoints = doc.get("endpoints").and_then(Value::as_array).unwrap_or(&empty);
+    let insights = crate::insights::from_endpoints(endpoints, &crate::insights::watch_ids(&desk));
+    Some(SnapRef { file: info.path.clone(), captured_at_ms: info_time(info), desk, sha256: crate::canon::sha256_hex(&bytes), insights })
 }
 
 /// Live captures only (the committed `sample` copy is skipped), oldest first.
@@ -225,7 +236,7 @@ mod tests {
     use super::*;
 
     fn snap(file: &str, at: i64, desk: Value) -> SnapRef {
-        SnapRef { file: file.into(), captured_at_ms: at, desk, sha256: String::new() }
+        SnapRef { file: file.into(), captured_at_ms: at, desk, sha256: String::new(), insights: vec![] }
     }
 
     #[test]
@@ -271,5 +282,16 @@ mod tests {
         assert_eq!(b["liquidity"]["items"][0]["ticker"], "BBB");
         assert_eq!(b["scoreChanges"].as_array().unwrap().len(), 0);
         assert!(b["compareTo"].is_null());
+        assert_eq!(b["insights"].as_array().unwrap().len(), 0);
+        assert!(!b["text"].as_str().unwrap().contains("Contexto CoinGecko"));
+    }
+
+    #[test]
+    fn relevant_insights_become_bulletin_context() {
+        let mut cur = snap("f", 1_796_000_000_000, json!({"assets":[{"id":"gold","ticker":"XAU","gap":0.1,"liquidity":0.3}],"companies":[]}));
+        cur.insights = vec![json!({"title":"Solana Tokenized Equity Wallets See 25x Growth","description":"…","relatedCoinIds":["solana"],"postedAt":"2026-12-02T03:56:00Z"})];
+        let b = generate("live", &cur, None);
+        assert_eq!(b["insights"][0]["title"], "Solana Tokenized Equity Wallets See 25x Growth");
+        assert!(b["text"].as_str().unwrap().contains("Contexto CoinGecko: Solana Tokenized Equity Wallets See 25x Growth"));
     }
 }

@@ -4,6 +4,7 @@ pub mod canon;
 pub mod cg;
 pub mod desk;
 pub mod env;
+pub mod insights;
 pub mod score;
 pub mod server;
 pub mod session;

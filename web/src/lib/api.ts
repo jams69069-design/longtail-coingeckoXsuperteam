@@ -7,6 +7,7 @@ export type Bulletin = {
   compareTo: string | null
   text: string
   gaps: { id: string; ticker: string; gap: number }[]
+  insights: { title: string; description: string; relatedCoinIds: string[]; postedAt: string }[]
 }
 
 export type BulletinsResponse = {

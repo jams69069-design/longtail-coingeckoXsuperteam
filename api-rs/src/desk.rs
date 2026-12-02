@@ -27,7 +27,7 @@ use crate::{
 
 const ASSET_LIMIT: usize = 8;
 
-fn mins(n: u64) -> Duration {
+pub(crate) fn mins(n: u64) -> Duration {
     Duration::from_secs(n * 60)
 }
 
@@ -103,7 +103,7 @@ pub struct Desk {
 }
 
 /// `mapPool`: `limit` workers pull indices `0..len`; results come back in index order.
-async fn map_pool<'a, R, F>(len: usize, limit: usize, run: F) -> Vec<R>
+pub(crate) async fn map_pool<'a, R, F>(len: usize, limit: usize, run: F) -> Vec<R>
 where
     F: Fn(usize) -> BoxFuture<'a, R>,
 {
@@ -501,6 +501,8 @@ pub async fn build_desk(cg: &Cg) -> Result<Desk, CgError> {
     let built = map_pool(rows.len(), 4, |i| build_asset(cg, rows[i]).boxed()).await;
     let assets: Vec<Asset> = built.into_iter().flatten().collect();
     let companies = build_companies(cg).await;
+    // Recorded as snapshot endpoints; not part of the desk (schema and parity stay on v1).
+    crate::insights::fetch(cg).await;
     Ok(Desk { source: "coingecko", fetched_at: iso(cg.now_ts()), assets, companies })
 }
 
