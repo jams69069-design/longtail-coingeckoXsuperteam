@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+FROM rust:1-slim-trixie AS build
+WORKDIR /src
+# Cache dependencies: build a stub crate first.
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir -p src/bin && touch src/lib.rs \
+ && echo 'fn main() {}' > src/bin/api.rs && echo 'fn main() {}' > src/bin/record.rs \
+ && cargo build --release --locked && rm -rf src
+COPY src ./src
+RUN touch src/lib.rs src/bin/api.rs src/bin/record.rs && cargo build --release --locked --bins
+
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/api /src/target/release/record /usr/local/bin/
+ENV HOST=0.0.0.0 PORT=8787 DATA_DIR=/data
+EXPOSE 8787
+CMD ["api"]

@@ -1,0 +1,41 @@
+# docker compose up --build
+#   web      http://localhost:8080   (nginx, proxies /api to the api)
+#   api      http://127.0.0.1:8787   (/health, /desk, /snapshots)
+#   recorder writes a CoinGecko snapshot to ./data every 15 minutes
+# The API key comes from .env (copy .env.example). It is only passed to api and recorder.
+x-rust: &rust
+  build: ./api-rs
+  image: longtail-api
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATA_DIR: /data
+  volumes:
+    - ./data:/data
+  restart: unless-stopped
+  # Keep files in ./data owned by you. Set HOST_UID/HOST_GID in .env if yours are not 1000.
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+
+services:
+  api:
+    <<: *rust
+    command: ["api"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATA_DIR: /data
+    ports:
+      - "127.0.0.1:${API_PORT:-8787}:8787"
+  recorder:
+    <<: *rust
+    command: ["record"]
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+    restart: unless-stopped

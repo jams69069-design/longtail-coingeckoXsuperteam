@@ -1,0 +1,9 @@
+node_modules
+web/node_modules
+web/dist
+api-rs/target
+.git
+.env
+.env.local
+.cargo-cache
+data
