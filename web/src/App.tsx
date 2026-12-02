@@ -10,11 +10,14 @@ import {
   type Kind,
 } from './lib/data.ts'
 import { useLiveDesk } from './lib/live.ts'
-import { assetCsv, companyCsv, downloadCardPng } from './lib/exportDesk.ts'
+import { assetCsv, companyCsv } from './lib/exportDesk.ts'
 import { etClock, plain, sessionState, signed, usd, usdCompact } from './lib/format.ts'
+import { PageHeader } from './ui/PageHeader.tsx'
+import { BulletinsView } from './views/Bulletins.tsx'
+import { Verify } from './views/Verify.tsx'
+import { WalletView } from './views/Wallet.tsx'
 import { gsap, prefersReducedMotion, useGSAP } from './lib/motion.ts'
 import {
-  CopyButton,
   CountFigure,
   ScoreRing,
   ScrollProgress,
@@ -27,7 +30,7 @@ import {
   useStage,
 } from './ui/deskMotion.tsx'
 
-type PageId = 'resumen' | 'gap' | 'tesoreria' | 'boletines' | 'metodo'
+type PageId = 'resumen' | 'gap' | 'tesoreria' | 'boletines' | 'verificar' | 'wallet' | 'metodo'
 type KindFilter = 'Todos' | Kind
 
 const NAV: { id: PageId; label: string; icon: IconName }[] = [
@@ -35,6 +38,8 @@ const NAV: { id: PageId; label: string; icon: IconName }[] = [
   { id: 'gap', label: 'Fuera de horario', icon: 'polls' },
   { id: 'tesoreria', label: 'Tesorería', icon: 'data' },
   { id: 'boletines', label: 'Boletines', icon: 'brief' },
+  { id: 'verificar', label: 'Verificar', icon: 'info' },
+  { id: 'wallet', label: 'Wallet', icon: 'data' },
   { id: 'metodo', label: 'Método', icon: 'info' },
 ]
 
@@ -129,22 +134,6 @@ function Kpi({
       </div>
       <p className="sub">{sub}</p>
     </section>
-  )
-}
-
-function PageHeader({ title, sub, actions }: { title: string; sub: string; actions?: ReactNode }) {
-  return (
-    <header className="page-header">
-      <div className="page-header-row">
-        <div className="page-title">
-          <div>
-            <h1>{title}</h1>
-            <p className="sub">{sub}</p>
-          </div>
-        </div>
-        {actions ? <div className="page-actions">{actions}</div> : null}
-      </div>
-    </header>
   )
 }
 
@@ -292,9 +281,9 @@ export default function App() {
         {desk.status === 'ready' && page === 'tesoreria' && company ? (
           <TreasuryPage company={company} companies={byScore} onPick={setCompanyId} />
         ) : null}
-        {desk.status === 'ready' && page === 'boletines' && byGap[0] && byScore[0] ? (
-          <Bulletins session={sessionLabel(session)} clock={clock} lead={byGap[0]} fragile={byScore[0]} />
-        ) : null}
+        {page === 'boletines' ? <BulletinsView session={sessionLabel(session)} clock={clock} /> : null}
+        {page === 'verificar' ? <Verify /> : null}
+        {desk.status === 'ready' && page === 'wallet' ? <WalletView assets={assets} /> : null}
         {page === 'metodo' ? <Method /> : null}
         </div>
         <details className="notes">
@@ -674,70 +663,6 @@ function TreasuryPage({
   )
 }
 
-const CARDS = [
-  {
-    id: 'open',
-    title: 'Apertura 09:30 ET',
-    body: 'La sesión de efectivo abre. El desk sigue anclado al cierre de las 16:00 ET para el próximo gap.',
-  },
-  {
-    id: 'close',
-    title: 'Cierre 16:00 ET',
-    body: 'Sonó la campana. Los prints tokenizados en Solana siguen. El gap arranca desde este cierre.',
-  },
-  {
-    id: 'weekend',
-    title: 'Fin de semana',
-    body: 'El efectivo está apagado. El precio tokenizado no. El lunes se compara contra el implícito del domingo.',
-  },
-] as const
-
-function Bulletins({
-  session,
-  clock,
-  lead,
-  fragile,
-}: {
-  session: string
-  clock: string
-  lead: Asset
-  fragile: Company
-}) {
-  return (
-    <>
-      <PageHeader
-        title="Boletines"
-        sub={`Tarjetas de apertura, cierre y fin de semana. Ahora: ${session}, ${clock} ET.`}
-      />
-      <div className="grid">
-        {CARDS.map((card) => (
-          <section className="panel" key={card.id}>
-            <div className="panel-title">
-              <h2>{card.title}</h2>
-              <p className="sub">{card.body}</p>
-            </div>
-            <p className="lede">
-              {lead.ticker} {signed(lead.gap)} · {fragile.name} score {fragile.score}. Dato de CoinGecko.
-            </p>
-            <div className="panel-actions">
-              <CopyButton text={`${card.title}\n${card.body}\n${lead.ticker} ${signed(lead.gap)}`} />
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  void downloadCardPng(card.title, [card.body, `${lead.ticker} ${signed(lead.gap)}`], `247-${card.id}.png`)
-                }
-              >
-                PNG
-              </button>
-            </div>
-          </section>
-        ))}
-      </div>
-    </>
-  )
-}
-
 function Method() {
   return (
     <>
@@ -792,8 +717,10 @@ function Method() {
           <h2>Solana</h2>
         </div>
         <p className="lede">Pools y trades onchain de cada activo tokenizado.</p>
-        <p className="lede">Hash en Memo antes de la apertura del lunes, para dejar el implícito del finde.</p>
-        <p className="lede">Wallet de solo lectura. Blinks para abrir el boletín sin salir del feed.</p>
+        <p className="lede">
+          El hash de cada boletín y de su captura se guarda en un Memo de devnet (pestaña Verificar). Mainnet no se usa.
+        </p>
+        <p className="lede">La wallet es de solo lectura: lee saldos por RPC y no firma nada.</p>
       </section>
     </>
   )

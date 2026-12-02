@@ -42,7 +42,21 @@ export function assetCsv(asset: Asset) {
   downloadCsv(`247-macro-${asset.ticker}.csv`, rows)
 }
 
-export async function downloadCardPng(title: string, lines: string[], filename: string) {
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
+  const out: string[] = []
+  let line = ''
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word
+    if (line && ctx.measureText(next).width > width) {
+      out.push(line)
+      line = word
+    } else line = next
+  }
+  if (line) out.push(line)
+  return out
+}
+
+export async function downloadCardPng(title: string, lines: string[], filename: string, capturedAt?: string) {
   await document.fonts.ready
   const canvas = document.createElement('canvas')
   canvas.width = 1200
@@ -60,18 +74,19 @@ export async function downloadCardPng(title: string, lines: string[], filename: 
   ctx.fillText('nudu  ×  24/7 Macro', 88, 120)
   ctx.fillStyle = '#5c5b57'
   ctx.font = '400 16px system-ui, sans-serif'
-  ctx.fillText('Dato de CoinGecko. No es consejo financiero.', 88, 156)
+  ctx.fillText(`Dato de CoinGecko${capturedAt ? ` · captura ${capturedAt}` : ''}`, 88, 156)
   ctx.fillStyle = '#111110'
   ctx.font = '600 52px system-ui, sans-serif'
   ctx.fillText(title, 88, 250)
-  ctx.font = '400 26px system-ui, sans-serif'
+  ctx.font = '400 24px system-ui, sans-serif'
   ctx.fillStyle = '#4a4945'
-  lines.forEach((line, index) => {
-    ctx.fillText(line, 88, 330 + index * 46)
+  const rows = lines.flatMap((line) => wrap(ctx, line, 1000)).slice(0, 8)
+  rows.forEach((row, index) => {
+    ctx.fillText(row, 88, 320 + index * 38)
   })
   ctx.fillStyle = '#5c5b57'
   ctx.font = '400 16px system-ui, sans-serif'
-  ctx.fillText('Solo información. No es consejo financiero.', 88, 580)
+  ctx.fillText('Solo información. No es consejo financiero.', 88, 596)
   download(filename, canvas.toDataURL('image/png'))
 }
 
