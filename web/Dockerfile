@@ -9,5 +9,11 @@ COPY web web
 RUN npm run build -w web
 
 FROM nginx:1-alpine
-COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY web/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html
+COPY web/docker-entrypoint.sh /docker-entrypoint-unprivileged.sh
+RUN chmod 755 /docker-entrypoint-unprivileged.sh && chown -R nginx:nginx /usr/share/nginx/html
+USER nginx
+EXPOSE 8080
+STOPSIGNAL SIGQUIT
+ENTRYPOINT ["/docker-entrypoint-unprivileged.sh"]

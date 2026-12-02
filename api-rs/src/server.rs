@@ -9,9 +9,9 @@ use std::{
 };
 
 use axum::{
-    extract::{Path as UrlPath, State},
-    http::{header, HeaderValue, StatusCode},
-    middleware,
+    extract::{Path as UrlPath, Request, State},
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::get,
     Json, Router,
@@ -166,6 +166,17 @@ async fn cors(response: Response) -> Response {
     response
 }
 
+async fn only_get_head(request: Request, next: Next) -> Response {
+    match *request.method() {
+        Method::GET | Method::HEAD => next.run(request).await,
+        _ => {
+            let mut response = (StatusCode::METHOD_NOT_ALLOWED, Json(json!({ "message": "Solo GET o HEAD." }))).into_response();
+            response.headers_mut().insert(header::ALLOW, HeaderValue::from_static("GET, HEAD"));
+            response
+        }
+    }
+}
+
 pub fn router(cg: Arc<Cg>) -> Router {
     Router::new()
         .route("/health", get(health))
@@ -177,6 +188,7 @@ pub fn router(cg: Arc<Cg>) -> Router {
         .route("/bulletins", get(bulletins))
         .route("/snapshot/{day}/{name}", get(snapshot_file))
         .fallback(not_found)
+        .layer(middleware::from_fn(only_get_head))
         .layer(middleware::map_response(cors))
         .with_state(Arc::new(AppState::new(cg)))
 }

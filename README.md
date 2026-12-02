@@ -159,6 +159,49 @@ Live captures are gitignored; a sample lives in `data/sample/` and the format is
 
 `.env.example` contains placeholders only. Never commit real keys. Dependencies are scanned with OSV-Scanner in CI (`package-lock.json` and `api-rs/Cargo.lock`).
 
+## Demo pública (Funnel)
+
+The stack can be exposed on the public internet with [Tailscale Funnel](https://tailscale.com/kb/1311/tailscale-funnel), through the `public` Compose profile. Funnel terminates TLS on the `ts` container and proxies **only** to `http://web:8080` (nginx). The API and the recorder are on a separate Docker network, so the Funnel node cannot reach them except through nginx.
+
+Do not start this service until an auth key file exists. There is no key in the repo, and this path is not enabled by `docker compose up`.
+
+### Start and stop
+
+The auth key is a file named `authkey` in a directory outside the repo (default on the recording host: `/home/admin1/dev/env/longtail-ts`). Compose does not expand `~`. Set `TS_AUTHKEY_DIR` in `.env` if the path differs. That directory is mounted read-only; the devnet keypair directory (`~/dev/env/longtail`) is not mounted. The container reads the key as `TS_AUTHKEY=file:/ts-auth/authkey`.
+
+```bash
+# Start only the Funnel node. Leaves api, web and the recorder as they are.
+docker compose --profile public up -d ts
+
+# Stop only the Funnel node. Do not run `docker compose --profile public down`:
+# that would also stop the recorder.
+docker compose --profile public stop ts
+```
+
+The public URL is `https://longtail-demo.<tailnet>.ts.net` once Funnel is up. Host binds stay on loopback: `http://127.0.0.1:8080` and `http://127.0.0.1:8787`.
+
+### Tailscale ACL prerequisites
+
+In the tailnet policy file, the node must carry `tag:longtail-demo` and that tag must be allowed to use Funnel. The auth key used in `authkey` should be created for the same tag.
+
+```json
+"tagOwners": {
+  "tag:longtail-demo": ["autogroup:admin"]
+},
+"nodeAttrs": [
+  {
+    "target": ["tag:longtail-demo"],
+    "attr": ["funnel"]
+  }
+]
+```
+
+`ts` advertises `--advertise-tags=tag:longtail-demo`. If Funnel appears enabled in `tailscale funnel status` but the name does not resolve on the public internet, the `funnel` node attribute is usually missing.
+
+### CSP and a custom RPC
+
+nginx's Content-Security-Policy allows `connect-src` to the default public Solana RPCs (`https://api.devnet.solana.com` and `https://api.mainnet-beta.solana.com`). If you build the web app with a different `VITE_SOLANA_RPC`, add that origin to `web/nginx.conf`.
+
 ## Project status
 
 Started on 1 December 2026, during the hackathon. It's written from scratch: it's not a reskin of the Builder Kit's RWA recipe, and no earlier code is reused.
