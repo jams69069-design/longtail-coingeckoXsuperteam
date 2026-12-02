@@ -76,3 +76,7 @@ Written by the `anchor` tool (devnet only). `{ "anchors": [ { signature, hash, m
 ## Treasury flow
 
 From snapshots captured after 2026-12-02T05:31Z the company fields `flow`, `holdings30d` and `flowKnown` carry real values, taken from the `/entities/list` and `/public_treasury/{entity}/transaction_history` responses stored in `endpoints`. Earlier files have `flowKnown: false` and `flow: null`, and replaying them gives exactly that, so the shape is unchanged (still schema version 1).
+
+## Coin Insights
+
+From captures after this change the recorder also stores `/insights?coin_id={bitcoin,ethereum,solana}&per_page=5` and `/insights?per_page=20` in `endpoints`. Earlier files do not have them; replaying those files still builds the same desk (insights are not a desk field, schema version stays 1). Bulletins only surface an insight when it mentions BTC, ETH, SOL, a desk RWA id, or a coin id that contains `tokenized`.

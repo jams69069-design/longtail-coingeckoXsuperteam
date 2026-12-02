@@ -70,36 +70,30 @@ Every number in the app links to the CoinGecko call that produced it. Saved resp
 
 ## How CoinGecko data is used
 
-CoinGecko is the only market data source. All calls run server-side with caching, and the key never reaches the browser.
+CoinGecko is the only market data source. All calls run server-side with caching, and the key never reaches the browser. The table lists only the endpoints the app actually calls today.
 
 | Endpoint | Used for |
 |---|---|
-| `GET /rwas/list`, `GET /rwas/markets` | List of tokenized stocks, ETFs and commodities |
-| `GET /rwas/{id}` | All issuers' tokens for the same asset (parity) |
-| `GET /rwas/{id}/market_chart` | Price history split by NYSE session (session close, weekend drift) |
-| `GET /rwas/{id}/tickers` | Markets and venues per issuer |
-| `GET /rwas/issuers/list`, `GET /rwas/issuers/{id}` | Issuer metadata |
-| `GET /onchain/networks/solana/tokens/{address}/pools` | Solana pools for each tokenized asset |
-| `GET /onchain/networks/solana/tokens/{address}/trades` * | Off-hours trade activity |
-| `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` * | Hourly onchain prices for the gap and the Monday check |
-| `GET /onchain/networks/solana/tokens/{address}/holders_chart` * | Holder growth of tokenized assets |
-| `GET /{entity}/public_treasury/{coin_id}` | Companies and governments holding BTC, ETH or SOL |
-| `GET /entities/list`, `GET /public_treasury/{entity_id}` | Holdings, average entry price, unrealized PnL, mNAV and holding changes |
-| `GET /public_treasury/{entity_id}/{coin_id}/holding_chart` | Holdings over time |
-| `GET /public_treasury/{entity_id}/transaction_history` | Buy and sell history for the company timeline |
-| `GET /coins/{id}/market_chart` | BTC, ETH and SOL prices and realized volatility |
-| `GET /coins/categories` | Market-cap share of tokenized assets |
-| `GET /insights` * | Context in the bulletins |
+| `GET /rwas/markets` | List of tokenized stocks, ETFs and commodities (top 8 by volume) |
+| `GET /rwas/{id}?tokens=true` | Issuers and tokens of the same asset (parity, Solana mints) |
+| `GET /rwas/{id}/market_chart` | Hourly tokenized prices: last 16:00 ET close, weekend implied, Monday check |
+| `GET /coins/markets` | Price of each issuer token |
+| `GET /onchain/networks/solana/tokens/{address}/trades` * | Off-hours trade counts |
+| `GET /companies/public_treasury/{coin_id}` | Companies holding BTC, ETH or SOL (entry, current value, holdings) |
+| `GET /entities/list` | CoinGecko entity id, matched on the exchange symbol |
+| `GET /public_treasury/{entity_id}/transaction_history` * | 30-day net flow and the purchases timeline |
+| `GET /coins/{id}/market_chart` | 30-day realized volatility of BTC, ETH and SOL |
+| `GET /insights` * | Bulletin context, kept only when the insight mentions BTC, ETH, SOL, a desk RWA, or a tokenized asset |
 
-\* Analyst plan or higher (covered by the hackathon key).
+\* Analyst plan or higher (covered by the hackathon key). mNAV uses the company's market cap when CoinGecko provides one; the public treasury list often does not, so that factor is frequently zero. `/public_treasury/{entity}/{coin}/holding_chart` was checked and is not used: transaction history is the source for flow.
 
 Data is attributed wherever it's shown, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
-- **Onchain data:** tokenized assets are tracked through their Solana pools, trades, holders and hourly candles. The off-hours monitor only exists because Solana trades 24/7.
-- **Timestamped bulletins:** the SHA-256 hash of each weekend bulletin is written to Solana (devnet for now) with the Memo program **before Monday's open**. Anyone can check that the weekend-implied prices were published before the market reopened, which is what makes the Monday track record trustworthy.
-- **Wallet view:** connect a Solana wallet to see the gap and parity of the tokenized assets you hold. It's read-only: nothing gets signed.
+- **Onchain data:** off-hours trade counts come from CoinGecko's Solana trades endpoint, for each desk asset that has a Solana mint. Session close, weekend implied prices and the Monday check come from CoinGecko's tokenized market chart, not from a Solana RPC. The off-hours monitor only exists because those tokens trade 24/7 on Solana.
+- **Timestamped bulletins:** the `anchor` tool hashes a bulletin plus its snapshot (canonical JSON, sha256) and can write `247macro:v1:<hash>` to Solana **devnet** with the Memo program. The Verificar tab recomputes that hash in the browser and links the explorer transaction (`cluster=devnet`). A layout selftest against devnet succeeded. A real memo transaction has not been sent yet: the public devnet faucet is closed, so the devnet pubkey still needs to be funded (see the open decisions in the repo notes). Mainnet anchoring is undecided and is not used.
+- **Wallet view:** connect a Wallet Standard wallet, or paste a public address, to see SPL token balances crossed with the gap of any tokenized RWA the desk covers. It is read-only: nothing is signed. The default RPC is the public mainnet one, for balance reads only (`VITE_SOLANA_RPC` can point it elsewhere).
 - **Blinks:** planned, not built yet.
 
 ## Run it locally
@@ -150,7 +144,7 @@ Live captures are gitignored; a sample lives in `data/sample/` and the format is
 
 ### Devnet anchoring
 
-`docker compose run --rm anchor send --kind live` hashes the latest bulletin and snapshot and writes the hash to Solana **devnet** with the Memo program. The key is a devnet keypair kept outside the repo (`KEYPAIR_DIR`, default `./keys`, gitignored). The tool refuses any non-devnet RPC. Anchors are listed in `data/anchors.json`, and the **Verificar** tab recomputes each hash in the browser.
+`docker compose run --rm anchor send --kind live` hashes the latest bulletin and snapshot and writes the hash to Solana **devnet** with the Memo program. The key is a devnet keypair kept outside the repo (`KEYPAIR_DIR`, default `./keys`, gitignored). The tool refuses any non-devnet RPC. Anchors are listed in `data/anchors.json`, and the **Verificar** tab recomputes each hash in the browser. The tool is built; a real send has not been run yet (the public devnet faucet is closed).
 
 ### Configuration
 
@@ -172,10 +166,13 @@ Started on 1 December 2026, during the hackathon. It's written from scratch: it'
 - [x] CoinGecko client and NYSE session calendar
 - [x] Off-Hours Gap Monitor: gap, parity and liquidity
 - [x] Snapshot recorder into `data/` (weekends still to be archived)
-- [x] Treasury Risk Score (partial: cushion, sigma, exposure and mNAV from market cap; flow is not wired yet)
-- [ ] Bulletins, cards and exports
-- [ ] Memo anchoring and Monday check track record
-- [ ] Wallet view and Blinks
+- [x] Treasury Risk Score, including the 30-day flow from CoinGecko transaction history (only selling raises the score; mNAV still uses market cap when it is present)
+- [x] Bulletins, PNG cards and CSV exports, generated from recorded snapshots (open, close and weekend cards stay empty until a capture falls near those times)
+- [x] Coin Insights as bulletin context, when the insight mentions BTC, ETH, SOL, a desk RWA or a tokenized asset
+- [x] Devnet Memo anchoring tool and the Verificar tab (built and self-tested; no real devnet transaction yet, because the public faucet is closed)
+- [x] Read-only wallet view (Wallet Standard or a pasted address; no signing)
+- [ ] Monday check track record (needs a recorded weekend)
+- [ ] Blinks
 - [ ] Recorded weekends in `data/`, screenshots and demo video
 
 ## Attribution and disclaimer
