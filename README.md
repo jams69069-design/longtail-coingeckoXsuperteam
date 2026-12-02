@@ -41,7 +41,7 @@ Pick any company or government with a crypto treasury on CoinGecko and see:
 
 ## Reproduce the numbers
 
-**Session close:** the tokenized asset's price at the last NYSE regular-session close (16:00 ET), using the NYSE calendar with holidays and early closes.
+**Session close:** the tokenized asset's price at the last NYSE regular-session close (16:00 ET), using the NYSE calendar with holidays for 2025–2026.
 
 ```
 gap          = 100 × (price_now − session_close) / session_close
@@ -58,13 +58,13 @@ monday_check = 100 × (monday_open − weekend_implied) / weekend_implied
 cushion       = 1 − average_entry_price / current_price
 sigma_cushion = cushion / (30-day realized volatility × √horizon)
 exposure      = crypto holdings value / company value
-mnav          = m_nav as reported by CoinGecko
+mnav          = company market cap / crypto holdings value
 flow          = 30-day change in holdings
 
 score (0–100, higher = more fragile) = weighted mix of sigma_cushion, exposure, mnav and flow
 ```
 
-The weights live in `lib/treasury` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice.
+The weights live in `api/src/score.ts` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. mNAV currently uses market cap, not CoinGecko's reported `m_nav`. The flow factor is not wired yet, so it does not contribute to the score.
 
 Every number in the app links to the CoinGecko call that produced it. Saved responses for the recorded weekends are kept in `data/`, so the replays work offline and can be rechecked against the live API.
 
@@ -104,23 +104,33 @@ Data is attributed wherever it's shown, following the [CoinGecko attribution gui
 
 ## Run it locally
 
-Requires Node.js 20+ and a CoinGecko API key (the hackathon Analyst key works).
+Requires Node.js 22, npm 10+ (Node 22's default), and a CoinGecko API key (the hackathon Analyst key works). The repo is an npm workspace: `api/` is a Node + `tsx` server, `web/` is a Vite 8 + React 19 app. Vite proxies `/api` to the server.
 
 ```bash
 git clone https://github.com/jfiora/longtail-coingeckoXsuperteam.git
 cd longtail-coingeckoXsuperteam
 npm install
 cp .env.example .env.local
+# Add your key to .env.local, then:
 npm run dev
 ```
+
+That starts the API at [http://127.0.0.1:8787](http://127.0.0.1:8787) (`/health`, `/desk`, `/snapshots`) and the Vite app at [http://127.0.0.1:5173](http://127.0.0.1:5173). Existing scripts in `api/` and `web/` still work if you run them from those folders.
+
+```bash
+npm test          # NYSE calendar and treasury score
+npm run build     # production build of the Vite app
+npm run record    # write CoinGecko snapshots to data/ every 15 minutes
+```
+
+`npm run record -- --once` takes a single snapshot. Live captures are gitignored; a sample file lives in `data/sample/`. Weekend archives used in the demo will be committed before submission.
+
+On some older CPUs, `npm run typecheck` (`tsc -b` in `web/`) can fail with `Illegal instruction`. `npm run build` uses Vite and does not need that binary. CI typechecks on Ubuntu.
 
 | Variable | Description |
 |---|---|
 | `COINGECKO_API_KEY` | CoinGecko API key (server-only) |
 | `COINGECKO_API_PLAN` | `pro` (Analyst, Lite, Pro) or `demo` |
-| `SOLANA_RPC_URL` | Solana RPC for wallet balances and anchoring |
-| `NEXT_PUBLIC_SOLANA_CLUSTER` | `devnet` or `mainnet-beta` |
-| `CRON_SECRET` | Protects the scheduled bulletin endpoints |
 
 `.env.example` contains placeholders only. Never commit real keys.
 
@@ -130,7 +140,8 @@ Started on 1 December 2026, during the hackathon. It's written from scratch: it'
 
 - [x] CoinGecko client and NYSE session calendar
 - [x] Off-Hours Gap Monitor: gap, parity and liquidity
-- [ ] Treasury Risk Score
+- [x] Snapshot recorder into `data/` (weekends still to be archived)
+- [x] Treasury Risk Score (partial: cushion, sigma, exposure and mNAV from market cap; flow is not wired yet)
 - [ ] Bulletins, cards and exports
 - [ ] Memo anchoring and Monday check track record
 - [ ] Wallet view and Blinks
