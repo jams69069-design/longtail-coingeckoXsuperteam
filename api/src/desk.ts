@@ -264,7 +264,7 @@ export function loadDesk() {
   return pending
 }
 
-async function buildDesk() {
+export async function buildDesk() {
   const markets = await cg<RwaMarket[]>(
     `/rwas/markets?order=volume_desc&per_page=${ASSET_LIMIT}&page=1&sparkline=false`,
     60_000,

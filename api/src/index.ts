@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import { CoinGeckoError } from './coingecko.ts'
 import { loadDesk } from './desk.ts'
 import { loadEnv } from './env.ts'
+import { listSnapshots } from './snapshots.ts'
 
 loadEnv()
 
@@ -14,6 +15,10 @@ const server = createServer(async (request, response) => {
   response.setHeader('content-type', 'application/json; charset=utf-8')
   if (url.pathname === '/health') {
     response.end(JSON.stringify({ ok: true }))
+    return
+  }
+  if (url.pathname === '/snapshots') {
+    response.end(JSON.stringify({ snapshots: listSnapshots() }))
     return
   }
   if (url.pathname !== '/desk') {

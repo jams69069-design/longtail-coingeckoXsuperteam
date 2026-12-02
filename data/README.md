@@ -1,0 +1,70 @@
+# Recorded CoinGecko snapshots
+
+The recorder (`npm run record`) writes one JSON file every 15 minutes:
+
+```
+data/YYYY-MM-DD/<ISO-timestamp>.json
+```
+
+Dates and timestamps are UTC. Colons in the filename are replaced with `-` so the files are portable (`2026-12-02T16-00-00.000Z.json`). Live captures on the recording host are gitignored. `data/sample/` holds one real snapshot so a clone can see the shape. Weekend archives used in the demo will be committed here before submission — no placeholder numbers.
+
+The document shape is **schema version 1**. Treat it as stable: the upcoming Rust port of the API will replay these files for parity tests against the TypeScript desk. Do not rename, remove, or change the meaning of existing fields. If the shape has to change, bump `schemaVersion`.
+
+The API key is never written to these files. `path` is only the CoinGecko API path and query string (for example `/rwas/markets?order=volume_desc&per_page=8&page=1&sparkline=false`), not a full URL and not a request header.
+
+## Schema version 1
+
+One compact JSON object per file, followed by a trailing newline. Field order is the order below.
+
+```
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-02T16:00:00.000Z",
+  "ok": true,
+  "error": "…",
+  "endpoints": [ { … } ],
+  "desk": { … }
+}
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `schemaVersion` | number | yes | Document version. Current value: `1`. |
+| `capturedAt` | string | yes | UTC ISO-8601 time when this snapshot started. |
+| `ok` | boolean | yes | `true` when the computed desk was built. |
+| `error` | string | when `ok` is `false` | Failure message. Never contains the API key. |
+| `endpoints` | array | yes | Every CoinGecko call the desk used, in call order. Cache hits are included. |
+| `desk` | object or `null` | yes | The computed desk, or `null` when `ok` is `false`. |
+
+### `endpoints[]`
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `path` | string | yes | CoinGecko path beginning with `/`, including the query string. |
+| `ok` | boolean | yes | `true` when a JSON body was obtained (network or cache). |
+| `cached` | boolean | yes | `true` if the in-memory client cache served the body. |
+| `at` | string | yes | UTC ISO-8601 time when this endpoint was recorded. |
+| `status` | number | when a network response arrived | HTTP status code. Omitted on cache hits. |
+| `error` | string | when `ok` is `false` | Error text from the client or the response body (truncated). |
+| `body` | JSON | when a body was obtained | Raw CoinGecko response, unmodified. |
+
+### `desk` (when `ok` is `true`)
+
+```
+{
+  "source": "coingecko",
+  "fetchedAt": "2026-12-02T16:00:01.000Z",
+  "assets": [ { … } ],
+  "companies": [ { … } ]
+}
+```
+
+`assets[]` is the Off-Hours Gap Monitor row for each tokenized RWA:
+
+`id`, `ticker`, `name`, `kind` (`Stock` \| `ETF` \| `Commodity`), `sessionClose`, `priceNow`, `liquidityOff`, `liquiditySession`, `tradesOff`, `tradesSession`, `tradesKnown`, `weekendImplied`, `mondayOpen`, `issuers` (`name`, `price`, `parity`), `spark`, `gap`, `liquidity`, `tradeRatio`, `paritySpan`, `mondayCheck`, `enough`, `apiUrl`.
+
+`companies[]` is the Treasury Risk Score row:
+
+`id`, `name`, `kind` (`Company`), `coin`, `entry`, `price`, `vol30`, `cryptoValue`, `entityValue`, `marketCap`, `holdings30d`, `flowKnown`, `mnavKnown`, `cushion`, `sigma`, `exposure`, `mnav`, `drivers` (`sigma`, `exposure`, `mnav`, `flow`), `score`, `flow`.
+
+Nullable numbers use JSON `null`. The TypeScript source of truth for these objects is `buildDesk()` in `api/src/desk.ts`.
