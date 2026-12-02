@@ -72,3 +72,7 @@ Nullable numbers use JSON `null`. The source of truth for these objects is `buil
 ## `anchors.json`
 
 Written by the `anchor` tool (devnet only). `{ "anchors": [ { signature, hash, memo, cluster, kind, snapshotFile, snapshotSha256, capturedAt, anchoredAt, slot, record } ] }`. `hash` is the sha256 of the canonical JSON of `record` (sorted keys, no whitespace); `memo` is `247macro:v1:<hash>`.
+
+## Treasury flow
+
+From snapshots captured after 2026-12-02T05:31Z the company fields `flow`, `holdings30d` and `flowKnown` carry real values, taken from the `/entities/list` and `/public_treasury/{entity}/transaction_history` responses stored in `endpoints`. Earlier files have `flowKnown: false` and `flow: null`, and replaying them gives exactly that, so the shape is unchanged (still schema version 1).

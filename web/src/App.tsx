@@ -15,6 +15,7 @@ import { etClock, plain, sessionState, signed, usd, usdCompact } from './lib/for
 import { PageHeader } from './ui/PageHeader.tsx'
 import { BulletinsView } from './views/Bulletins.tsx'
 import { Verify } from './views/Verify.tsx'
+import { TreasuryTimeline } from './views/Timeline.tsx'
 import { WalletView } from './views/Wallet.tsx'
 import { gsap, prefersReducedMotion, useGSAP } from './lib/motion.ts'
 import {
@@ -656,9 +657,10 @@ function TreasuryPage({
           {company.exposure == null ? '—' : `${plain(company.exposure * 100, 1)}%`} · mNAV{' '}
           {company.mnav == null ? '—' : `${plain(company.mnav)}×`} · flujo 30 días{' '}
           {company.flow == null ? '—' : signed(company.flow * 100)}. Comprar no baja el score.
-          {!company.mnavKnown || !company.flowKnown ? ' Sin mNAV o sin flujo, esos factores quedan en cero.' : ''}
+          {!company.mnavKnown || !company.flowKnown ? ' Sin mNAV o sin historial de transacciones, esos factores quedan en cero.' : ''}
         </p>
       </section>
+      <TreasuryTimeline id={company.id} />
     </>
   )
 }
@@ -679,6 +681,10 @@ function Method() {
         <p className="lede">Liquidez y trades: fuera de horario / última sesión.</p>
         <p className="lede">Lunes = (apertura − implícito del finde) / implícito.</p>
         <p className="lede">Colchón = 1 − entrada / precio. Sigma = colchón / (vol 30d × √(30/365)).</p>
+        <p className="lede">
+          Flujo 30 días = cambio neto de tenencia en 30 días / tenencia de hace 30 días, según el historial de
+          transacciones de CoinGecko. Solo las ventas suben el score.
+        </p>
         <p className="lede">Exposición = valor cripto / valor de la entidad. mNAV = market cap / valor cripto.</p>
         <p className="lede">
           Score = 100 × (0,40 colchón fino + 0,30 exposición + 0,20 presión de mNAV + 0,10 ventas). Comprar

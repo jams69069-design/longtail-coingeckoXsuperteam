@@ -81,7 +81,7 @@ pub struct Company {
     pub crypto_value: f64,
     pub entity_value: Option<f64>,
     pub market_cap: Option<f64>,
-    pub holdings30d: u32,
+    pub holdings30d: i64,
     pub flow_known: bool,
     pub mnav_known: bool,
     pub cushion: Option<f64>,
@@ -377,9 +377,13 @@ fn slug(s: &str) -> String {
     out
 }
 
-async fn build_companies(cg: &Cg) -> Vec<Company> {
-    const COINS: [(&str, &str); 3] = [("bitcoin", "BTC"), ("ethereum", "ETH"), ("solana", "SOL")];
-    let vols = map_pool(COINS.len(), 3, |i| async move { coin_vol(cg, COINS[i].0).await }.boxed()).await;
+const COINS: [(&str, &str); 3] = [("bitcoin", "BTC"), ("ethereum", "ETH"), ("solana", "SOL")];
+const DAY_MS: i64 = 86_400_000;
+
+type Candidate = (Value, &'static str, &'static str);
+
+/// Top treasury holders per coin, the same two per coin the desk has always shown.
+async fn candidates(cg: &Cg) -> Vec<Candidate> {
     let lists = map_pool(COINS.len(), 3, |i| async move {
         let (id, symbol) = COINS[i];
         let body = cg.get(&format!("/companies/public_treasury/{id}?per_page=20"), mins(5)).await.ok();
@@ -403,8 +407,49 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
     }
     .boxed())
     .await;
+    lists.into_iter().flatten().collect()
+}
+
+/// CoinGecko entity id for a listed company, matched on the exchange symbol (`MSTR.US`).
+async fn entity_id(cg: &Cg, symbol: &str) -> Option<String> {
+    let list = cg.get("/entities/list?entity_type=company&per_page=250&page=1", Duration::from_secs(6 * 3600)).await.ok()?;
+    list.as_array()?.iter().find(|e| e.get("symbol").and_then(Value::as_str) == Some(symbol))?.get("id")?.as_str().map(str::to_string)
+}
+
+/// Transactions of one entity for one coin, newest first. `None` when CoinGecko has no answer.
+async fn transactions(cg: &Cg, company: &Value, coin_id: &str) -> Option<Vec<Value>> {
+    let symbol = company.get("symbol").and_then(Value::as_str)?;
+    let entity = entity_id(cg, symbol).await?;
+    let path = format!("/public_treasury/{entity}/transaction_history?coin_ids={coin_id}&per_page=250&order=date_desc");
+    let body = cg.get(&path, mins(10)).await.ok()?;
+    Some(body.get("transactions")?.as_array()?.clone())
+}
+
+/// Net change in holdings over the 30 days before `now_ms`, and that change as a share of the holdings
+/// 30 days ago. Selling is negative. `None` when the starting holdings are not positive.
+pub fn flow_30d(txs: &[Value], now_ms: i64, holdings_now: f64) -> Option<(i64, f64)> {
+    let net: f64 = txs
+        .iter()
+        .filter(|t| t.get("date").and_then(Value::as_f64).is_some_and(|d| d >= (now_ms - 30 * DAY_MS) as f64 && d <= now_ms as f64))
+        .filter_map(|t| t.get("holding_net_change").and_then(Value::as_f64))
+        .sum::<f64>()
+        + 0.0; // an empty sum is -0.0; keep the JSON free of it
+    let start = holdings_now - net;
+    (start > 0.0).then(|| (net.round() as i64, net / start))
+}
+
+async fn build_companies(cg: &Cg) -> Vec<Company> {
+    let vols = map_pool(COINS.len(), 3, |i| async move { coin_vol(cg, COINS[i].0).await }.boxed()).await;
+    let lists = candidates(cg).await;
+    let listed = &lists;
+    let histories = map_pool(lists.len(), 3, |i| async move {
+        let (company, _, coin_id) = &listed[i];
+        transactions(cg, company, coin_id).await
+    }
+    .boxed())
+    .await;
     let mut out = Vec::new();
-    for (company, coin, coin_id) in lists.into_iter().flatten() {
+    for ((company, coin, coin_id), history) in lists.into_iter().zip(histories) {
         let num = |k: &str| company.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         let (holdings, current, entry_value) = (num("total_holdings"), num("total_current_value_usd"), num("total_entry_value_usd"));
         if holdings <= 0.0 || current <= 0.0 || entry_value <= 0.0 {
@@ -414,7 +459,8 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
         let entry = entry_value / holdings;
         let market_cap = company.get("market_cap").and_then(Value::as_f64).filter(|m| *m > 0.0);
         let vol = COINS.iter().position(|(id, _)| *id == coin_id).and_then(|i| vols[i]);
-        let scored = treasury_score(&ScoreInput { entry, price, vol30: vol, crypto_value: current, entity_value: market_cap, flow: None });
+        let flow = history.as_deref().and_then(|txs| flow_30d(txs, cg.now_ms(), holdings));
+        let scored = treasury_score(&ScoreInput { entry, price, vol30: vol, crypto_value: current, entity_value: market_cap, flow: flow.map(|f| f.1) });
         let symbol = company.get("symbol").and_then(Value::as_str).unwrap_or("undefined");
         out.push(Company {
             id: slug(&format!("{symbol}-{coin}")),
@@ -427,8 +473,8 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
             crypto_value: current,
             entity_value: market_cap,
             market_cap,
-            holdings30d: 0,
-            flow_known: false,
+            holdings30d: flow.map_or(0, |f| f.0),
+            flow_known: flow.is_some(),
             mnav_known: market_cap.is_some(),
             cushion: scored.cushion,
             sigma: scored.sigma,
@@ -436,7 +482,7 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
             mnav: scored.mnav,
             drivers: scored.drivers,
             score: scored.score.is_finite().then_some(scored.score as i64),
-            flow: None,
+            flow: flow.map(|f| f.1),
         });
     }
     out
@@ -488,4 +534,82 @@ pub async fn build_mints(cg: &Cg) -> Result<Vec<serde_json::Value>, CgError> {
         }
     }
     Ok(out)
+}
+
+/// Purchases and sales of one company, for the treasury timeline. `None` if the company or its history is unknown.
+pub async fn build_timeline(cg: &Cg, company_id: &str) -> Option<Value> {
+    for (company, coin, coin_id) in candidates(cg).await {
+        let symbol = company.get("symbol").and_then(Value::as_str).unwrap_or("undefined");
+        if slug(&format!("{symbol}-{coin}")) != company_id {
+            continue;
+        }
+        let txs = transactions(cg, &company, coin_id).await?;
+        let holdings = company.get("total_holdings").and_then(Value::as_f64).unwrap_or(0.0);
+        let flow = flow_30d(&txs, cg.now_ms(), holdings);
+        let rows: Vec<Value> = txs
+            .iter()
+            .take(60)
+            .filter_map(|t| {
+                let date = t.get("date")?.as_f64()? as i64;
+                Some(serde_json::json!({
+                    "date": iso(Timestamp::from_millisecond(date).ok()?),
+                    "type": t.get("type"),
+                    "change": t.get("holding_net_change"),
+                    "valueUsd": t.get("transaction_value_usd"),
+                    "balance": t.get("holding_balance"),
+                    "averageEntryUsd": t.get("average_entry_value_usd"),
+                    "sourceUrl": t.get("source_url"),
+                }))
+            })
+            .collect();
+        return Some(serde_json::json!({
+            "id": company_id,
+            "coin": coin,
+            "net30d": flow.map(|f| f.0),
+            "flow30d": flow.map(|f| f.1),
+            "transactions": rows,
+        }));
+    }
+    None
+}
+
+#[cfg(test)]
+mod flow_tests {
+    use super::*;
+    use serde_json::json;
+
+    const NOW: i64 = 1_800_000_000_000;
+
+    fn tx(days_ago: i64, change: f64) -> Value {
+        json!({"date": (NOW - days_ago * DAY_MS) as f64, "holding_net_change": change})
+    }
+
+    #[test]
+    fn buys_and_sells_in_the_window_net_out_against_the_starting_holdings() {
+        let txs = [tx(2, 100.0), tx(10, -50.0)];
+        // holdings now 1050, so 1000 thirty days ago and the net change is +50 = +5%.
+        let (net, flow) = flow_30d(&txs, NOW, 1050.0).unwrap();
+        assert_eq!(net, 50);
+        assert!((flow - 0.05).abs() < 1e-12);
+    }
+
+    #[test]
+    fn transactions_older_than_thirty_days_are_ignored() {
+        let txs = [tx(31, -500.0), tx(29, -10.0)];
+        let (net, flow) = flow_30d(&txs, NOW, 990.0).unwrap();
+        assert_eq!(net, -10);
+        assert!((flow + 0.01).abs() < 1e-12);
+    }
+
+    #[test]
+    fn no_recent_transactions_is_a_known_zero_flow() {
+        assert_eq!(flow_30d(&[tx(90, 5.0)], NOW, 100.0), Some((0, 0.0)));
+        assert_eq!(flow_30d(&[], NOW, 100.0), Some((0, 0.0)));
+        assert!(flow_30d(&[], NOW, 100.0).unwrap().1.is_sign_positive());
+    }
+
+    #[test]
+    fn non_positive_starting_holdings_give_no_flow() {
+        assert_eq!(flow_30d(&[tx(1, 100.0)], NOW, 100.0), None);
+    }
 }

@@ -64,7 +64,7 @@ flow          = 30-day change in holdings
 score (0–100, higher = more fragile) = weighted mix of sigma_cushion, exposure, mnav and flow
 ```
 
-The weights live in `api-rs/src/score.rs` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. mNAV currently uses market cap, not CoinGecko's reported `m_nav`. The flow factor is not wired yet, so it does not contribute to the score.
+The weights live in `api-rs/src/score.rs` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. mNAV currently uses market cap, not CoinGecko's reported `m_nav`. The flow factor is the net change in holdings over 30 days, from CoinGecko's treasury transaction history; only selling raises the score.
 
 Every number in the app links to the CoinGecko call that produced it. Saved responses for the recorded weekends are kept in `data/`, so the replays work offline and can be rechecked against the live API.
 
@@ -117,7 +117,7 @@ docker compose up --build
 | Service | What it does | Address |
 |---|---|---|
 | `web` | React app behind nginx; proxies `/api/` to the API | http://127.0.0.1:8080 |
-| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/bulletins`, `/anchors`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
+| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/treasury/{id}`, `/bulletins`, `/anchors`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
 | `recorder` | Writes one CoinGecko snapshot to `./data` every 15 minutes and restarts on its own | none |
 
 Files in `./data` are written as UID/GID 1000. Set `HOST_UID` and `HOST_GID` in `.env` if yours differ.

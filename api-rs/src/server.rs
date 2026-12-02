@@ -96,6 +96,13 @@ async fn desk(State(state): State<Arc<AppState>>) -> Response {
     }
 }
 
+async fn treasury(State(state): State<Arc<AppState>>, UrlPath(id): UrlPath<String>) -> Response {
+    match crate::desk::build_timeline(&state.cg, &id).await {
+        Some(value) => Json(value).into_response(),
+        None => not_found().await,
+    }
+}
+
 async fn mints(State(state): State<Arc<AppState>>) -> Response {
     match crate::desk::build_mints(&state.cg).await {
         Ok(list) => Json(json!({ "network": "solana", "mints": list })).into_response(),
@@ -165,6 +172,7 @@ pub fn router(cg: Arc<Cg>) -> Router {
         .route("/snapshots", get(snapshots))
         .route("/desk", get(desk))
         .route("/mints", get(mints))
+        .route("/treasury/{id}", get(treasury))
         .route("/anchors", get(anchors_list))
         .route("/bulletins", get(bulletins))
         .route("/snapshot/{day}/{name}", get(snapshot_file))
