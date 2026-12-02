@@ -10,7 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # This repo stores objects with SHA-256. actions/checkout inits a SHA-1
-      # client and GitHub then rejects the fetch, so clone it by hand.
+      # client and GitHub then rejects the fetch with a mismatched algorithms
+      # error, so clone it by hand.
       - name: Checkout
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -26,7 +27,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install
-      - run: npm test
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - name: browser hash check
+        run: node --test web/src/lib/verify.test.ts
+      - name: cargo test
+        working-directory: api-rs
+        run: cargo test --locked
+      - name: docker compose build
+        run: docker compose build
+      # Official Google image; scans both lockfiles and fails on any known vulnerability.
+      - name: OSV scan (npm and cargo lockfiles)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/google/osv-scanner:latest \
+            scan source -L package-lock.json -L api-rs/Cargo.lock

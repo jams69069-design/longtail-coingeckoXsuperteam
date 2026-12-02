@@ -64,7 +64,7 @@ flow          = 30-day change in holdings
 score (0–100, higher = more fragile) = weighted mix of sigma_cushion, exposure, mnav and flow
 ```
 
-The weights live in `api/src/score.ts` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. mNAV currently uses market cap, not CoinGecko's reported `m_nav`. The flow factor is not wired yet, so it does not contribute to the score.
+The weights live in `api-rs/src/score.rs` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. mNAV currently uses market cap, not CoinGecko's reported `m_nav`. The flow factor is not wired yet, so it does not contribute to the score.
 
 Every number in the app links to the CoinGecko call that produced it. Saved responses for the recorded weekends are kept in `data/`, so the replays work offline and can be rechecked against the live API.
 
@@ -98,41 +98,72 @@ Data is attributed wherever it's shown, following the [CoinGecko attribution gui
 ## How Solana is used
 
 - **Onchain data:** tokenized assets are tracked through their Solana pools, trades, holders and hourly candles. The off-hours monitor only exists because Solana trades 24/7.
-- **Timestamped bulletins:** the SHA-256 hash of each weekend bulletin is written to Solana with the Memo program **before Monday's open**. Anyone can check that the weekend-implied prices were published before the market reopened, which is what makes the Monday track record trustworthy.
+- **Timestamped bulletins:** the SHA-256 hash of each weekend bulletin is written to Solana (devnet for now) with the Memo program **before Monday's open**. Anyone can check that the weekend-implied prices were published before the market reopened, which is what makes the Monday track record trustworthy.
 - **Wallet view:** connect a Solana wallet to see the gap and parity of the tokenized assets you hold. It's read-only: nothing gets signed.
-- **Blinks:** asset and company cards can be shared as Solana Actions.
+- **Blinks:** planned, not built yet.
 
 ## Run it locally
 
-Requires Node.js 22, npm 10+ (Node 22's default), and a CoinGecko API key (the hackathon Analyst key works). The repo is an npm workspace: `api/` is a Node + `tsx` server, `web/` is a Vite 8 + React 19 app. Vite proxies `/api` to the server.
+Everything runs with Docker Compose: a Rust API, a Rust recorder and the web app behind nginx. You need Docker with Compose and a CoinGecko API key (the hackathon Analyst key works).
 
 ```bash
 git clone https://github.com/jfiora/longtail-coingeckoXsuperteam.git
 cd longtail-coingeckoXsuperteam
-npm install
-cp .env.example .env.local
-# Add your key to .env.local, then:
-npm run dev
+cp .env.example .env
+# Add your key to .env, then:
+docker compose up --build
 ```
 
-That starts the API at [http://127.0.0.1:8787](http://127.0.0.1:8787) (`/health`, `/desk`, `/snapshots`) and the Vite app at [http://127.0.0.1:5173](http://127.0.0.1:5173). Existing scripts in `api/` and `web/` still work if you run them from those folders.
+| Service | What it does | Address |
+|---|---|---|
+| `web` | React app behind nginx; proxies `/api/` to the API | http://127.0.0.1:8080 |
+| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/bulletins`, `/anchors`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
+| `recorder` | Writes one CoinGecko snapshot to `./data` every 15 minutes and restarts on its own | none |
+
+Files in `./data` are written as UID/GID 1000. Set `HOST_UID` and `HOST_GID` in `.env` if yours differ.
+
+### Without Docker
+
+Requires Rust (stable) and Node.js 22 with npm 10+.
 
 ```bash
-npm test          # NYSE calendar and treasury score
-npm run build     # production build of the Vite app
-npm run record    # write CoinGecko snapshots to data/ every 15 minutes
+cd api-rs && cargo run --bin api      # API on 127.0.0.1:8787, reads .env
+cd api-rs && cargo run --bin record   # recorder; add --once for a single snapshot
+npm install && npm run dev            # Vite on http://127.0.0.1:5173, proxies /api to 8787
 ```
 
-`npm run record -- --once` takes a single snapshot. Live captures are gitignored; a sample file lives in `data/sample/`. Weekend archives used in the demo will be committed before submission.
+### Tests and checks
 
-On some older CPUs, `npm run typecheck` (`tsc -b` in `web/`) can fail with `Illegal instruction`. `npm run build` uses Vite and does not need that binary. CI typechecks on Ubuntu.
+```bash
+cd api-rs && cargo test --locked      # NYSE calendar, score, anchors, canonical JSON, parity with recorded snapshots
+node --test web/src/lib/verify.test.ts  # browser hash check matches the Rust one
+npm run typecheck && npm run build    # web
+```
+
+The parity test replays every recorded snapshot through the Rust desk and compares it with the desk stored in the file, field by field. `PARITY_LIMIT` (default 100) caps how many files it replays; `data/sample/` is always included.
+
+On some older CPUs `tsc -b` can fail with `Illegal instruction`; CI typechecks on Ubuntu, and `npm run build` does not need that binary.
+
+### Snapshots
+
+Live captures are gitignored; a sample lives in `data/sample/` and the format is documented in [`data/README.md`](data/README.md). Weekend archives used in the demo will be committed before submission.
+
+### Devnet anchoring
+
+`docker compose run --rm anchor send --kind live` hashes the latest bulletin and snapshot and writes the hash to Solana **devnet** with the Memo program. The key is a devnet keypair kept outside the repo (`KEYPAIR_DIR`, default `./keys`, gitignored). The tool refuses any non-devnet RPC. Anchors are listed in `data/anchors.json`, and the **Verificar** tab recomputes each hash in the browser.
+
+### Configuration
 
 | Variable | Description |
 |---|---|
 | `COINGECKO_API_KEY` | CoinGecko API key (server-only) |
 | `COINGECKO_API_PLAN` | `pro` (Analyst, Lite, Pro) or `demo` |
+| `WEB_PORT`, `API_PORT` | Host ports for `web` (8080) and `api` (8787), both bound to 127.0.0.1 |
+| `HOST_UID`, `HOST_GID` | Owner of files written to `./data` (1000) |
+| `RECORD_INTERVAL_MS` | Recorder cadence in milliseconds (900000) |
+| `VITE_SOLANA_RPC` | RPC the read-only wallet view uses (mainnet public RPC by default); set at web build time |
 
-`.env.example` contains placeholders only. Never commit real keys.
+`.env.example` contains placeholders only. Never commit real keys. Dependencies are scanned with OSV-Scanner in CI (`package-lock.json` and `api-rs/Cargo.lock`).
 
 ## Project status
 

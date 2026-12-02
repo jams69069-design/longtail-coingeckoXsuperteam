@@ -1,6 +1,6 @@
 # Recorded CoinGecko snapshots
 
-The recorder (`npm run record`) writes one JSON file every 15 minutes:
+The recorder (`docker compose up recorder`, or `cargo run --bin record` in `api-rs/`) writes one JSON file every 15 minutes:
 
 ```
 data/YYYY-MM-DD/<ISO-timestamp>.json
@@ -8,7 +8,7 @@ data/YYYY-MM-DD/<ISO-timestamp>.json
 
 Dates and timestamps are UTC. Colons in the filename are replaced with `-` so the files are portable (`2026-12-02T16-00-00.000Z.json`). Live captures on the recording host are gitignored. `data/sample/` holds one real snapshot so a clone can see the shape. Weekend archives used in the demo will be committed here before submission — no placeholder numbers.
 
-The document shape is **schema version 1**. Treat it as stable: the upcoming Rust port of the API will replay these files for parity tests against the TypeScript desk. Do not rename, remove, or change the meaning of existing fields. If the shape has to change, bump `schemaVersion`.
+The document shape is **schema version 1**. Treat it as stable: the Rust API is tested against these files (`api-rs/tests/parity.rs` replays them and compares the desk). Do not rename, remove, or change the meaning of existing fields. If the shape has to change, bump `schemaVersion`.
 
 The API key is never written to these files. `path` is only the CoinGecko API path and query string (for example `/rwas/markets?order=volume_desc&per_page=8&page=1&sparkline=false`), not a full URL and not a request header.
 
@@ -67,4 +67,8 @@ One compact JSON object per file, followed by a trailing newline. Field order is
 
 `id`, `name`, `kind` (`Company`), `coin`, `entry`, `price`, `vol30`, `cryptoValue`, `entityValue`, `marketCap`, `holdings30d`, `flowKnown`, `mnavKnown`, `cushion`, `sigma`, `exposure`, `mnav`, `drivers` (`sigma`, `exposure`, `mnav`, `flow`), `score`, `flow`.
 
-Nullable numbers use JSON `null`. The TypeScript source of truth for these objects is `buildDesk()` in `api/src/desk.ts`.
+Nullable numbers use JSON `null`. The source of truth for these objects is `build_desk()` in `api-rs/src/desk.rs`.
+
+## `anchors.json`
+
+Written by the `anchor` tool (devnet only). `{ "anchors": [ { signature, hash, memo, cluster, kind, snapshotFile, snapshotSha256, capturedAt, anchoredAt, slot, record } ] }`. `hash` is the sha256 of the canonical JSON of `record` (sorted keys, no whitespace); `memo` is `247macro:v1:<hash>`.

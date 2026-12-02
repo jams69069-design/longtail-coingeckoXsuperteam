@@ -2,21 +2,12 @@
   "name": "longtail",
   "private": true,
   "workspaces": [
-    "api",
     "web"
   ],
   "scripts": {
-    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w longtail-api\" \"npm run dev -w web\"",
-    "dev:api": "npm run dev -w longtail-api",
-    "dev:web": "npm run dev -w web",
-    "start": "npm run start -w longtail-api",
-    "record": "npm run record -w longtail-api --",
-    "test": "npm run test -w longtail-api",
+    "dev": "npm run dev -w web",
     "build": "npm run build -w web",
     "typecheck": "npm run typecheck -w web"
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.1"
   },
   "engines": {
     "node": ">=22",
