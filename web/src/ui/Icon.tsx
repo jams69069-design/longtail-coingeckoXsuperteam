@@ -132,6 +132,8 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M12 12l5.5-5.5" />
     </>
   ),
+  play: <path d="M8 5.5v13l11-6.5z" />,
+  pause: <path d="M8 5.5v13M16 5.5v13" />,
 };
 
 export type IconName = keyof typeof PATHS;

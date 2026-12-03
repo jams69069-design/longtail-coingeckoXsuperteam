@@ -1,0 +1,2970 @@
+[
+  {
+    "friday": "2026-09-04",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4407.325731283689,
+    "mondayOpen": 4393.842627644999,
+    "check": -0.30592482745227856
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 232.28512524540346,
+    "mondayOpen": 229.8186312346215,
+    "check": -1.061838982662436
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 124.6537638072811,
+    "mondayOpen": 123.15652382571062,
+    "check": -1.2011189520801446
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 149.0232911044479,
+    "mondayOpen": 147.98815470457643,
+    "check": -0.6946138366693072
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 138.62736815034955,
+    "mondayOpen": 137.90225654434047,
+    "check": -0.523065261704062
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1759.8351061815517,
+    "mondayOpen": 1778.1860862562507,
+    "check": 1.0427670189235245
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 100.01289671648918,
+    "mondayOpen": 98.33230490354944,
+    "check": -1.6803750997271718
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 1032.696313540139,
+    "mondayOpen": 1023.2128342109808,
+    "check": -0.9183221828930911
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 43.49218644211057,
+    "mondayOpen": 44.27461815623662,
+    "check": 1.7990167387134892
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 336.41842052989256,
+    "mondayOpen": 334.4062753442326,
+    "check": -0.5981079105272034
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 770.1955358810488,
+    "mondayOpen": 769.7397559236233,
+    "check": -0.05917717465138957
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 355.21975044606006,
+    "mondayOpen": 359.4606291345156,
+    "check": 1.1938746883105893
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 720.8569258633182,
+    "mondayOpen": 718.6538481978091,
+    "check": -0.30561926874332884
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 182.0619283565688,
+    "mondayOpen": 180.1968721462623,
+    "check": -1.0244075887484767
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 143.5930451643126,
+    "mondayOpen": 142.6289309544201,
+    "check": -0.6714212438278403
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 318.2571071160577,
+    "mondayOpen": 317.66496890147187,
+    "check": -0.18605655658457398
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 614.9313252982212,
+    "mondayOpen": 617.1286707388665,
+    "check": 0.3573318434509246
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 255.8783145663262,
+    "mondayOpen": 256.25969199288687,
+    "check": 0.1490464040327335
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 125.57576000435901,
+    "mondayOpen": 123.4933194962884,
+    "check": -1.6583140790852728
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 181.61052112658192,
+    "mondayOpen": 187.10683571181832,
+    "check": 3.0264296094417857
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 100.51111535950581,
+    "mondayOpen": 101.08395280375382,
+    "check": 0.5699244727303018
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 485.9666523640997,
+    "mondayOpen": 492.61723702055315,
+    "check": 1.3685269604612031
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 232.4198505418643,
+    "mondayOpen": 239.62823847670558,
+    "check": 3.1014510671251307
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 495.62245762103566,
+    "mondayOpen": 493.61593810839486,
+    "check": -0.40484838444811516
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 51.93788650648705,
+    "mondayOpen": 51.341237298389814,
+    "check": -1.1487745232427036
+  },
+  {
+    "friday": "2026-09-04",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 404.2740617247052,
+    "mondayOpen": 403.41302476597247,
+    "check": -0.2129834783511399
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4275.402079278466,
+    "mondayOpen": 4277.870134799488,
+    "check": 0.05772686346821971
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 212.2044521610413,
+    "mondayOpen": 210.91435771286936,
+    "check": -0.6079488130592535
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 101.53611048933494,
+    "mondayOpen": 102.52040541236221,
+    "check": 0.9694038094266485
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 147.45072221869367,
+    "mondayOpen": 148.15854844010008,
+    "check": 0.48004255981641386
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 130.6249162910083,
+    "mondayOpen": 133.60089479605944,
+    "check": 2.278262516487435
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1532.1414437281494,
+    "mondayOpen": 1531.845220905045,
+    "check": -0.019333908387966774
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 91.77525066193877,
+    "mondayOpen": 93.15880286131237,
+    "check": 1.5075439068753058
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 913.8375693391185,
+    "mondayOpen": 906.5699112325174,
+    "check": -0.7952899235536025
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 51.58626552656294,
+    "mondayOpen": 51.088845512830716,
+    "check": -0.9642489307082935
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 343.4216673084266,
+    "mondayOpen": 346.7702190544793,
+    "check": 0.9750554681936715
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 760.4215409171675,
+    "mondayOpen": 761.8360156015647,
+    "check": 0.18601191684958723
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 359.1283817694075,
+    "mondayOpen": 360.70177531573324,
+    "check": 0.4381145089601985
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 703.49831717895,
+    "mondayOpen": 706.3973024759144,
+    "check": 0.41208134066183955
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 178.3747598036559,
+    "mondayOpen": 187.00683791649882,
+    "check": 4.83929347534628
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 144.17578222540104,
+    "mondayOpen": 140.42302480394324,
+    "check": -2.602904151815752
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 333.3472247066157,
+    "mondayOpen": 334.52863272912197,
+    "check": 0.3544076371255383
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 656.5801011337779,
+    "mondayOpen": 661.8757617074515,
+    "check": 0.8065520969229876
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 253.67753081455487,
+    "mondayOpen": 253.10423337822843,
+    "check": -0.2259945666001999
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 112.05069117424661,
+    "mondayOpen": 114.26413249597745,
+    "check": 1.9753928320609693
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 175.87002093744152,
+    "mondayOpen": 176.97433138370488,
+    "check": 0.627912841754973
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 95.92004134583911,
+    "mondayOpen": 96.42817306156658,
+    "check": 0.5297450966429496
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 486.3735679574015,
+    "mondayOpen": 485.35431206521224,
+    "check": -0.2095623527548579
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 205.62529931349326,
+    "mondayOpen": 214.2127220714051,
+    "check": 4.176248149708262
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 498.754245883133,
+    "mondayOpen": 501.3398700649916,
+    "check": 0.5184164752883998
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 47.066187263088636,
+    "mondayOpen": 47.77266065852754,
+    "check": 1.5010210865177789
+  },
+  {
+    "friday": "2026-09-11",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 391.51514011156405,
+    "mondayOpen": 392.10029790430696,
+    "check": 0.14945981209721837
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4358.069431615373,
+    "mondayOpen": 4346.720533398117,
+    "check": -0.26041113835694735
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 223.73570646839164,
+    "mondayOpen": 224.3377200893775,
+    "check": 0.2690735557987128
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 131.58191386229038,
+    "mondayOpen": 133.87152376330857,
+    "check": 1.7400642944093605
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 153.36653390191478,
+    "mondayOpen": 155.73653954061535,
+    "check": 1.5453212499516404
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 166.14615198465052,
+    "mondayOpen": 167.90497458948926,
+    "check": 1.0585996629047605
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 18.385004247341946,
+    "mondayOpen": 17.754069758115353,
+    "check": -3.4317886508936333
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1810.8132135659766,
+    "mondayOpen": 1782.7398628436824,
+    "check": -1.5503173111383617
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 97.45104859748433,
+    "mondayOpen": 95.69468506464302,
+    "check": -1.8023033698650686
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 1033.942128103093,
+    "mondayOpen": 1047.1470523875585,
+    "check": 1.2771434614712653
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 38.62958902592154,
+    "mondayOpen": 37.86563835520293,
+    "check": -1.9776308523654622
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 350.84163477673746,
+    "mondayOpen": 353.50590433337874,
+    "check": 0.7593937812816072
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 769.4821888538997,
+    "mondayOpen": 769.6708710261885,
+    "check": 0.02452066792731975
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 369.2996595634476,
+    "mondayOpen": 376.1114101210237,
+    "check": 1.8445049653249939
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 728.7863069509135,
+    "mondayOpen": 732.6870470876097,
+    "check": 0.5352378467449602
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 204.85298400745143,
+    "mondayOpen": 204.84216815882303,
+    "check": -0.005279810143260342
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 159.32086281087047,
+    "mondayOpen": 167.2638962020761,
+    "check": 4.985557604363964
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 336.4241175908808,
+    "mondayOpen": 335.9313684638103,
+    "check": -0.1464666476943052
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 681.215945948779,
+    "mondayOpen": 709.5110553831987,
+    "check": 4.15361818857764
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 255.05811843031032,
+    "mondayOpen": 254.50957151286823,
+    "check": -0.21506742103249743
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 126.2937947879678,
+    "mondayOpen": 121.89857035660044,
+    "check": -3.4801586560498956
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 189.00127026583965,
+    "mondayOpen": 188.21228528390176,
+    "check": -0.41744956572415637
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 115.00039583561268,
+    "mondayOpen": 118.22817705055989,
+    "check": 2.8067566128738948
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 579.0311027867666,
+    "mondayOpen": 606.0995281194031,
+    "check": 4.674779161665288
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 225.38908215289968,
+    "mondayOpen": 225.05058022764624,
+    "check": -0.15018559107659255
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 496.42234972478525,
+    "mondayOpen": 496.16198547609804,
+    "check": -0.05244813188438341
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 52.75616114641497,
+    "mondayOpen": 53.2263749291178,
+    "check": 0.8912964334115286
+  },
+  {
+    "friday": "2026-09-18",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 399.8919859675804,
+    "mondayOpen": 398.65632095486563,
+    "check": -0.3089996939360901
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4159.635654802627,
+    "mondayOpen": 4162.7893561544915,
+    "check": 0.07581676890915642
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 229.73617763044138,
+    "mondayOpen": 232.2202614491903,
+    "check": 1.081276725490262
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 147.44389629828024,
+    "mondayOpen": 143.83335770396206,
+    "check": -2.4487541939437234
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 149.7665145530341,
+    "mondayOpen": 149.7944396585051,
+    "check": 0.01864576040533812
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 158.0563311343872,
+    "mondayOpen": 159.2638161009054,
+    "check": 0.7639586202285892
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 16.737152097691617,
+    "mondayOpen": 16.32782855279717,
+    "check": -2.4455985253960986
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1736.545382598003,
+    "mondayOpen": 1717.2192303031409,
+    "check": -1.1129079889607467
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 87.31068683309306,
+    "mondayOpen": 86.57495371480033,
+    "check": -0.8426610131921055
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 1071.1700926203428,
+    "mondayOpen": 1059.540204430072,
+    "check": -1.0857181572182657
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 33.4966738699813,
+    "mondayOpen": 34.13979214447722,
+    "check": 1.9199466699058194
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 341.27918709227845,
+    "mondayOpen": 342.38286942862305,
+    "check": 0.323395735247746
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 771.1261607049844,
+    "mondayOpen": 769.9076688739583,
+    "check": -0.15801458867795476
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 20.83112327417646,
+    "mondayOpen": 20.571984068369975,
+    "check": -1.2440001549399353
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 370.53092467572594,
+    "mondayOpen": 363.37102152466076,
+    "check": -1.932336189572097
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 741.3215962393585,
+    "mondayOpen": 739.1375602892178,
+    "check": -0.29461383038347544
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 195.75128589453826,
+    "mondayOpen": 195.78722977891917,
+    "check": 0.01836201699348116
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 194.05390721178514,
+    "mondayOpen": 196.14466075451264,
+    "check": 1.077408629781263
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 340.46332323545613,
+    "mondayOpen": 342.40591267806576,
+    "check": 0.5705723083911106
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 740.6044860674676,
+    "mondayOpen": 722.3091030322805,
+    "check": -2.470331111864267
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 247.52153437768214,
+    "mondayOpen": 246.03904839262847,
+    "check": -0.5989321247466135
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 5.878831926857151,
+    "mondayOpen": 5.928403653767653,
+    "check": 0.8432240881736363
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 117.93214025876023,
+    "mondayOpen": 119.31310784274763,
+    "check": 1.170984924853696
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 185.7519615931597,
+    "mondayOpen": 183.40748395569548,
+    "check": -1.262154982028765
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 120.78598607991535,
+    "mondayOpen": 118.01560248190107,
+    "check": -2.2936299879866153
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 624.2051028589161,
+    "mondayOpen": 613.2358945373591,
+    "check": -1.757308338447906
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 234.203630501925,
+    "mondayOpen": 240.763753971598,
+    "check": 2.801034064080859
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 510.39482926458953,
+    "mondayOpen": 508.61225194138876,
+    "check": -0.34925458115812497
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 48.9766814514679,
+    "mondayOpen": 50.96130955546548,
+    "check": 4.0521898282638835
+  },
+  {
+    "friday": "2026-09-25",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 380.72977137795266,
+    "mondayOpen": 381.13454813548145,
+    "check": 0.10631602463443009
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4156.593714328069,
+    "mondayOpen": 4139.998349252619,
+    "check": -0.39925396168128263
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 235.56578470938865,
+    "mondayOpen": 237.5649079619723,
+    "check": 0.8486475466078021
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 160.01306737663387,
+    "mondayOpen": 159.3974722640801,
+    "check": -0.384715525204447
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 158.5144170319696,
+    "mondayOpen": 164.44642870438312,
+    "check": 3.7422537227116317
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 163.57816909058235,
+    "mondayOpen": 163.98423132510385,
+    "check": 0.24823742482203734
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 16.42848166621439,
+    "mondayOpen": 16.262648139288466,
+    "check": -1.0094269835475251
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1725.862639041957,
+    "mondayOpen": 1718.6648868158638,
+    "check": -0.41705243877859743
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 83.34908357568644,
+    "mondayOpen": 83.12627320672387,
+    "check": -0.26732191813512063
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 1069.9013473228338,
+    "mondayOpen": 1059.2926133852745,
+    "check": -0.9915618822338149
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 30.46940681212193,
+    "mondayOpen": 30.540220584149285,
+    "check": 0.23240942124013023
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 342.7971019263933,
+    "mondayOpen": 345.08090641630633,
+    "check": 0.6662263120309108
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 770.685953753307,
+    "mondayOpen": 772.721392846798,
+    "check": 0.2641074595402039
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 22.711070496546313,
+    "mondayOpen": 22.59066527587,
+    "check": -0.5301609217171183
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 368.457291630299,
+    "mondayOpen": 376.0818348559466,
+    "check": 2.0693153314761705
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 748.1493500279831,
+    "mondayOpen": 751.7153014468707,
+    "check": 0.47663630513803557
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 187.75721084089372,
+    "mondayOpen": 188.6636146194739,
+    "check": 0.482753112128546
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 190.21567648537717,
+    "mondayOpen": 189.21115200386538,
+    "check": -0.528097631106139
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 332.0298245105958,
+    "mondayOpen": 334.54864783622173,
+    "check": 0.7586135761564846
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 726.8107458123507,
+    "mondayOpen": 738.7759707678932,
+    "check": 1.6462641787401104
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 251.44193817869146,
+    "mondayOpen": 252.170056512663,
+    "check": 0.2895771243435482
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 6.095085359828918,
+    "mondayOpen": 6.101228003612142,
+    "check": 0.10078027493606961
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 113.90718270844593,
+    "mondayOpen": 113.79958595292432,
+    "check": -0.09446002698268331
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 193.73512269460426,
+    "mondayOpen": 191.38331740558831,
+    "check": -1.2139282006821384
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 114.87909164065962,
+    "mondayOpen": 116.56705597260014,
+    "check": 1.4693399014856872
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 628.2712520453434,
+    "mondayOpen": 629.0026099789276,
+    "check": 0.11640798957507707
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 243.7234878832529,
+    "mondayOpen": 237.37922455390958,
+    "check": -2.603057827722497
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 521.1343583405263,
+    "mondayOpen": 527.7799879473644,
+    "check": 1.2752238459195142
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 46.2335743413447,
+    "mondayOpen": 45.461208547038986,
+    "check": -1.67057339889687
+  },
+  {
+    "friday": "2026-10-02",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 381.0778826705301,
+    "mondayOpen": 379.40444558921797,
+    "check": -0.4391325651294519
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4160.596896425035,
+    "mondayOpen": 4168.221326027255,
+    "check": 0.18325326370287992
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 228.6364803748073,
+    "mondayOpen": 227.4710642178537,
+    "check": -0.5097245002385938
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 135.22661182749036,
+    "mondayOpen": 131.59898225060672,
+    "check": -2.6826299408517533
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 164.56240109711436,
+    "mondayOpen": 166.0616031633299,
+    "check": 0.911023451420593
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 154.69256304910627,
+    "mondayOpen": 157.0697294088032,
+    "check": 1.5367037127326613
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 13.188478702939813,
+    "mondayOpen": 11.947631307719174,
+    "check": -9.408571095800797
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1551.5620702875271,
+    "mondayOpen": 1482.315033868295,
+    "check": -4.463052928742951
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 84.5344583437993,
+    "mondayOpen": 84.99513092482734,
+    "check": 0.544952425381958
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 1005.6625020934533,
+    "mondayOpen": 988.142624112011,
+    "check": -1.742123022880116
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 35.660812502928465,
+    "mondayOpen": 36.56595432320654,
+    "check": 2.538197412646571
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 351.11024387689025,
+    "mondayOpen": 353.71652418588525,
+    "check": 0.7422968581653905
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 780.8190328092088,
+    "mondayOpen": 780.568119733443,
+    "check": -0.03213460036482945
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 16.52766823778331,
+    "mondayOpen": 16.183996654814603,
+    "check": -2.079371258088612
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 382.73045521716836,
+    "mondayOpen": 380.51217016468775,
+    "check": -0.5795946003883893
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 750.360160794734,
+    "mondayOpen": 748.441960267283,
+    "check": -0.25563730961135067
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 179.82244972106648,
+    "mondayOpen": 182.48159262530262,
+    "check": 1.4787602484344453
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 224.994385015308,
+    "mondayOpen": 223.94615697407633,
+    "check": -0.46589075596724894
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 338.30276252490677,
+    "mondayOpen": 341.3426198363473,
+    "check": 0.89856118488442
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 730.2403393923247,
+    "mondayOpen": 742.0166851679385,
+    "check": 1.6126671097646503
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 262.0301990685357,
+    "mondayOpen": 261.1422232653621,
+    "check": -0.33888300139838523
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 5.223406525825666,
+    "mondayOpen": 5.22967501761094,
+    "check": 0.1200077335409476
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 109.06404776557623,
+    "mondayOpen": 109.22015936601048,
+    "check": 0.14313754498621964
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 164.91463085485637,
+    "mondayOpen": 162.52643392826553,
+    "check": -1.448141328765864
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 103.02769240683266,
+    "mondayOpen": 101.93170211530892,
+    "check": -1.0637822374938963
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 602.1016380106162,
+    "mondayOpen": 596.5738354503126,
+    "check": -0.9180846241454891
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 215.1918280155508,
+    "mondayOpen": 212.15429112090723,
+    "check": -1.4115484415254247
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 537.4392898727373,
+    "mondayOpen": 539.5244484844009,
+    "check": 0.38798030790739946
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 40.97194884036219,
+    "mondayOpen": 40.155059862409516,
+    "check": -1.9937762324547776
+  },
+  {
+    "friday": "2026-10-09",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 381.6973304467481,
+    "mondayOpen": 382.25168305217403,
+    "check": 0.14523355580640798
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4156.563339170507,
+    "mondayOpen": 4149.707842910334,
+    "check": -0.16493183673079817
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 218.16361725558454,
+    "mondayOpen": 215.47204941929857,
+    "check": -1.2337381778615841
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 103.70424097298984,
+    "mondayOpen": 100.51023446395817,
+    "check": -3.079918891517231
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 147.90983029441628,
+    "mondayOpen": 147.99689145148875,
+    "check": 0.05886096745508586
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 139.29726601660482,
+    "mondayOpen": 139.66564472587484,
+    "check": 0.26445508932394
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 9.892904712487224,
+    "mondayOpen": 10.343111322998112,
+    "check": 4.550803061335653
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1355.8712257036127,
+    "mondayOpen": 1387.5915385446863,
+    "check": 2.339478280808909
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 84.16903536255953,
+    "mondayOpen": 82.935246178222,
+    "check": -1.4658468865931005
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 910.3436963247885,
+    "mondayOpen": 911.4942385837603,
+    "check": 0.1263854809580933
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 44.11328645739423,
+    "mondayOpen": 45.89796293077703,
+    "check": 4.04566654789251
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 343.384477532089,
+    "mondayOpen": 343.6716429285813,
+    "check": 0.08362794921778695
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 768.6816476492263,
+    "mondayOpen": 768.3801032540076,
+    "check": -0.03922877515560102
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 12.37894709096516,
+    "mondayOpen": 12.159228227768011,
+    "check": -1.7749398360181423
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 355.2419343393242,
+    "mondayOpen": 361.9281214514918,
+    "check": 1.8821502941657249
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 719.1255760258,
+    "mondayOpen": 717.804689022624,
+    "check": -0.1836796030083973
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 176.08729887713162,
+    "mondayOpen": 173.34607739822036,
+    "check": -1.556740035420725
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 215.58272814356522,
+    "mondayOpen": 222.1784907487168,
+    "check": 3.0595041921722013
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 342.89332436110806,
+    "mondayOpen": 344.17972171836414,
+    "check": 0.37515963883313935
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 711.7630055035648,
+    "mondayOpen": 697.8286559725758,
+    "check": -1.9577232060734364
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 254.89485250022992,
+    "mondayOpen": 256.44745961919045,
+    "check": 0.609116701938552
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 4.659915310559168,
+    "mondayOpen": 4.6571254641452295,
+    "check": -0.0598690368388712
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 100.26758805484083,
+    "mondayOpen": 98.99201987872809,
+    "check": -1.2721640171648256
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 142.68364777233964,
+    "mondayOpen": 142.50318340586975,
+    "check": -0.12647866051044146
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 93.73033706251871,
+    "mondayOpen": 93.78595699444537,
+    "check": 0.05934037331964141
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 546.8482853553048,
+    "mondayOpen": 547.9090989013175,
+    "check": 0.19398681031311116
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 177.24548243562487,
+    "mondayOpen": 170.0184645717511,
+    "check": -4.077405959555889
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 529.1353412356177,
+    "mondayOpen": 531.6424941560118,
+    "check": 0.4738207269504041
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 38.218402356965676,
+    "mondayOpen": 37.07194192423428,
+    "check": -2.999760225514611
+  },
+  {
+    "friday": "2026-10-16",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 381.8445807624589,
+    "mondayOpen": 380.9161706349267,
+    "check": -0.24313822280216793
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4016.7336018304322,
+    "mondayOpen": 3995.8121323939413,
+    "check": -0.5208577792402515
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 213.1976693565024,
+    "mondayOpen": 214.84588652043877,
+    "check": 0.773093424947476
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 87.17490326714218,
+    "mondayOpen": 85.37225880359604,
+    "check": -2.067847965396704
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 147.97073973059096,
+    "mondayOpen": 145.0552912760326,
+    "check": -1.9702871391104109
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 143.0504461725134,
+    "mondayOpen": 138.86531562128155,
+    "check": -2.9256326444342173
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 8.475814419013181,
+    "mondayOpen": 8.26484574474428,
+    "check": -2.4890667001350413
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1262.840192969949,
+    "mondayOpen": 1246.6816139048176,
+    "check": -1.2795426654206794
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 82.9792667065562,
+    "mondayOpen": 79.7882666734885,
+    "check": -3.8455389637898403
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 896.34726231355,
+    "mondayOpen": 893.0762820607583,
+    "check": -0.36492332718783455
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 50.2916941883897,
+    "mondayOpen": 51.3398725910527,
+    "check": 2.084197837393569
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 322.1176374456309,
+    "mondayOpen": 318.29909548851913,
+    "check": -1.185449510741649
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 764.0628373842711,
+    "mondayOpen": 764.8895863884605,
+    "check": 0.10820432086708406
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 10.664553813205131,
+    "mondayOpen": 10.413317562894745,
+    "check": -2.3558064848367013
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 381.1496463513149,
+    "mondayOpen": 392.89989997840354,
+    "check": 3.082845213047405
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 708.8475952763582,
+    "mondayOpen": 707.7916117729,
+    "check": -0.1489718679297443
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 160.36840249465075,
+    "mondayOpen": 156.6539082314738,
+    "check": -2.3162257685399466
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 185.8783120316806,
+    "mondayOpen": 200.30158026219502,
+    "check": 7.759521846774765
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 343.6711209489721,
+    "mondayOpen": 343.4499812444178,
+    "check": -0.0643463157287254
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 639.9834502789118,
+    "mondayOpen": 631.2499994350654,
+    "check": -1.3646369824157607
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 249.99863771085538,
+    "mondayOpen": 248.769148574747,
+    "check": -0.49179833432948244
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 5.55617645753799,
+    "mondayOpen": 5.325238816321668,
+    "check": -4.156413011379663
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 93.70409654530404,
+    "mondayOpen": 92.10900793157931,
+    "check": -1.7022613445224708
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 141.2753711278713,
+    "mondayOpen": 140.30457907856044,
+    "check": -0.6871629793364157
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 88.65650269468458,
+    "mondayOpen": 87.25035211662181,
+    "check": -1.5860659233370258
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 522.6516092368789,
+    "mondayOpen": 517.8127574244597,
+    "check": -0.9258274014470896
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 157.69807436518226,
+    "mondayOpen": 152.4209915894436,
+    "check": -3.346320363759489
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 526.3684776312743,
+    "mondayOpen": 524.2305773199203,
+    "check": -0.40616039945532323
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 36.15650744296931,
+    "mondayOpen": 36.30038783833737,
+    "check": 0.3979377587700123
+  },
+  {
+    "friday": "2026-10-23",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 368.1092197405098,
+    "mondayOpen": 366.13506508575017,
+    "check": -0.5362959004806376
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 3930.011142773183,
+    "mondayOpen": 3954.2314432263233,
+    "check": 0.6162908850189507
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 207.26924824847183,
+    "mondayOpen": 207.69114463126286,
+    "check": 0.20354991700711372
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 80.59991458231006,
+    "mondayOpen": 77.26106020035468,
+    "check": -4.1425036233080474
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 136.59422474080947,
+    "mondayOpen": 140.43651528830762,
+    "check": 2.812923134040976
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 132.7091992207781,
+    "mondayOpen": 133.17672510981126,
+    "check": 0.35229350472937615
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 6.931169391754391,
+    "mondayOpen": 6.479674967954449,
+    "check": -6.51397186075208
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 1164.3925551587201,
+    "mondayOpen": 1122.6343070815526,
+    "check": -3.5862688997934553
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 72.50101429685915,
+    "mondayOpen": 73.8582757247773,
+    "check": 1.872058537499585
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 899.046364369434,
+    "mondayOpen": 873.1233513607353,
+    "check": -2.8833900047947227
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 49.75382817528468,
+    "mondayOpen": 51.96807343857515,
+    "check": 4.450401797203623
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 282.9688814749815,
+    "mondayOpen": 285.6856725363485,
+    "check": 0.9601024138080586
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 761.2389663388615,
+    "mondayOpen": 761.7915399495934,
+    "check": 0.07258871854517078
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 11.868095563105543,
+    "mondayOpen": 11.532094962281818,
+    "check": -2.8311248341162116
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 404.79938316613493,
+    "mondayOpen": 399.9596592883252,
+    "check": -1.1955857837420252
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 696.3372421308028,
+    "mondayOpen": 694.9757797039664,
+    "check": -0.19551768086829605
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 141.24875224491115,
+    "mondayOpen": 140.78185734320695,
+    "check": -0.33054798310334454
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 223.63389424454664,
+    "mondayOpen": 224.90905687935052,
+    "check": 0.5702009702560872
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 343.95559300868916,
+    "mondayOpen": 340.534290272266,
+    "check": -0.9946931539900099
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 613.1035687282374,
+    "mondayOpen": 618.145281338842,
+    "check": 0.8223264172254969
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 242.0300143868472,
+    "mondayOpen": 250.03225241040582,
+    "check": 3.3062998586482295
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 5.116231438289553,
+    "mondayOpen": 5.055999818617195,
+    "check": -1.1772653445969656
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 85.80686163342882,
+    "mondayOpen": 86.3437702049662,
+    "check": 0.625717525751124
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 154.9611590058311,
+    "mondayOpen": 152.9323308094549,
+    "check": -1.3092494979983031
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 65.99504263852631,
+    "mondayOpen": 64.0998402163793,
+    "check": -2.8717345218300303
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 514.5964556809284,
+    "mondayOpen": 503.79640531161135,
+    "check": -2.0987416936298486
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 157.05059075422008,
+    "mondayOpen": 148.78783306768022,
+    "check": -5.2612076445295575
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 526.1506405844934,
+    "mondayOpen": 526.327645948654,
+    "check": 0.03364157534122114
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 34.14284092308226,
+    "mondayOpen": 32.460966847610784,
+    "check": -4.925993356148774
+  },
+  {
+    "friday": "2026-10-30",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 361.13319961025735,
+    "mondayOpen": 362.9516974939449,
+    "check": 0.5035532279087338
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 4108.08332097495,
+    "mondayOpen": 4102.5557693436185,
+    "check": -0.13455305551153013
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 175.90052149465777,
+    "mondayOpen": 178.13344945922242,
+    "check": 1.2694265745155668
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 47.61873535057904,
+    "mondayOpen": 52.634076760682035,
+    "check": 10.532286028133697
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 137.0347981532229,
+    "mondayOpen": 142.27155275236746,
+    "check": 3.8214779528402465
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 125.2135157524523,
+    "mondayOpen": 125.591278018272,
+    "check": 0.30169448046371405
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 3.279535062736152,
+    "mondayOpen": 3.6670532376872402,
+    "check": 11.816253448675669
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 834.7957544713918,
+    "mondayOpen": 885.1967134921748,
+    "check": 6.037519806590039
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 66.03533921182307,
+    "mondayOpen": 68.09345412970337,
+    "check": 3.1166871291119453
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 697.8704182037619,
+    "mondayOpen": 725.9644276287892,
+    "check": 4.025677073021378
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 68.50889085661574,
+    "mondayOpen": 60.17103037968406,
+    "check": -12.170479440956395
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 291.476997998375,
+    "mondayOpen": 293.6945807205865,
+    "check": 0.7608088245178963
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 744.2707181502255,
+    "mondayOpen": 749.4132993432185,
+    "check": 0.690955732582632
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 6.861728496740158,
+    "mondayOpen": 7.425139268948404,
+    "check": 8.210916133972788
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 359.9749064991739,
+    "mondayOpen": 377.6733420730847,
+    "check": 4.916574809625348
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 662.3844989097578,
+    "mondayOpen": 673.0657869421362,
+    "check": 1.6125510258708007
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 132.4751883072612,
+    "mondayOpen": 135.9888733573213,
+    "check": 2.652334444628612
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 258.39735931639973,
+    "mondayOpen": 263.5996928246053,
+    "check": 2.0133075361019785
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 344.62657992278065,
+    "mondayOpen": 348.44193590349744,
+    "check": 1.1070985823472126
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 628.2905317017614,
+    "mondayOpen": 639.9749928963483,
+    "check": 1.859722629105815
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 267.5664824706092,
+    "mondayOpen": 272.4664925217149,
+    "check": 1.8313243145631857
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 4.775681695589535,
+    "mondayOpen": 4.764913866248435,
+    "check": -0.2254720902158236
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 80.86216296218525,
+    "mondayOpen": 83.82598501715627,
+    "check": 3.6652767455120308
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 126.32355436910176,
+    "mondayOpen": 132.27454165661555,
+    "check": 4.710908679885423
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 56.611247922474,
+    "mondayOpen": 57.971431327237156,
+    "check": 2.4026734168196615
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 465.42487746740795,
+    "mondayOpen": 487.7814071598303,
+    "check": 4.803466848199982
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 129.17580344247483,
+    "mondayOpen": 137.1569344953348,
+    "check": 6.178503125327317
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 541.9118628871408,
+    "mondayOpen": 539.6007166468634,
+    "check": -0.4264800973288164
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 37.588543578025096,
+    "mondayOpen": 38.07404862711881,
+    "check": 1.2916303822358042
+  },
+  {
+    "friday": "2026-11-06",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 377.658836307822,
+    "mondayOpen": 377.4030691388958,
+    "check": -0.06772439681982445
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 3851.2730420155485,
+    "mondayOpen": 3864.1302546476054,
+    "check": 0.3338431861826161
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 157.11458655013274,
+    "mondayOpen": 160.54561093529418,
+    "check": 2.1837720230175135
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 50.89546153067831,
+    "mondayOpen": 50.386922946384544,
+    "check": -0.9991825773841043
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 138.32507671587615,
+    "mondayOpen": 137.88808789292273,
+    "check": -0.3159143904550381
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 102.23803819288216,
+    "mondayOpen": 104.82843067593515,
+    "check": 2.533687587163951
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 3.0915937271332425,
+    "mondayOpen": 3.097499204015876,
+    "check": 0.19101723589372316
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 825.6389231225165,
+    "mondayOpen": 822.9503206542872,
+    "check": -0.3256390163948634
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 57.32951280871284,
+    "mondayOpen": 59.12024365104054,
+    "check": 3.12357589415193
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 732.293252701367,
+    "mondayOpen": 731.6354294456553,
+    "check": -0.08983057720183348
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 57.4749835174351,
+    "mondayOpen": 57.49417904497742,
+    "check": 0.033398056628410486
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 293.7365397101242,
+    "mondayOpen": 288.74165238232433,
+    "check": -1.7004650945807067
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 750.792739213337,
+    "mondayOpen": 748.9859134740684,
+    "check": -0.24065572892483092
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 6.959154732107821,
+    "mondayOpen": 6.915223884607499,
+    "check": -0.6312670028392365
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 385.2660495934028,
+    "mondayOpen": 379.1226017893645,
+    "check": -1.5945988001075762
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 670.4820984055668,
+    "mondayOpen": 668.4655569344924,
+    "check": -0.300759927203107
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 118.08962904215409,
+    "mondayOpen": 121.83826670135414,
+    "check": 3.1744004021402397
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 217.70155379668057,
+    "mondayOpen": 217.03079403522972,
+    "check": -0.30810977218715674
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 357.48261811956684,
+    "mondayOpen": 354.7938476683392,
+    "check": -0.7521401922619717
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 638.686396403802,
+    "mondayOpen": 631.7213110558864,
+    "check": -1.0905329105384514
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 263.4914232698635,
+    "mondayOpen": 261.8209281282357,
+    "check": -0.6339846363488231
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 3.6835543722159447,
+    "mondayOpen": 3.7488162803079574,
+    "check": 1.771710187971315
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 73.44914357130338,
+    "mondayOpen": 75.1439353447449,
+    "check": 2.307435718152715
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 124.38231391560889,
+    "mondayOpen": 123.39757162215555,
+    "check": -0.791706041199287
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 56.60984929371808,
+    "mondayOpen": 56.19314058876015,
+    "check": -0.7361063669253898
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 503.0268512009819,
+    "mondayOpen": 517.7095209682767,
+    "check": 2.9188640193341078
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 107.1691303844199,
+    "mondayOpen": 108.04823520420005,
+    "check": 0.8202966811681398
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 524.4697332321763,
+    "mondayOpen": 521.3875027540413,
+    "check": -0.5876851003660345
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 34.16975140749446,
+    "mondayOpen": 33.73326516934376,
+    "check": -1.2774053663585183
+  },
+  {
+    "friday": "2026-11-13",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 354.00098996028737,
+    "mondayOpen": 355.3798007257205,
+    "check": 0.3894934772888047
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 3644.709892097266,
+    "mondayOpen": 3657.1535901308034,
+    "check": 0.3414180662367275
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 152.2824892310376,
+    "mondayOpen": 166.58162070172727,
+    "check": 9.389872429124491
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 42.594546895699615,
+    "mondayOpen": 42.62907880876876,
+    "check": 0.08107120649434922
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "anthropic",
+    "anchored": false,
+    "weekendImplied": 89.35568072509656,
+    "mondayOpen": 88.66151975124133,
+    "check": -0.7768515311195766
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 133.04824037097976,
+    "mondayOpen": 139.73682944550902,
+    "check": 5.027190931559411
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 86.51845237661527,
+    "mondayOpen": 88.8126464949603,
+    "check": 2.6516818728545832
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 2.1424396880181162,
+    "mondayOpen": 2.312565816393235,
+    "check": 7.940766282783694
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 86.25651931630708,
+    "mondayOpen": 94.0402150198599,
+    "check": 9.02389264631652
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 52.8861785464188,
+    "mondayOpen": 52.26113552249146,
+    "check": -1.1818646026366464
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 659.2474608547619,
+    "mondayOpen": 691.71808325841,
+    "check": 4.925407275979132
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 51.76418926057043,
+    "mondayOpen": 51.038702463708276,
+    "check": -1.4015225723138507
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 279.29336968047267,
+    "mondayOpen": 281.13135973850694,
+    "check": 0.6580858185559662
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 712.4315101909998,
+    "mondayOpen": 721.0950772252916,
+    "check": 1.2160561275524007
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 6.008430451579585,
+    "mondayOpen": 6.279147332060693,
+    "check": 4.505617276637324
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 361.702405012646,
+    "mondayOpen": 384.6330337458418,
+    "check": 6.339639553238262
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 642.3979487876284,
+    "mondayOpen": 649.133998496497,
+    "check": 1.0485789566391597
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 109.84864614906837,
+    "mondayOpen": 108.83640210997342,
+    "check": -0.9214897721372936
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 204.2967560284423,
+    "mondayOpen": 206.33868403385222,
+    "check": 0.9994911544878551
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 346.81107340990076,
+    "mondayOpen": 348.72816662565197,
+    "check": 0.5527773945918301
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 581.5087907099945,
+    "mondayOpen": 591.9527945288087,
+    "check": 1.796018217723336
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 254.5046116913473,
+    "mondayOpen": 257.56527523966605,
+    "check": 1.2025964983418862
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 3.309107112465524,
+    "mondayOpen": 3.3138042099918277,
+    "check": 0.1419445598666032
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 67.60190492703974,
+    "mondayOpen": 68.83904703455332,
+    "check": 1.8300403055931327
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 117.16019519123549,
+    "mondayOpen": 123.87923995318302,
+    "check": 5.7349211060807175
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 56.74430460075234,
+    "mondayOpen": 58.44331809968368,
+    "check": 2.994156877743832
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 450.27733210350954,
+    "mondayOpen": 458.76769060311096,
+    "check": 1.885584259802283
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 101.49696700476538,
+    "mondayOpen": 101.72327350250882,
+    "check": 0.22296872943288196
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 500.28204379135013,
+    "mondayOpen": 504.9953995056773,
+    "check": 0.9421396935631278
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 30.809020064844514,
+    "mondayOpen": 31.19434110670636,
+    "check": 1.2506760716532102
+  },
+  {
+    "friday": "2026-11-20",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 333.08290130245615,
+    "mondayOpen": 336.2659217794765,
+    "check": 0.955624099758282
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "gold",
+    "anchored": false,
+    "weekendImplied": 3615.8303888102,
+    "mondayOpen": 3640.3471600389607,
+    "check": 0.6780398578603692
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "nvidia",
+    "anchored": false,
+    "weekendImplied": 146.76616784531927,
+    "mondayOpen": 148.8899118234178,
+    "check": 1.4470255708637163
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "direxion-daily-semi-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 38.34766816101777,
+    "mondayOpen": 39.487651928165306,
+    "check": 2.972759027643776
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "anthropic",
+    "anchored": false,
+    "weekendImplied": 95.28467297424473,
+    "mondayOpen": 97.43824586465408,
+    "check": 2.2601461737623394
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "spacex",
+    "anchored": false,
+    "weekendImplied": 130.35843966534134,
+    "mondayOpen": 136.3947462323185,
+    "check": 4.630545273841644
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "microstrategy",
+    "anchored": false,
+    "weekendImplied": 78.96853489255898,
+    "mondayOpen": 80.99096819349496,
+    "check": 2.5610622049498803
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "tradr-2x-long-sndk-daily-etf",
+    "anchored": false,
+    "weekendImplied": 2.122826839413345,
+    "mondayOpen": 2.147948785061702,
+    "check": 1.1834194472168769
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "sandisk",
+    "anchored": false,
+    "weekendImplied": 89.81402878707524,
+    "mondayOpen": 90.329704078629,
+    "check": 0.5741589577016848
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "circle-internet-group",
+    "anchored": false,
+    "weekendImplied": 48.79393260955714,
+    "mondayOpen": 49.64369879470059,
+    "check": 1.7415406787216205
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "micron-technology",
+    "anchored": false,
+    "weekendImplied": 669.7369059359866,
+    "mondayOpen": 688.4470828920172,
+    "check": 2.79366073307284
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "direxion-daily-semi-bear-3x-etf",
+    "anchored": false,
+    "weekendImplied": 50.77315414637524,
+    "mondayOpen": 48.91718315953991,
+    "check": -3.6554179428851397
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "alphabet-class-a",
+    "anchored": false,
+    "weekendImplied": 278.9284741027525,
+    "mondayOpen": 282.34939277000757,
+    "check": 1.2264501421948308
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "spdr-s-p-500-etf-trust",
+    "anchored": false,
+    "weekendImplied": 730.7668022526049,
+    "mondayOpen": 731.8000038027056,
+    "check": 0.14138594513542732
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "direxion-daily-msci-south-korea-bull-3x-etf",
+    "anchored": false,
+    "weekendImplied": 6.923347821382328,
+    "mondayOpen": 7.0995865784596806,
+    "check": 2.545571327978786
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "tesla",
+    "anchored": false,
+    "weekendImplied": 412.82479421238304,
+    "mondayOpen": 405.0915990170422,
+    "check": -1.8732390359679798
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "invesco-qqq-etf",
+    "anchored": false,
+    "weekendImplied": 653.9219024908655,
+    "mondayOpen": 655.4995173659257,
+    "check": 0.24125432548610592
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "coinbase",
+    "anchored": false,
+    "weekendImplied": 105.6422989688157,
+    "mondayOpen": 107.35206650517901,
+    "check": 1.618449762124183
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "moderna",
+    "anchored": false,
+    "weekendImplied": 233.67323102199987,
+    "mondayOpen": 233.46128136233102,
+    "check": -0.09070344033069486
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "apple",
+    "anchored": false,
+    "weekendImplied": 358.5199684555154,
+    "mondayOpen": 357.41807771717595,
+    "check": -0.30734431420552755
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "meta-platforms",
+    "anchored": false,
+    "weekendImplied": 632.4731491818051,
+    "mondayOpen": 629.8532503777707,
+    "check": -0.4142308345300678
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "amazon",
+    "anchored": false,
+    "weekendImplied": 256.1937499122564,
+    "mondayOpen": 257.3739136486299,
+    "check": 0.4606528210690966
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "cea-industries",
+    "anchored": false,
+    "weekendImplied": 2.988436886180846,
+    "mondayOpen": 2.9776110007960668,
+    "check": -0.36225912733310517
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "robinhood-markets",
+    "anchored": false,
+    "weekendImplied": 67.45349919870556,
+    "mondayOpen": 68.48216061920361,
+    "check": 1.5249934143042856
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "sk-hynix",
+    "anchored": false,
+    "weekendImplied": 126.25141967038621,
+    "mondayOpen": 127.81387962960731,
+    "check": 1.2375781304482194
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "intel",
+    "anchored": false,
+    "weekendImplied": 57.94090000889421,
+    "mondayOpen": 57.9891468679858,
+    "check": 0.08326908812977586
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "amd",
+    "anchored": false,
+    "weekendImplied": 432.58574023887115,
+    "mondayOpen": 431.272148887085,
+    "check": -0.303660345128529
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "nebius-group",
+    "anchored": false,
+    "weekendImplied": 88.78812961345366,
+    "mondayOpen": 95.72762428174046,
+    "check": 7.815791028033197
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "microsoft",
+    "anchored": false,
+    "weekendImplied": 491.38452856690503,
+    "mondayOpen": 492.8701715279762,
+    "check": 0.30233816384165724
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "quantinuum",
+    "anchored": false,
+    "weekendImplied": 33.97716546765657,
+    "mondayOpen": 34.36716966566021,
+    "check": 1.1478420657982469
+  },
+  {
+    "friday": "2026-11-27",
+    "id": "spdr-gold-shares",
+    "anchored": false,
+    "weekendImplied": 332.3671446579853,
+    "mondayOpen": 334.0275283389766,
+    "check": 0.49956312098774597
+  }
+]

@@ -1,4 +1,4 @@
-# nudu × 24/7 Macro
+# 24/7 Macro
 
 Vite + React + TypeScript desk for the Long Tail hackathon concept.
 

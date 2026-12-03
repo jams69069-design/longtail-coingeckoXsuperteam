@@ -1,13 +1,17 @@
 {
   "name": "longtail",
   "private": true,
-  "workspaces": [
-    "web"
-  ],
   "scripts": {
-    "dev": "npm run dev -w web",
-    "build": "npm run build -w web",
-    "typecheck": "npm run typecheck -w web"
+    "postinstall": "npm install --prefix api && npm install --prefix web",
+    "dev": "node scripts/dev.mjs",
+    "capture": "npm run capture --prefix api",
+    "freeze": "npm run freeze --prefix api",
+    "open": "npm run open --prefix api",
+    "history": "npm run history --prefix api",
+    "start": "npm run start --prefix api",
+    "test": "npm test --prefix api",
+    "typecheck": "npm run typecheck --prefix web",
+    "build": "npm run build --prefix web"
   },
   "engines": {
     "node": ">=22",

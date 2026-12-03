@@ -1,743 +1,455 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import { Icon, type IconName } from './ui/Icon.tsx'
-import {
-  endpoints,
-  scoreWeights,
-  type Asset,
-  type Company,
-  type DriverKey,
-  type Kind,
-} from './lib/data.ts'
-import { useLiveDesk } from './lib/live.ts'
-import { assetCsv, companyCsv } from './lib/exportDesk.ts'
-import { etClock, plain, sessionState, signed, usd, usdCompact } from './lib/format.ts'
-import { PageHeader } from './ui/PageHeader.tsx'
-import { BulletinsView } from './views/Bulletins.tsx'
-import { Scoreboard } from './views/Scoreboard.tsx'
-import { Verify } from './views/Verify.tsx'
-import { TreasuryTimeline } from './views/Timeline.tsx'
-import { WalletView } from './views/Wallet.tsx'
+import type { SessionAsset } from './lib/data.ts'
+import { downloadCard, downloadCsv } from './lib/exportDesk.ts'
+import { signed, usd } from './lib/format.ts'
+import { capturedAt, ledgerRow, priorRow, useLiveDesk, type DeskBody } from './lib/live.ts'
 import { gsap, prefersReducedMotion, useGSAP } from './lib/motion.ts'
-import {
-  CountFigure,
-  ScoreRing,
-  ScrollProgress,
-  SectionNav,
-  Sparkline,
-  Tape,
-  useDetailEnter,
-  useDrawBars,
-  useFilterRows,
-  useStage,
-} from './ui/deskMotion.tsx'
+import { dailyLine, priorLine, sinceLine } from './lib/script.ts'
+import { readWatch, writeWatch, type CoinChoice, type StockChoice, type Watch } from './lib/watch.ts'
+import { Onboard } from './ui/Onboard.tsx'
+import { EMPTY_MOOD, type NewsMood } from './lib/mood.ts'
+import { Brand } from './ui/Brand.tsx'
+import { Decision, Rail, easyOf, readOf } from './ui/Read.tsx'
+import { TapeChart } from './ui/Tape.tsx'
+import { Tour } from './ui/Tour.tsx'
 
-type PageId = 'resumen' | 'gap' | 'tesoreria' | 'scoreboard' | 'boletines' | 'verificar' | 'wallet' | 'metodo'
-type KindFilter = 'Todos' | Kind
+type Mode = 'easy' | 'advanced'
 
-const NAV: { id: PageId; label: string; icon: IconName }[] = [
-  { id: 'resumen', label: 'Resumen', icon: 'overview' },
-  { id: 'gap', label: 'Fuera de horario', icon: 'polls' },
-  { id: 'tesoreria', label: 'Tesorería', icon: 'data' },
-  { id: 'scoreboard', label: 'Monday Check', icon: 'polls' },
-  { id: 'boletines', label: 'Boletines', icon: 'brief' },
-  { id: 'verificar', label: 'Verificar', icon: 'info' },
-  { id: 'wallet', label: 'Wallet', icon: 'data' },
-  { id: 'metodo', label: 'Método', icon: 'info' },
-]
-
-const WEIGHT_ES: Record<DriverKey, string> = {
-  sigma: 'Colchón fino',
-  exposure: 'Exposición cripto',
-  mnav: 'Presión de mNAV',
-  flow: 'Ventas a 30 días',
+function storedMode(): Mode {
+  const query = new URLSearchParams(window.location.search).get('mode')
+  if (query === 'advanced' || query === 'easy') return query
+  return localStorage.getItem('macro-mode') === 'advanced' ? 'advanced' : 'easy'
 }
 
-const PARTNERS = [
-  { name: 'CoinGecko', src: '/brand/partners/coingecko.svg' },
-  { name: 'Superteam', src: '/brand/partners/superteam.svg' },
-  { name: 'Solana', src: '/brand/partners/solana.svg' },
-]
+const SESSION = { open: 'Session', closed: 'After hours', weekend: 'Weekend' } as const
 
-function pickKeys(event: { key: string; preventDefault: () => void }, run: () => void) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    run()
-  }
+function dash(value: number | null, text: string) {
+  return value == null ? '—' : text
 }
 
-function tone(n: number): 'pos' | 'neg' {
-  return n >= 0 ? 'pos' : 'neg'
-}
-
-function sessionLabel(state: ReturnType<typeof sessionState>) {
-  if (state === 'Weekend') return 'Fin de semana'
-  if (state === 'After hours') return 'Fuera de horario'
-  return 'Sesión regular'
-}
-
-function PartnerFlip() {
-  const root = useRef<HTMLSpanElement>(null)
-  const reduced = prefersReducedMotion()
-  useGSAP(
-    () => {
-      const slides = gsap.utils.toArray<HTMLElement>('.partner-name', root.current)
-      if (reduced || slides.length < 2) return
-      gsap.set(slides, { rotateX: 90, autoAlpha: 0, transformOrigin: '50% 50%' })
-      gsap.set(slides[0], { rotateX: 0, autoAlpha: 1 })
-      let index = 0
-      const cycle = () => {
-        const current = slides[index]
-        index = (index + 1) % slides.length
-        const next = slides[index]
-        gsap.set(next, { rotateX: -90, autoAlpha: 0 })
-        gsap.to(current, { rotateX: 90, autoAlpha: 0, duration: 0.42, ease: 'power2.in' })
-        gsap.to(next, { rotateX: 0, autoAlpha: 1, duration: 0.42, ease: 'power2.out', delay: 0.1 })
-        gsap.delayedCall(2.3, cycle)
-      }
-      gsap.delayedCall(2.05, cycle)
-    },
-    { scope: root },
-  )
-  if (reduced) {
-    return (
-      <span className="partner still" aria-label="nudu con CoinGecko, Superteam y Solana">
-        {PARTNERS.map((partner) => (
-          <img className="partner-name" key={partner.name} src={partner.src} alt={partner.name} />
-        ))}
-      </span>
-    )
-  }
-  return (
-    <span className="partner" ref={root} aria-label="nudu con CoinGecko, Superteam y Solana">
-        {PARTNERS.map((partner) => (
-          <img className="partner-name" key={partner.name} src={partner.src} alt={partner.name} />
-        ))}
-    </span>
-  )
-}
-
-function Kpi({
-  title,
-  figure,
-  delta,
-  sub,
-}: {
-  title: string
-  figure: ReactNode
-  delta?: { text: string; tone?: 'pos' | 'neg' }
-  sub: string
-}) {
-  return (
-    <section className="panel kpi">
-      <h2>{title}</h2>
-      <div className="figure-row">
-        {figure}
-        {delta ? <span className={delta.tone ? `delta ${delta.tone}` : 'delta'}>{delta.text}</span> : null}
-      </div>
-      <p className="sub">{sub}</p>
-    </section>
-  )
+function mondayText(body: DeskBody, asset: SessionAsset) {
+  const row = ledgerRow(body, asset)
+  if (!row) return '—'
+  if (!row.anchored) return 'reconstructed, no anchor'
+  return dash(row.check, signed(row.check ?? 0))
 }
 
 export default function App() {
-  const desk = useLiveDesk()
-  const { assets, companies } = desk
-  const byGap = useMemo(() => [...assets].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)), [assets])
-  const byScore = useMemo(() => [...companies].sort((a, b) => b.score - a.score), [companies])
-  const [page, setPage] = useState<PageId>('resumen')
+  const [watch, setWatch] = useState<Watch | null>(readWatch)
+  const [editing, setEditing] = useState(false)
+  const [catalog, setCatalog] = useState<{ stocks: StockChoice[]; cryptos: CoinChoice[] } | null>(null)
+  const [catalogMessage, setCatalogMessage] = useState('')
+  const desk = useLiveDesk(watch && !editing ? watch.stocks : null)
+  const root = useRef<HTMLDivElement>(null)
+  const body = desk.body
+  const assets = body?.assets ?? []
   const [assetId, setAssetId] = useState('')
-  const [companyId, setCompanyId] = useState('')
-  const [kind, setKind] = useState<KindFilter>('Todos')
-  const [clock, setClock] = useState(() => etClock())
-  const stageRef = useRef<HTMLDivElement>(null)
-  useStage(page, stageRef)
+  const [copied, setCopied] = useState(false)
+  const [mode, setMode] = useState<Mode>(storedMode)
+  const [tourOpen, setTourOpen] = useState(false)
+  const [coinId, setCoinId] = useState('')
+  const [focus, setFocus] = useState<'stock' | 'coin'>('stock')
+  const [visit, setVisit] = useState<{ at: number; gaps: Record<string, number> } | null>(null)
+  const [headlines, setHeadlines] = useState<{ title: string; url: string; source: string }[]>([])
+  const [mood, setMood] = useState<NewsMood>(EMPTY_MOOD)
+  const [community, setCommunity] = useState<{ mood: NewsMood; detail: string }>({
+    mood: EMPTY_MOOD,
+    detail: 'Loading the community…',
+  })
+  const asset = assets.find((item) => item.id === assetId) ?? assets[0]
+  const coins = (catalog?.cryptos ?? []).filter((item) => watch?.cryptos.includes(item.id))
+  const coin = coins.find((item) => item.id === coinId) ?? null
 
   useEffect(() => {
-    const timer = window.setInterval(() => setClock(etClock()), 1000)
-    return () => window.clearInterval(timer)
+    const controller = new AbortController()
+    fetch('/api/catalog', { signal: controller.signal })
+      .then(async (response) => {
+        const payload = (await response.json()) as { stocks?: StockChoice[]; cryptos?: CoinChoice[]; message?: string }
+        if (!response.ok || !payload.stocks || !payload.cryptos) {
+          setCatalogMessage(payload.message || 'CoinGecko did not respond.')
+          return
+        }
+        setCatalog({ stocks: payload.stocks, cryptos: payload.cryptos })
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return
+        setCatalogMessage('CoinGecko did not respond.')
+      })
+    return () => controller.abort()
   }, [])
 
   useEffect(() => {
-    if (!assetId && byGap[0]) setAssetId(byGap[0].id)
-  }, [assetId, byGap])
+    if (assetId || assets.length === 0) return
+    const names = body?.book?.names ?? {}
+    const distance = (item: SessionAsset) => {
+      if (item.gap == null) return -1
+      const medianGap = names[item.id]?.medianGap
+      return medianGap == null ? Math.abs(item.gap) : Math.abs(item.gap - medianGap)
+    }
+    const sided = assets.filter((item) => item.tape?.side)
+    const pooled = assets.filter((item) => item.pool.address)
+    const universe = sided.length > 0 ? sided : pooled.length > 0 ? pooled : assets
+    const lead = universe.reduce((best, item) => {
+      if (sided.length > 0) return (item.tape?.score ?? 0) > (best.tape?.score ?? 0) ? item : best
+      return distance(item) > distance(best) ? item : best
+    })
+    setAssetId(lead.id)
+  }, [assetId, assets, body?.book])
+
+  const gapKey = assets.map((item) => `${item.id}:${item.gap ?? ''}`).join('|')
+  useEffect(() => {
+    if (!gapKey) return
+    const raw = localStorage.getItem('macro-visit')
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as { at?: number; gaps?: Record<string, number> }
+        if (parsed.at && parsed.gaps) setVisit({ at: parsed.at, gaps: parsed.gaps })
+      } catch {
+        setVisit(null)
+      }
+    }
+    const gaps: Record<string, number> = {}
+    for (const item of assets) if (item.gap != null) gaps[item.id] = item.gap
+    localStorage.setItem('macro-visit', JSON.stringify({ at: Date.now(), gaps }))
+  }, [gapKey, assets])
 
   useEffect(() => {
-    if (!companyId && byScore[0]) setCompanyId(byScore[0].id)
-  }, [companyId, byScore])
+    if (desk.status !== 'ready') return
+    const tour = new URLSearchParams(window.location.search).get('tour')
+    if (tour === '0') return
+    if (tour === '1' || !localStorage.getItem('macro-tour')) setTourOpen(true)
+  }, [desk.status])
 
-  const session = sessionState()
-  const asset = assets.find((item) => item.id === assetId) ?? byGap[0]
-  const company = companies.find((item) => item.id === companyId) ?? byScore[0]
-  const filtered = kind === 'Todos' ? assets : assets.filter((item) => item.kind === kind)
-  const asOf = new Intl.DateTimeFormat('es-AR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date())
-
-  function openAsset(id: string) {
-    setAssetId(id)
-    setPage('gap')
-  }
-
-  function openCompany(id: string) {
-    setCompanyId(id)
-    setPage('tesoreria')
-  }
-
-  return (
-    <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-lock">
-            <img className="logo" src="/brand/nudu-logo.png" alt="nudu" />
-            <span className="brand-x" aria-hidden="true">
-              ×
-            </span>
-            <PartnerFlip />
-          </div>
-        </div>
-        <SectionNav items={NAV} page={page} onPick={setPage} />
-        <nav className="side-nav side-people" aria-label="Fuera de horario">
-          <span className="side-label">Más movidos</span>
-          {byGap.slice(0, 6).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={page === 'gap' && item.id === asset.id ? 'side-link active' : 'side-link'}
-              onClick={() => openAsset(item.id)}
-            >
-              <span className="side-name">
-                {item.ticker} · {item.name}
-              </span>
-              <span
-                className="tone-dot"
-                style={{ '--c': item.gap >= 0 ? 'var(--pos)' : 'var(--neg)' } as CSSProperties}
-                title={`Gap: ${signed(item.gap)}`}
-              />
-            </button>
-          ))}
-        </nav>
-        <details className="run">
-          <summary>
-            <span className="run-icon">
-              <Icon name="calendar" size={16} />
-            </span>
-            <span className="run-text">
-              <span className="asof">Al {asOf}</span>
-              <span className="run-hint">CoinGecko · {clock} ET</span>
-            </span>
-          </summary>
-          <dl className="run-panel">
-            <div>
-              <dt>Activos</dt>
-              <dd className="num">{assets.length}</dd>
-            </div>
-            <div>
-              <dt>Empresas</dt>
-              <dd className="num">{companies.length}</dd>
-            </div>
-            <div>
-              <dt>Sesión</dt>
-              <dd>{sessionLabel(session)}</dd>
-            </div>
-            <div>
-              <dt>Fuente</dt>
-              <dd>CoinGecko</dd>
-            </div>
-          </dl>
-        </details>
-      </aside>
-      <main className="content">
-        <ScrollProgress />
-        <Tape items={byGap} onPick={openAsset} />
-        <div className="stage" ref={stageRef}>
-        {desk.status !== 'ready' ? (
-          <section className="panel">
-            <div className="panel-title">
-              <h2>{desk.status === 'loading' ? 'CoinGecko' : 'Sin datos'}</h2>
-              <p className="sub">{desk.message}</p>
-            </div>
-          </section>
-        ) : null}
-        {desk.status === 'ready' && page === 'resumen' ? (
-          <Resumen
-            clock={clock}
-            session={sessionLabel(session)}
-            assets={assets}
-            byGap={byGap}
-            byScore={byScore}
-            onAsset={openAsset}
-            onCompany={openCompany}
-          />
-        ) : null}
-        {desk.status === 'ready' && page === 'gap' && asset ? (
-          <GapPage
-            asset={asset}
-            kind={kind}
-            rows={filtered}
-            onKind={setKind}
-            onPick={setAssetId}
-          />
-        ) : null}
-        {desk.status === 'ready' && page === 'tesoreria' && company ? (
-          <TreasuryPage company={company} companies={byScore} onPick={setCompanyId} />
-        ) : null}
-        {page === 'scoreboard' ? <Scoreboard /> : null}
-        {page === 'boletines' ? <BulletinsView session={sessionLabel(session)} clock={clock} /> : null}
-        {page === 'verificar' ? <Verify /> : null}
-        {desk.status === 'ready' && page === 'wallet' ? <WalletView assets={assets} /> : null}
-        {page === 'metodo' ? <Method /> : null}
-        </div>
-        <details className="notes">
-          <summary>Cómo leer esto</summary>
-          <p>
-            El <b>gap</b> es el precio tokenizado ahora contra el cierre de las 16:00 ET. La{' '}
-            <b>paridad</b> compara emisores del mismo activo contra la mediana. El{' '}
-            <b>score</b> de tesorería va de 0 a 100: más alto, más frágil. Pesos: colchón 40,
-            exposición 30, mNAV 20, ventas 10.
-          </p>
-          <p>
-            Las cifras salen de <b>CoinGecko</b> en el servidor. No son consejo financiero. Si faltan
-            el lunes o los trades onchain, la fila lo dice en vez de inventar el número.
-          </p>
-        </details>
-      </main>
-    </div>
-  )
-}
-
-function Resumen({
-  clock,
-  session,
-  assets,
-  byGap,
-  byScore,
-  onAsset,
-  onCompany,
-}: {
-  clock: string
-  session: string
-  assets: Asset[]
-  byGap: Asset[]
-  byScore: Company[]
-  onAsset: (id: string) => void
-  onCompany: (id: string) => void
-}) {
-  const widest = byGap[0]
-  const fragile = byScore[0]
-  if (!widest || !fragile) return null
-  return (
-    <>
-      <PageHeader
-        title="24/7 Macro"
-        sub={`Wall Street cierra. Solana no. ${session} · ${clock} ET.`}
-      />
-      <div className="kpis">
-        <Kpi
-          title="Activos"
-          figure={<CountFigure value={assets.length} format={(n) => String(Math.round(n))} />}
-          sub="Acciones, ETFs y commodities tokenizados."
-        />
-        <Kpi
-          title="Mayor gap"
-          figure={<CountFigure value={widest.gap} format={(n) => signed(n)} />}
-          delta={{ text: widest.ticker, tone: tone(widest.gap) }}
-          sub={`${usd(widest.priceNow)} contra el cierre de ${usd(widest.sessionClose)}.`}
-        />
-        <Kpi
-          title="Más frágil"
-          figure={<CountFigure value={fragile.score} format={(n) => String(Math.round(n))} />}
-          delta={{ text: fragile.coin }}
-          sub={`${fragile.name}. 100 es el colchón más fino.`}
-        />
-        <Kpi
-          title="Sesión"
-          figure={<span className="figure text">{session}</span>}
-          sub="El gap siempre se mide contra las 16:00 ET."
-        />
-      </div>
-      <section className="panel">
-        <div className="panel-head">
-          <div className="panel-title">
-            <h2>Qué cambió</h2>
-            <p className="sub">Gaps y scores de CoinGecko, ordenados por magnitud.</p>
-          </div>
-        </div>
-        {byGap.slice(0, 4).map((item) => (
-          <details key={item.id} className={item.gap >= 0 ? 'move pos' : 'move neg'}>
-            <summary>
-              <span className="move-name">{item.ticker}</span>
-              <span className="dir">{signed(item.gap)}</span>
-              <span className="topic">{item.name}</span>
-              <span className="metric">{item.kind}</span>
-            </summary>
-            <div className="move-body">
-              <div className="move-cols">
-                <p>
-                  Ahora {usd(item.priceNow)}. Cierre {usd(item.sessionClose)}. Liquidez fuera de
-                  horario {plain(item.liquidity * 100, 1)}% de la sesión.
-                </p>
-              </div>
-              <div className="move-foot">
-                <span className="muted">
-                  {item.enough ? `Cheque del lunes ${signed(item.mondayCheck ?? 0)}` : 'No alcanza el dato'}
-                </span>
-                <button type="button" className="btn" onClick={() => onAsset(item.id)}>
-                  Ver activo
-                </button>
-              </div>
-            </div>
-          </details>
-        ))}
-        {byScore.slice(0, 2).map((item) => (
-          <details key={item.id} className={item.score >= 60 ? 'move neg' : 'move pos'}>
-            <summary>
-              <span className="move-name">{item.name}</span>
-              <span className="dir">{item.score}</span>
-              <span className="topic">Tesorería {item.coin}</span>
-              <span className="metric">score</span>
-            </summary>
-            <div className="move-body">
-              <p>
-                Colchón {item.cushion == null ? '—' : signed(item.cushion * 100)} · sigma {plain(item.sigma ?? Number.NaN)} · mNAV{' '}
-                {item.mnav == null ? '—' : `${plain(item.mnav)}×`}
-              </p>
-              <div className="move-foot">
-                <span className="muted">{item.kind}</span>
-                <button type="button" className="btn" onClick={() => onCompany(item.id)}>
-                  Ver tesorería
-                </button>
-              </div>
-            </div>
-          </details>
-        ))}
-      </section>
-    </>
-  )
-}
-
-function GapPage({
-  asset,
-  kind,
-  rows,
-  onKind,
-  onPick,
-}: {
-  asset: Asset
-  kind: KindFilter
-  rows: Asset[]
-  onKind: (value: KindFilter) => void
-  onPick: (id: string) => void
-}) {
-  const options = ['Todos', 'Stock', 'ETF', 'Commodity'] as const
-  const body = useRef<HTMLTableSectionElement>(null)
-  const detail = useRef<HTMLElement>(null)
-  const parityMax = Math.max(...asset.issuers.map((issuer) => Math.abs(issuer.parity)), 0.01)
-  useFilterRows(body, kind)
-  useDetailEnter(detail, asset.id)
-  useDrawBars(detail, asset.id)
   useEffect(() => {
-    if (rows.length > 0 && !rows.some((item) => item.id === asset.id)) onPick(rows[0].id)
-  }, [asset.id, onPick, rows])
-  return (
-    <>
-      <PageHeader
-        title="Fuera de horario"
-        sub="Precio tokenizado contra el cierre de las 16:00 ET, paridad entre emisores y cheque del lunes."
-        actions={
-          <span className="segmented" role="group" aria-label="Tipo">
-            {options.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={kind === option}
-                onClick={() => onKind(option)}
-              >
-                {option === 'Todos' ? 'Todos' : option}
-              </button>
-            ))}
-          </span>
+    const coin = focus === 'coin' && coinId ? coinId : asset?.coinId
+    if (!coin) {
+      setHeadlines([])
+      setMood(EMPTY_MOOD)
+      return
+    }
+    const controller = new AbortController()
+    fetch(`/api/news?coin=${encodeURIComponent(coin)}`, { signal: controller.signal })
+      .then(async (response) => {
+        const payload = (await response.json()) as { headlines?: { title: string; url: string; source: string }[]; mood?: NewsMood }
+        if (controller.signal.aborted) return
+        if (!response.ok) {
+          setHeadlines([])
+          setMood(EMPTY_MOOD)
+          return
         }
+        setHeadlines(payload.headlines ?? [])
+        setMood(payload.mood ?? EMPTY_MOOD)
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return
+        setHeadlines([])
+        setMood(EMPTY_MOOD)
+      })
+    return () => controller.abort()
+  }, [asset?.coinId, focus, coinId])
+
+  useEffect(() => {
+    const symbol = focus === 'coin' && coin ? coin.ticker : asset?.ticker
+    const kind = focus === 'coin' && coin ? 'crypto' : 'stock'
+    if (!symbol) {
+      setCommunity({ mood: EMPTY_MOOD, detail: 'No symbol for this name. The needle stays in the middle.' })
+      return
+    }
+    const controller = new AbortController()
+    const query = new URLSearchParams({ symbol, kind })
+    fetch(`/api/community?${query}`, { signal: controller.signal })
+      .then(async (response) => {
+        const payload = (await response.json()) as { mood?: NewsMood; detail?: string; message?: string }
+        if (controller.signal.aborted) return
+        if (!response.ok || !payload.mood) {
+          setCommunity({ mood: EMPTY_MOOD, detail: payload.message || 'The community stream did not respond.' })
+          return
+        }
+        setCommunity({ mood: payload.mood, detail: payload.detail || 'Stocktwits.' })
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return
+        setCommunity({ mood: EMPTY_MOOD, detail: 'The community stream did not respond.' })
+      })
+    return () => controller.abort()
+  }, [focus, coin, asset?.ticker])
+
+  const prior = asset && body ? priorLine(priorRow(body, asset)) : null
+  const nameBook = asset && body?.book ? (body.book.names[asset.id] ?? null) : null
+  const daily = asset ? dailyLine(asset, nameBook) : null
+  const since = asset ? sinceLine(asset, visit) : null
+  const read = asset ? readOf(asset, coin, focus) : null
+  const plain = asset ? easyOf(asset, coin, focus, mood, community.mood) : null
+  const note = since || daily || prior
+  const script = read
+    ? [mode === 'easy' && plain ? plain.say : read.say, mode === 'easy' ? null : note, 'Data by Coingecko API'].filter(Boolean).join('\n')
+    : ''
+  const session = body ? SESSION[body.session] : 'Session book'
+  const explorer =
+    body?.memo?.signature != null
+      ? `https://explorer.solana.com/tx/${body.memo.signature}${body.memo.cluster === 'devnet' ? '?cluster=devnet' : ''}`
+      : null
+
+  async function copy() {
+    if (!script) return
+    await navigator.clipboard.writeText(script)
+    setCopied(true)
+  }
+
+  function choose(next: Mode) {
+    setMode(next)
+    localStorage.setItem('macro-mode', next)
+  }
+
+  function closeTour() {
+    localStorage.setItem('macro-tour', '1')
+    setTourOpen(false)
+  }
+
+  function saveWatch(next: Watch, guide: boolean) {
+    writeWatch(next)
+    setWatch(next)
+    setEditing(false)
+    setAssetId('')
+    setCoinId('')
+    if (guide) setTourOpen(true)
+  }
+
+  useGSAP(
+    () => {
+      if (!body || prefersReducedMotion()) return
+      gsap.from('.pnl', { y: 18, opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' })
+      gsap.from('.ledger tbody tr', { y: 12, duration: 0.4, stagger: 0.03, delay: 0.12, ease: 'power2.out', clearProps: 'transform' })
+    },
+    { scope: root, dependencies: [body?.fetchedAt, body?.frozenAt] },
+  )
+
+  useGSAP(
+    () => {
+      if (mode !== 'advanced' || prefersReducedMotion()) return
+      gsap.from('.desk', { y: 16, opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' })
+    },
+    { scope: root, dependencies: [mode] },
+  )
+
+  if (!watch || editing) {
+    return (
+      <Onboard
+        stocks={catalog?.stocks ?? []}
+        cryptos={catalog?.cryptos ?? []}
+        initial={watch ?? { stocks: [], cryptos: [] }}
+        message={catalog ? '' : catalogMessage || 'Loading the names…'}
+        canClose={Boolean(watch)}
+        onClose={() => setEditing(false)}
+        onDone={saveWatch}
       />
-      <section className="panel">
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Activo</th>
-                <th>Tipo</th>
-                <th className="n">Ahora</th>
-                <th className="n">Cierre</th>
-                <th className="n">Gap</th>
-                <th className="n">Liquidez</th>
-              </tr>
-            </thead>
-            <tbody ref={body}>
-              {rows.map((item) => (
-                <tr
-                  key={item.id}
-                  className={item.id === asset.id ? 'pick selected' : 'pick'}
-                  tabIndex={0}
-                  aria-selected={item.id === asset.id}
-                  onClick={() => onPick(item.id)}
-                  onKeyDown={(event) => pickKeys(event, () => onPick(item.id))}
-                >
-                  <td>
-                    <b>{item.ticker}</b> <span className="muted">{item.name}</span>
-                  </td>
-                  <td>{item.kind}</td>
-                  <td className="n">{usd(item.priceNow)}</td>
-                  <td className="n">{usd(item.sessionClose)}</td>
-                  <td className={item.gap >= 0 ? 'n up' : 'n down'}>{signed(item.gap)}</td>
-                  <td className="n">{plain(item.liquidity * 100, 1)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    )
+  }
+
+  const tape =
+    focus === 'coin' && coin
+      ? { pool: null, coin: coin.id, label: coin.ticker }
+      : { pool: asset?.pool.address ?? null, coin: null, label: asset ? `${asset.ticker} pool` : 'pool' }
+
+  return (
+    <div className={`book mode-${mode}`} ref={root}>
+      <div className="frame">
+      <header className="book-top">
+        <div className="book-mark">
+          <Brand />
+          <span className={`book-session ${body?.session ?? ''}`}>
+            <i />
+            {session}
+          </span>
+          <p className="product-line">Daily tape on the pool. Long, short, or wait. Week and month sit beside it.</p>
         </div>
-      </section>
-      <section className="panel" ref={detail}>
-        <div className="panel-head">
-          <div className="panel-title">
-            <h2>
-              {asset.ticker} · {asset.name}
-            </h2>
-            <div className="figure-row">
-              <CountFigure value={asset.gap} format={(n) => signed(n)} />
-              <span className={`delta ${tone(asset.gap)}`}>{usd(asset.priceNow)}</span>
-            </div>
-            <Sparkline asset={asset} />
-            <p className="sub">
-              Cierre {usd(asset.sessionClose)}.{' '}
-              {asset.tradesKnown
-                ? asset.tradesSession === 0
-                  ? `Las últimas ${asset.tradesOff} operaciones onchain son fuera de horario; la muestra no llega a la sesión.`
-                  : `Trades fuera de horario ${asset.tradesOff} contra ${asset.tradesSession} en sesión (${plain(asset.tradeRatio, 2)}×).`
-                : 'Sin muestra de trades onchain.'}
-            </p>
-          </div>
-          <div className="panel-actions">
-            <button type="button" className="btn" onClick={() => assetCsv(asset)}>
-              <Icon name="download" size={14} />
-              CSV
+        <div className="book-tools">
+          <div className="mode-switch" role="group" aria-label="Mode" data-tour="mode">
+            <button type="button" aria-pressed={mode === 'easy'} className={mode === 'easy' ? 'on' : ''} onClick={() => choose('easy')}>
+              Easy
+            </button>
+            <button type="button" aria-pressed={mode === 'advanced'} className={mode === 'advanced' ? 'on' : ''} onClick={() => choose('advanced')}>
+              Advanced
             </button>
           </div>
+          <button type="button" className="btn" onClick={() => setEditing(true)} disabled={!catalog}>
+            Following
+          </button>
+          <button type="button" className="btn" onClick={() => setTourOpen(true)} disabled={!asset}>
+            Guide
+          </button>
         </div>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Emisor</th>
-                <th className="n">Precio</th>
-                <th className="n">Paridad</th>
-              </tr>
-            </thead>
-            <tbody>
-              {asset.issuers.map((issuer) => (
-                <tr key={`${issuer.name}-${issuer.price}`}>
-                  <td>{issuer.name}</td>
-                  <td className="n">{usd(issuer.price)}</td>
-                  <td className="n">
-                    <span className="pbar" aria-hidden="true">
-                      <span style={{ width: `${Math.round((Math.abs(issuer.parity) / parityMax) * 100)}%` }} />
-                    </span>
-                    <span className={issuer.parity >= 0 ? 'up' : 'down'}>{signed(issuer.parity)}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="sub">
-          {asset.issuers.length < 2
-            ? 'Un solo emisor: no hay rango de paridad.'
-            : `Rango de paridad ${plain(asset.paritySpan)} pp.`}{' '}
-          {asset.enough
-            ? `Cheque del lunes ${signed(asset.mondayCheck ?? 0)}.`
-            : 'No alcanza el dato para el cheque del lunes.'}
-        </p>
-      </section>
-    </>
-  )
-}
+      </header>
 
-function TreasuryPage({
-  company,
-  companies,
-  onPick,
-}: {
-  company: Company
-  companies: Company[]
-  onPick: (id: string) => void
-}) {
-  const detail = useRef<HTMLElement>(null)
-  useDetailEnter(detail, company.id)
-  useDrawBars(detail, company.id)
-  return (
-    <>
-      <PageHeader
-        title="Tesorería"
-        sub="Colchón, sigma, exposición, mNAV y flujo a 30 días. El score más alto es el más frágil."
-      />
-      <section className="panel">
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Entidad</th>
-                <th>Moneda</th>
-                <th className="n">Colchón</th>
-                <th className="n">mNAV</th>
-                <th className="n">Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {companies.map((item) => (
-                <tr
-                  key={item.id}
-                  className={item.id === company.id ? 'pick selected' : 'pick'}
-                  tabIndex={0}
-                  aria-selected={item.id === company.id}
-                  onClick={() => onPick(item.id)}
-                  onKeyDown={(event) => pickKeys(event, () => onPick(item.id))}
-                >
-                  <td>
-                    <b>{item.name}</b>
-                  </td>
-                  <td>{item.coin}</td>
-                  <td className="n">{item.cushion == null ? '—' : signed(item.cushion * 100)}</td>
-                  <td className="n">{item.mnav == null ? '—' : `${plain(item.mnav)}×`}</td>
-                  <td className="n">{item.score}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="panel" ref={detail}>
-        <div className="panel-head">
-          <div className="panel-title">
-            <h2>{company.name}</h2>
-            <div className="figure-row">
-              <CountFigure value={company.score} format={(n) => String(Math.round(n))} />
-              <ScoreRing score={company.score} />
-              <span className="delta">{company.coin}</span>
+      {desk.status !== 'ready' || !asset || !body ? (
+        <p className="book-wait">{desk.message || 'Loading the book…'}</p>
+      ) : (
+        <div className="read">
+          <Rail
+            assets={assets}
+            selectedId={asset.id}
+            coins={coins}
+            coinId={coin?.id ?? ''}
+            focus={focus}
+            onPick={(id) => {
+              setAssetId(id)
+              setFocus('stock')
+              setCopied(false)
+            }}
+            onPickCoin={(id) => {
+              setCoinId((current) => (current === id ? '' : id))
+              setFocus((current) => (current === 'coin' && coinId === id ? 'stock' : 'coin'))
+              setCopied(false)
+            }}
+          />
+          <div className="stage">
+            <section className="block">
+              {mode === 'advanced' ? <p className="block-kicker">Call</p> : null}
+              <Decision asset={asset} coin={coin} focus={focus} mood={mood} community={community} mode={mode} />
+            </section>
+            {mode === 'advanced' ? (
+              <section className="block">
+                <p className="block-kicker">Tape</p>
+                <TapeChart pool={tape.pool} coin={tape.coin} label={tape.label} />
+              </section>
+            ) : null}
+            {mode === 'advanced' && focus === 'stock' && asset.tape ? (
+              <section className="block">
+                <p className="block-kicker">Score</p>
+                <ul className="score">
+                  {(
+                    [
+                      ['Manipulation', asset.tape.factors.manipulation, 25],
+                      ['Structure', asset.tape.factors.structure, 25],
+                      ['Zone', asset.tape.factors.zone, 20],
+                      ['POI', asset.tape.factors.poi, 15],
+                      ['Volume', asset.tape.factors.volume, 15],
+                    ] as const
+                  ).map(([name, value, cap]) => (
+                    <li key={name}>
+                      <span>{name}</span>
+                      <b>
+                        {value}
+                        <small>/{cap}</small>
+                      </b>
+                      <i>
+                        <span style={{ width: `${(value / cap) * 100}%` }} />
+                      </i>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {mode === 'advanced' ? (
+              <section className="block">
+                <p className="block-kicker">Headlines</p>
+                <div className="news" aria-label="News">
+                  {headlines.length === 0 ? (
+                    <p className="fine">None.</p>
+                  ) : (
+                    headlines.slice(0, 3).map((item) => (
+                      <a key={item.url} href={item.url}>
+                        <b>{item.title}</b>
+                      </a>
+                    ))
+                  )}
+                </div>
+              </section>
+            ) : null}
+            <div className="book-actions" data-tour="actions">
+              <button type="button" className="btn" onClick={() => void copy()}>
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+              <button type="button" className="btn" onClick={() => void downloadCard(asset)}>
+                PNG
+              </button>
             </div>
-            <p className="sub">
-              Entrada {usd(company.entry)} · ahora {usd(company.price)} · cripto {usdCompact(company.cryptoValue)}
-              {company.entityValue == null ? '' : ` de ${usdCompact(company.entityValue)}`}.
-            </p>
+            {mode === 'advanced' ? (
+              <section className="block">
+                <details className="fold">
+                  <summary>The weekend book</summary>
+                  <section className="ledger">
+                    <div className="scroll">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Ticker</th>
+                            <th className="n">Close</th>
+                            <th className="n">Solana</th>
+                            <th className="n">Gap</th>
+                            <th className="n">Issuers</th>
+                            <th className="n">Reserve</th>
+                            <th className="n">Trades</th>
+                            <th className="n">Monday</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {assets.map((item) => (
+                            <tr
+                              key={item.id}
+                              className={item.id === asset.id ? 'pick selected' : 'pick'}
+                              onClick={() => {
+                                setAssetId(item.id)
+                                setFocus('stock')
+                              }}
+                            >
+                              <td>
+                                <b>{item.ticker}</b>
+                              </td>
+                              <td className="n">
+                                <a href={item.api.chart}>{dash(item.sessionClose, usd(item.sessionClose ?? 0))}</a>
+                              </td>
+                              <td className="n">
+                                <a href={item.api.chart}>{dash(item.priceNow, usd(item.priceNow ?? 0))}</a>
+                              </td>
+                              <td className={item.gap == null ? 'n' : item.gap >= 0 ? 'n up' : 'n down'}>
+                                {dash(item.gap, signed(item.gap ?? 0))}
+                              </td>
+                              <td className="n">{dash(item.paritySpan, signed(item.paritySpan ?? 0))}</td>
+                              <td className="n">
+                                <a href={item.api.pools ?? undefined}>
+                                  {item.pool.reserveUsd == null || !(item.pool.reserveUsd > 0) ? '—' : usd(item.pool.reserveUsd)}
+                                </a>
+                              </td>
+                              <td className="n">
+                                <a href={item.api.trades ?? undefined}>
+                                  {item.trades.partial ? 'no cross' : `${item.trades.offHours} / ${item.trades.session}`}
+                                </a>
+                              </td>
+                              <td className="n">{mondayText(body, item)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                  <button type="button" className="btn" onClick={() => downloadCsv(assets, capturedAt(body))}>
+                    CSV
+                  </button>
+                </details>
+                <details className="fold">
+                  <summary>Where the numbers come from</summary>
+                  <p>The gap is the Solana print against the saved New York close. An empty close stays empty.</p>
+                  <p>A side comes from the pool tape, not the New York tape. The volume is the pool, not the stock.</p>
+                  <p>The shadow is a path past the last closed candle. It is an estimate.</p>
+                  <p className="attrib">
+                    Data by Coingecko API
+                    <span>{explorer ? <a href={explorer}>Memo on Solana</a> : 'Each figure links its request, without the key.'}</span>
+                  </p>
+                </details>
+              </section>
+            ) : (
+              <p className="attrib">
+                Data by Coingecko API
+                <span>{explorer ? <a href={explorer}>Memo on Solana</a> : 'Each figure links its request, without the key.'}</span>
+              </p>
+            )}
           </div>
-          <div className="panel-actions">
-            <button type="button" className="btn" onClick={() => companyCsv(company)}>
-              <Icon name="download" size={14} />
-              CSV
-            </button>
-          </div>
         </div>
-        <div className="drivers">
-          <div className="drv drv-head">
-            <span className="lbl">Factor</span>
-            <span>Peso</span>
-            <span className="v">Aporte</span>
-          </div>
-          {scoreWeights.map((item) => (
-            <div className="drv" key={item.key}>
-              <span className="lbl">{WEIGHT_ES[item.key]}</span>
-              <span className="pbar" aria-hidden="true">
-                <span style={{ width: `${Math.round(company.drivers[item.key] * 100)}%` }} />
-              </span>
-              <span className="v">
-                {Math.round(item.weight * 100)} · {plain(company.drivers[item.key], 2)}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="sub">
-          Sigma {company.sigma == null ? '—' : plain(company.sigma)} · exposición{' '}
-          {company.exposure == null ? '—' : `${plain(company.exposure * 100, 1)}%`} · mNAV{' '}
-          {company.mnav == null ? '—' : `${plain(company.mnav)}×`} · flujo 30 días{' '}
-          {company.flow == null ? '—' : signed(company.flow * 100)}. Comprar no baja el score.
-          {!company.mnavKnown || !company.flowKnown ? ' Sin mNAV o sin historial de transacciones, esos factores quedan en cero.' : ''}
-        </p>
-      </section>
-      <TreasuryTimeline id={company.id} />
-    </>
-  )
-}
-
-function Method() {
-  return (
-    <>
-      <PageHeader
-        title="Método"
-        sub="Fórmulas del README sobre las respuestas de CoinGecko. La clave queda en el servidor."
-      />
-      <section className="panel">
-        <div className="panel-title">
-          <h2>Fórmulas</h2>
-        </div>
-        <p className="lede">Gap = (ahora − cierre 16:00 ET) / cierre.</p>
-        <p className="lede">Paridad = (precio del emisor − mediana) / mediana. Un solo emisor no tiene rango.</p>
-        <p className="lede">Liquidez y trades: fuera de horario / última sesión.</p>
-        <p className="lede">
-          Lunes = (precio tokenizado a las 10:00 ET del primer día hábil − precio tokenizado del domingo 23:00 ET) / el
-          del domingo. Los dos son precios tokenizados; las 10:00 ET son un proxy de la apertura.
-        </p>
-        <p className="lede">Colchón = 1 − entrada / precio. Sigma = colchón / (vol 30d × √(30/365)).</p>
-        <p className="lede">
-          Flujo 30 días = cambio neto de tenencia en 30 días / tenencia de hace 30 días, según el historial de
-          transacciones de CoinGecko. Solo las ventas suben el score.
-        </p>
-        <p className="lede">
-          Valor de la empresa = m_nav × valor total de la tesorería (CoinGecko). Exposición = valor cripto / valor de la
-          empresa. mNAV = m_nav de CoinGecko. Colchón fino = 1 / (1 + e^(sigma/3)): vale 0,5 en el precio de entrada y
-          sube sin tope brusco cuanto más abajo está el precio.
-        </p>
-        <p className="lede">
-          Score = 100 × (0,40 colchón fino + 0,30 exposición + 0,20 presión de mNAV + 0,10 ventas). Comprar
-          no resta.
-        </p>
-      </section>
-      <section className="panel">
-        <div className="panel-title">
-          <h2>CoinGecko</h2>
-          <p className="sub">La atribución es solo CoinGecko. Esta tabla no se está consultando.</p>
-        </div>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Endpoint</th>
-                <th>Uso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {endpoints.map((row) => (
-                <tr key={row.path}>
-                  <td className="num">{row.path}</td>
-                  <td>
-                    {row.use}
-                    {row.analyst ? <span className="muted"> · analyst</span> : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="panel">
-        <div className="panel-title">
-          <h2>Solana</h2>
-        </div>
-        <p className="lede">Pools y trades onchain de cada activo tokenizado.</p>
-        <p className="lede">
-          El hash de cada boletín y de su captura se guarda en un Memo de devnet (pestaña Verificar). Mainnet no se usa.
-        </p>
-        <p className="lede">La wallet es de solo lectura: lee saldos por RPC y no firma nada.</p>
-      </section>
-    </>
+      )}
+      </div>
+      <Tour open={tourOpen} stamp={`${mode}:${asset?.id ?? ''}:${focus}`} onClose={closeTour} />
+    </div>
   )
 }

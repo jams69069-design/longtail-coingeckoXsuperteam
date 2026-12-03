@@ -15,14 +15,28 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Live recorder output. A small sample stays in data/sample/; weekend archives are committed later.
+# Live recorder output. Samples, captures, weekends and the ledger are committed.
 data/*
 !data/README.md
 !data/anchors.json
 !data/sample/
 !data/sample/**
+!data/samples/
+!data/samples/**
+!data/captures/
+!data/captures/**
+!data/weekends/
+!data/weekends/**
+!data/ledger.json
 !data/backfill/
 !data/backfill/**
+
+solana-keypair.json
+
+# Local scoring. Never commit.
+api/src/rule.ts
+api/src/rule.test.ts
+api/src/shadow.ts
 
 # Editor directories and files
 .vscode/*

@@ -1,0 +1,21 @@
+{
+  "name": "longtail-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "capture": "tsx src/capture.ts",
+    "freeze": "tsx src/freeze.ts",
+    "open": "tsx src/open.ts",
+    "history": "tsx src/reconstruct.ts",
+    "test": "tsx --test src/**/*.test.ts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4",
+    "tsx": "^4.20.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1"
+  }
+}
