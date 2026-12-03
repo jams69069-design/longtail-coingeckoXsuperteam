@@ -14,6 +14,7 @@ import { assetCsv, companyCsv } from './lib/exportDesk.ts'
 import { etClock, plain, sessionState, signed, usd, usdCompact } from './lib/format.ts'
 import { PageHeader } from './ui/PageHeader.tsx'
 import { BulletinsView } from './views/Bulletins.tsx'
+import { Scoreboard } from './views/Scoreboard.tsx'
 import { Verify } from './views/Verify.tsx'
 import { TreasuryTimeline } from './views/Timeline.tsx'
 import { WalletView } from './views/Wallet.tsx'
@@ -31,13 +32,14 @@ import {
   useStage,
 } from './ui/deskMotion.tsx'
 
-type PageId = 'resumen' | 'gap' | 'tesoreria' | 'boletines' | 'verificar' | 'wallet' | 'metodo'
+type PageId = 'resumen' | 'gap' | 'tesoreria' | 'scoreboard' | 'boletines' | 'verificar' | 'wallet' | 'metodo'
 type KindFilter = 'Todos' | Kind
 
 const NAV: { id: PageId; label: string; icon: IconName }[] = [
   { id: 'resumen', label: 'Resumen', icon: 'overview' },
   { id: 'gap', label: 'Fuera de horario', icon: 'polls' },
   { id: 'tesoreria', label: 'Tesorería', icon: 'data' },
+  { id: 'scoreboard', label: 'Monday Check', icon: 'polls' },
   { id: 'boletines', label: 'Boletines', icon: 'brief' },
   { id: 'verificar', label: 'Verificar', icon: 'info' },
   { id: 'wallet', label: 'Wallet', icon: 'data' },
@@ -282,6 +284,7 @@ export default function App() {
         {desk.status === 'ready' && page === 'tesoreria' && company ? (
           <TreasuryPage company={company} companies={byScore} onPick={setCompanyId} />
         ) : null}
+        {page === 'scoreboard' ? <Scoreboard /> : null}
         {page === 'boletines' ? <BulletinsView session={sessionLabel(session)} clock={clock} /> : null}
         {page === 'verificar' ? <Verify /> : null}
         {desk.status === 'ready' && page === 'wallet' ? <WalletView assets={assets} /> : null}
@@ -679,13 +682,20 @@ function Method() {
         <p className="lede">Gap = (ahora − cierre 16:00 ET) / cierre.</p>
         <p className="lede">Paridad = (precio del emisor − mediana) / mediana. Un solo emisor no tiene rango.</p>
         <p className="lede">Liquidez y trades: fuera de horario / última sesión.</p>
-        <p className="lede">Lunes = (apertura − implícito del finde) / implícito.</p>
+        <p className="lede">
+          Lunes = (precio tokenizado a las 10:00 ET del primer día hábil − precio tokenizado del domingo 23:00 ET) / el
+          del domingo. Los dos son precios tokenizados; las 10:00 ET son un proxy de la apertura.
+        </p>
         <p className="lede">Colchón = 1 − entrada / precio. Sigma = colchón / (vol 30d × √(30/365)).</p>
         <p className="lede">
           Flujo 30 días = cambio neto de tenencia en 30 días / tenencia de hace 30 días, según el historial de
           transacciones de CoinGecko. Solo las ventas suben el score.
         </p>
-        <p className="lede">Exposición = valor cripto / valor de la entidad. mNAV = market cap / valor cripto.</p>
+        <p className="lede">
+          Valor de la empresa = m_nav × valor total de la tesorería (CoinGecko). Exposición = valor cripto / valor de la
+          empresa. mNAV = m_nav de CoinGecko. Colchón fino = 1 / (1 + e^(sigma/3)): vale 0,5 en el precio de entrada y
+          sube sin tope brusco cuanto más abajo está el precio.
+        </p>
         <p className="lede">
           Score = 100 × (0,40 colchón fino + 0,30 exposición + 0,20 presión de mNAV + 0,10 ventas). Comprar
           no resta.

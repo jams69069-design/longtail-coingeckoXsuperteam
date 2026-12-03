@@ -58,11 +58,13 @@ export type Company = {
 
 export const endpoints: { path: string; use: string; analyst?: boolean }[] = [
   { path: 'GET /rwas/markets', use: 'Precio tokenizado de acciones, ETFs y commodities' },
+  { path: 'GET /rwas/markets?ids=', use: 'MSTR y COIN tokenizados, siempre en el escritorio' },
   { path: 'GET /rwas/{id}', use: 'Emisores y tokens del mismo activo' },
   { path: 'GET /rwas/{id}/market_chart', use: 'Historia para el cierre de las 16:00 ET y el lunes' },
   { path: 'GET /coins/markets', use: 'Precio de cada token emisor' },
   { path: 'GET /onchain/networks/solana/tokens/{address}/trades', use: 'Trades fuera de horario', analyst: true },
   { path: 'GET /companies/public_treasury/{coin_id}', use: 'Tesoros de BTC, ETH y SOL' },
+  { path: 'GET /public_treasury/{entity_id}', use: 'm_nav y valor total de la tesorería (mNAV, exposición)' },
   { path: 'GET /entities/list', use: 'Id de entidad para el historial de tesorería' },
   { path: 'GET /public_treasury/{entity_id}/transaction_history', use: 'Compras y ventas a 30 días (flujo) y la línea de tiempo' },
   { path: 'GET /coins/{id}/market_chart', use: 'Volatilidad a 30 días de BTC, ETH y SOL' },
