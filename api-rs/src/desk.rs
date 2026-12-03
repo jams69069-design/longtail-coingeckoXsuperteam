@@ -21,11 +21,21 @@ use serde_json::Value;
 use crate::{
     cg::{Cg, CgError},
     score::{real_vol, treasury_score, Drivers, ScoreInput},
-    session::{in_regular_session, last_session_close, last_week_open, nearest, Side},
+    session::{in_regular_session, last_session_close, last_weekend_open, nearest, nearest_within, weekend_points, Side},
     snapshots::iso,
 };
 
 const ASSET_LIMIT: usize = 8;
+/// RWA ids always in the desk, in addition to the top `ASSET_LIMIT` by volume (tokenized MSTR and COIN, the
+/// two listed companies the treasury and Monday-check stories need). Fetched with `ids=`.
+pub const PINNED_RWAS: [&str; 2] = ["microstrategy", "coinbase"];
+/// Prefix of the request that fetches the pinned rows. Snapshots recorded by older code lack it, which
+/// is how the parity test tells which desk logic produced a stored desk.
+pub const PINNED_REQUEST_PREFIX: &str = "/rwas/markets?ids=";
+/// Minimum off-session trades (within the last page of trades) for a Monday check to count.
+pub const MIN_TRADES_OFF: u64 = 20;
+/// How far from its target hour a weekend price point may be and still count.
+const POINT_TOLERANCE_MS: f64 = 3_600_000.0;
 
 pub(crate) fn mins(n: u64) -> Duration {
     Duration::from_secs(n * 60)
@@ -221,6 +231,32 @@ fn truthy(n: f64) -> bool {
     n != 0.0 && !n.is_nan()
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub struct TradeCounts {
+    pub off: u64,
+    pub session: u64,
+    pub known: bool,
+}
+
+/// Trade timestamps (epoch ms) per Solana mint: `None` when that request failed, `Some` (possibly empty)
+/// when it succeeded. Counts are summed over all mints; `known` means at least one request succeeded,
+/// so an answered-but-empty trade list is a known zero, not a missing value.
+pub fn trade_counts(per_mint: &[Option<Vec<i64>>]) -> TradeCounts {
+    let mut counts = TradeCounts { off: 0, session: 0, known: false };
+    for times in per_mint.iter().flatten() {
+        counts.known = true;
+        let session = times.iter().filter(|t| in_regular_session(**t)).count() as u64;
+        counts.session += session;
+        counts.off += times.len() as u64 - session;
+    }
+    counts
+}
+
+/// A Monday check only counts with a computed check, a known trade count and at least `MIN_TRADES_OFF` off-session trades.
+pub fn is_enough(has_monday_check: bool, trades_known: bool, trades_off: u64) -> bool {
+    has_monday_check && trades_known && trades_off >= MIN_TRADES_OFF
+}
+
 async fn build_asset(cg: &Cg, market: &Value) -> Option<Asset> {
     let price_now = market.pointer("/tokenized_market_data/current_price").and_then(Value::as_f64)?;
     if !price_now.is_finite() || price_now <= 0.0 {
@@ -235,9 +271,10 @@ async fn build_asset(cg: &Cg, market: &Value) -> Option<Asset> {
     let prices = pairs(chart.as_deref().and_then(|c| c.get("tokenized_prices")));
     let now = cg.now_ms();
     let session_close = nearest(&prices, last_session_close(now) as f64, Side::Before).unwrap_or(price_now);
-    let week_open = last_week_open(now).map(|t| t as f64);
-    let weekend_implied = week_open.and_then(|t| nearest(&prices, t, Side::Before));
-    let monday_open = week_open.and_then(|t| nearest(&prices, t, Side::After));
+    // Latest weekend: implied price at Sunday 23:00 ET, "open" proxy at 10:00 ET on the first trading day.
+    let weekend = last_weekend_open(now).and_then(weekend_points);
+    let weekend_implied = weekend.and_then(|w| nearest_within(&prices, w.sunday as f64, Side::Before, POINT_TOLERANCE_MS));
+    let monday_open = weekend.and_then(|w| nearest_within(&prices, w.monday as f64, Side::After, POINT_TOLERANCE_MS));
     let monday_check = match (weekend_implied, monday_open) {
         (Some(w), Some(m)) if w > 0.0 => Some((100.0 * (m - w)) / w),
         _ => None,
@@ -249,22 +286,22 @@ async fn build_asset(cg: &Cg, market: &Value) -> Option<Asset> {
         .and_then(Value::as_array)
         .map(|a| a.iter().collect())
         .unwrap_or_default();
-    let solana = tokens.iter().find_map(|t| t.pointer("/platforms/solana").and_then(Value::as_str).filter(|s| !s.is_empty()));
-    let (mut trades_off, mut trades_session, mut trades_known) = (0u64, 0u64, false);
-    if let Some(address) = solana {
-        let trades = cg.get(&format!("/onchain/networks/solana/tokens/{address}/trades"), mins(5)).await.ok();
-        let times: Vec<i64> = trades
-            .as_deref()
-            .and_then(|t| t.get("data"))
-            .and_then(Value::as_array)
-            .map(|rows| rows.iter().filter_map(trade_time).collect())
-            .unwrap_or_default();
-        if !times.is_empty() {
-            trades_known = true;
-            trades_session = times.iter().filter(|t| in_regular_session(**t)).count() as u64;
-            trades_off = times.len() as u64 - trades_session;
+    // Every Solana mint of the asset, once each; trades of all of them are summed.
+    let mut mints: Vec<&str> = Vec::new();
+    for t in &tokens {
+        if let Some(m) = t.pointer("/platforms/solana").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+            if !mints.contains(&m) {
+                mints.push(m);
+            }
         }
     }
+    let per_mint: Vec<Option<Vec<i64>>> = join_all(mints.iter().map(|address| async move {
+        let trades = cg.get(&format!("/onchain/networks/solana/tokens/{address}/trades"), mins(5)).await.ok()?;
+        Some(trades.get("data").and_then(Value::as_array).map(|rows| rows.iter().filter_map(trade_time).collect()).unwrap_or_default())
+    }))
+    .await;
+    let counts = trade_counts(&per_mint);
+    let (trades_off, trades_session, trades_known) = (counts.off, counts.session, counts.known);
     let token_ids: Vec<&str> = tokens.iter().filter_map(|t| t.get("id").and_then(Value::as_str)).filter(|s| !s.is_empty()).collect();
     let markets = if token_ids.is_empty() {
         None
@@ -313,7 +350,7 @@ async fn build_asset(cg: &Cg, market: &Value) -> Option<Asset> {
     let gap = (100.0 * (price_now - session_close)) / session_close;
     let spark_all: Vec<f64> = if prices.is_empty() { vec![session_close, price_now] } else { prices.iter().map(|p| p.1).collect() };
     let spark = spark_all[spark_all.len().saturating_sub(12)..].to_vec();
-    let enough = monday_check.is_some() && (!trades_known || trades_off >= 20);
+    let enough = is_enough(monday_check.is_some(), trades_known, trades_off);
     let tv = market.pointer("/tokenized_market_data/total_volume").and_then(Value::as_f64);
     let liquidity_session = if truthy(volumes.session) {
         volumes.session
@@ -420,9 +457,30 @@ async fn entity_id(cg: &Cg, symbol: &str) -> Option<String> {
 async fn transactions(cg: &Cg, company: &Value, coin_id: &str) -> Option<Vec<Value>> {
     let symbol = company.get("symbol").and_then(Value::as_str)?;
     let entity = entity_id(cg, symbol).await?;
+    transactions_of(cg, &entity, coin_id).await
+}
+
+async fn transactions_of(cg: &Cg, entity: &str, coin_id: &str) -> Option<Vec<Value>> {
     let path = format!("/public_treasury/{entity}/transaction_history?coin_ids={coin_id}&per_page=250&order=date_desc");
     let body = cg.get(&path, mins(10)).await.ok()?;
     Some(body.get("transactions")?.as_array()?.clone())
+}
+
+/// CoinGecko's `m_nav` and `total_treasury_value_usd` for an entity (`/public_treasury/{entity_id}`).
+/// Either is `None` when missing or not positive (`m_nav` is null for some companies).
+async fn treasury_valuation(cg: &Cg, entity: &str) -> (Option<f64>, Option<f64>) {
+    let Ok(body) = cg.get(&format!("/public_treasury/{entity}"), mins(10)).await else { return (None, None) };
+    let positive = |k: &str| body.get(k).and_then(Value::as_f64).filter(|v| v.is_finite() && *v > 0.0);
+    (positive("m_nav"), positive("total_treasury_value_usd"))
+}
+
+/// Company value implied by CoinGecko's mNAV: mNAV is market cap over the entity's total treasury value,
+/// so market cap = `m_nav × total_treasury_value_usd`. `None` unless both are known.
+pub fn implied_market_cap(m_nav: Option<f64>, total_treasury_value: Option<f64>) -> Option<f64> {
+    match (m_nav, total_treasury_value) {
+        (Some(m), Some(t)) if m > 0.0 && t > 0.0 => Some(m * t),
+        _ => None,
+    }
 }
 
 /// Net change in holdings over the 30 days before `now_ms`, and that change as a share of the holdings
@@ -438,18 +496,33 @@ pub fn flow_30d(txs: &[Value], now_ms: i64, holdings_now: f64) -> Option<(i64, f
     (start > 0.0).then(|| (net.round() as i64, net / start))
 }
 
+struct Extra {
+    history: Option<Vec<Value>>,
+    m_nav: Option<f64>,
+    treasury_value: Option<f64>,
+}
+
 async fn build_companies(cg: &Cg) -> Vec<Company> {
     let vols = map_pool(COINS.len(), 3, |i| async move { coin_vol(cg, COINS[i].0).await }.boxed()).await;
     let lists = candidates(cg).await;
     let listed = &lists;
-    let histories = map_pool(lists.len(), 3, |i| async move {
+    let extras = map_pool(lists.len(), 3, |i| async move {
         let (company, _, coin_id) = &listed[i];
-        transactions(cg, company, coin_id).await
+        let symbol = company.get("symbol").and_then(Value::as_str);
+        let Some(entity) = (match symbol {
+            Some(sym) => entity_id(cg, sym).await,
+            None => None,
+        }) else {
+            return Extra { history: None, m_nav: None, treasury_value: None };
+        };
+        let (history, (m_nav, treasury_value)) = tokio::join!(transactions_of(cg, &entity, coin_id), treasury_valuation(cg, &entity));
+        Extra { history, m_nav, treasury_value }
     }
     .boxed())
     .await;
     let mut out = Vec::new();
-    for ((company, coin, coin_id), history) in lists.into_iter().zip(histories) {
+    for ((company, coin, coin_id), extra) in lists.into_iter().zip(extras) {
+        let history = extra.history;
         let num = |k: &str| company.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         let (holdings, current, entry_value) = (num("total_holdings"), num("total_current_value_usd"), num("total_entry_value_usd"));
         if holdings <= 0.0 || current <= 0.0 || entry_value <= 0.0 {
@@ -457,10 +530,12 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
         }
         let price = current / holdings;
         let entry = entry_value / holdings;
-        let market_cap = company.get("market_cap").and_then(Value::as_f64).filter(|m| *m > 0.0);
+        // Company value: implied by CoinGecko's m_nav when published, else the list's market cap.
+        let market_cap = implied_market_cap(extra.m_nav, extra.treasury_value)
+            .or_else(|| company.get("market_cap").and_then(Value::as_f64).filter(|m| *m > 0.0));
         let vol = COINS.iter().position(|(id, _)| *id == coin_id).and_then(|i| vols[i]);
         let flow = history.as_deref().and_then(|txs| flow_30d(txs, cg.now_ms(), holdings));
-        let scored = treasury_score(&ScoreInput { entry, price, vol30: vol, crypto_value: current, entity_value: market_cap, flow: flow.map(|f| f.1) });
+        let scored = treasury_score(&ScoreInput { entry, price, vol30: vol, crypto_value: current, entity_value: market_cap, m_nav: extra.m_nav, flow: flow.map(|f| f.1) });
         let symbol = company.get("symbol").and_then(Value::as_str).unwrap_or("undefined");
         out.push(Company {
             id: slug(&format!("{symbol}-{coin}")),
@@ -475,7 +550,7 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
             market_cap,
             holdings30d: flow.map_or(0, |f| f.0),
             flow_known: flow.is_some(),
-            mnav_known: market_cap.is_some(),
+            mnav_known: scored.mnav.is_some(),
             cushion: scored.cushion,
             sigma: scored.sigma,
             exposure: scored.exposure,
@@ -488,17 +563,36 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
     out
 }
 
-pub async fn build_desk(cg: &Cg) -> Result<Desk, CgError> {
+/// Rows for the desk: the top `ASSET_LIMIT` RWAs by volume, then the pinned ones (skipping any already there).
+/// The pinned request failing only drops the pinned rows.
+async fn desk_markets(cg: &Cg) -> Result<Vec<Value>, CgError> {
     let markets = cg
         .get(&format!("/rwas/markets?order=volume_desc&per_page={ASSET_LIMIT}&page=1&sparkline=false"), Duration::from_secs(60))
         .await?;
-    let rows: Vec<&Value> = markets
+    let mut rows: Vec<Value> = markets
         .as_array()
         .ok_or_else(|| CgError::new(None, "CoinGecko devolvió un formato inesperado en /rwas/markets."))?
         .iter()
         .take(ASSET_LIMIT)
+        .cloned()
         .collect();
-    let built = map_pool(rows.len(), 4, |i| build_asset(cg, rows[i]).boxed()).await;
+    let pinned_path = format!("{PINNED_REQUEST_PREFIX}{}&per_page=250&page=1&sparkline=false", PINNED_RWAS.join(","));
+    if let Ok(pinned) = cg.get(&pinned_path, Duration::from_secs(60)).await {
+        for id in PINNED_RWAS {
+            let found = pinned.as_array().into_iter().flatten().find(|m| m.get("id").and_then(Value::as_str) == Some(id));
+            if let Some(row) = found {
+                if !rows.iter().any(|r| r.get("id").and_then(Value::as_str) == Some(id)) {
+                    rows.push(row.clone());
+                }
+            }
+        }
+    }
+    Ok(rows)
+}
+
+pub async fn build_desk(cg: &Cg) -> Result<Desk, CgError> {
+    let rows = desk_markets(cg).await?;
+    let built = map_pool(rows.len(), 4, |i| build_asset(cg, &rows[i]).boxed()).await;
     let assets: Vec<Asset> = built.into_iter().flatten().collect();
     let companies = build_companies(cg).await;
     // Recorded as snapshot endpoints; not part of the desk (schema and parity stay on v1).
@@ -509,16 +603,7 @@ pub async fn build_desk(cg: &Cg) -> Result<Desk, CgError> {
 /// Solana mints of the tokenized assets in the desk, so a wallet view can join balances to gaps.
 /// Reuses the cached market and detail responses; adds no new CoinGecko endpoints.
 pub async fn build_mints(cg: &Cg) -> Result<Vec<serde_json::Value>, CgError> {
-    let markets = cg
-        .get(&format!("/rwas/markets?order=volume_desc&per_page={ASSET_LIMIT}&page=1&sparkline=false"), Duration::from_secs(60))
-        .await?;
-    let ids: Vec<String> = markets
-        .as_array()
-        .ok_or_else(|| CgError::new(None, "CoinGecko devolvió un formato inesperado en /rwas/markets."))?
-        .iter()
-        .take(ASSET_LIMIT)
-        .filter_map(|m| m.get("id").and_then(Value::as_str).map(str::to_string))
-        .collect();
+    let ids: Vec<String> = desk_markets(cg).await?.iter().filter_map(|m| m.get("id").and_then(Value::as_str).map(str::to_string)).collect();
     let idr = &ids;
     let details = map_pool(ids.len(), 4, |i| async move { cg.get(&format!("/rwas/{}?tokens=true", idr[i]), mins(5)).await }.boxed()).await;
     let mut out = Vec::new();
@@ -613,5 +698,154 @@ mod flow_tests {
     #[test]
     fn non_positive_starting_holdings_give_no_flow() {
         assert_eq!(flow_30d(&[tx(1, 100.0)], NOW, 100.0), None);
+    }
+}
+
+#[cfg(test)]
+mod p0_tests {
+    use super::*;
+    use crate::session::et_instant;
+    use serde_json::json;
+    use std::{collections::HashMap, sync::Arc};
+
+    const ORIGIN: &str = "https://pro-api.coingecko.com/api/v3";
+
+    fn ok(v: Value) -> Result<Arc<Value>, CgError> {
+        Ok(Arc::new(v))
+    }
+
+    fn off_session() -> i64 {
+        et_instant(2026, 12, 5, 12, 0) // Saturday
+    }
+
+    fn in_session() -> i64 {
+        et_instant(2026, 12, 2, 11, 0) // Wednesday
+    }
+
+    #[test]
+    fn an_answered_but_empty_trade_list_is_a_known_zero() {
+        let c = trade_counts(&[Some(vec![])]);
+        assert_eq!(c, TradeCounts { off: 0, session: 0, known: true });
+        // ... and it still does not make a Monday check count: enough needs trades_off >= 20.
+        assert!(!is_enough(true, c.known, c.off));
+    }
+
+    #[test]
+    fn failed_trade_requests_are_unknown_and_never_enough() {
+        let c = trade_counts(&[None, None]);
+        assert_eq!(c, TradeCounts { off: 0, session: 0, known: false });
+        assert!(!is_enough(true, c.known, 1_000));
+        assert_eq!(trade_counts(&[]), TradeCounts { off: 0, session: 0, known: false });
+    }
+
+    #[test]
+    fn trades_are_summed_over_all_mints_and_a_failed_mint_does_not_hide_the_others() {
+        let a = vec![off_session(), off_session() + 1000, in_session()];
+        let b = vec![off_session(), in_session(), in_session() + 1000];
+        let c = trade_counts(&[Some(a), None, Some(b)]);
+        assert_eq!(c, TradeCounts { off: 3, session: 3, known: true });
+    }
+
+    #[test]
+    fn enough_needs_a_monday_check_known_trades_and_twenty_off_session_trades() {
+        assert!(is_enough(true, true, 20));
+        assert!(is_enough(true, true, 21));
+        assert!(!is_enough(true, true, 19));
+        assert!(!is_enough(false, true, 500));
+        assert!(!is_enough(true, false, 500));
+        assert_eq!(MIN_TRADES_OFF, 20);
+    }
+
+    #[test]
+    fn implied_market_cap_is_m_nav_times_treasury_value() {
+        assert_eq!(implied_market_cap(Some(0.5), Some(10e9)), Some(5e9));
+        assert_eq!(implied_market_cap(None, Some(10e9)), None);
+        assert_eq!(implied_market_cap(Some(0.5), None), None);
+        assert_eq!(implied_market_cap(Some(0.0), Some(10e9)), None);
+    }
+
+    fn markets_path() -> String {
+        format!("/rwas/markets?order=volume_desc&per_page={ASSET_LIMIT}&page=1&sparkline=false")
+    }
+
+    fn pinned_path() -> String {
+        format!("{PINNED_REQUEST_PREFIX}{}&per_page=250&page=1&sparkline=false", PINNED_RWAS.join(","))
+    }
+
+    fn row(id: &str) -> Value {
+        json!({"id": id, "symbol": id})
+    }
+
+    fn ids(rows: &[Value]) -> Vec<&str> {
+        rows.iter().map(|r| r["id"].as_str().unwrap()).collect()
+    }
+
+    #[tokio::test]
+    async fn pinned_assets_follow_the_top_rows_without_duplicates() {
+        let mut r = HashMap::new();
+        r.insert(markets_path(), ok(json!([row("gold"), row("coinbase"), row("nvidia")])));
+        r.insert(pinned_path(), ok(json!([row("coinbase"), row("microstrategy")])));
+        let cg = Cg::replay(r, 0, ORIGIN);
+        let rows = desk_markets(&cg).await.unwrap();
+        assert_eq!(ids(&rows), ["gold", "coinbase", "nvidia", "microstrategy"]);
+    }
+
+    #[tokio::test]
+    async fn a_failed_pinned_request_keeps_the_top_rows_and_a_failed_top_request_fails() {
+        let mut r = HashMap::new();
+        r.insert(markets_path(), ok(json!([row("gold")])));
+        let cg = Cg::replay(r, 0, ORIGIN);
+        assert_eq!(ids(&desk_markets(&cg).await.unwrap()), ["gold"]);
+        let empty = Cg::replay(HashMap::new(), 0, ORIGIN);
+        assert!(desk_markets(&empty).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_company_takes_its_m_nav_and_implied_market_cap_from_the_entity_endpoint() {
+        let now = et_instant(2026, 12, 3, 12, 0);
+        let mut r = HashMap::new();
+        r.insert(
+            "/companies/public_treasury/bitcoin?per_page=20".to_string(),
+            ok(json!({"companies": [{"symbol": "MSTR.US", "name": "Strategy", "total_holdings": 100.0, "total_current_value_usd": 8e9, "total_entry_value_usd": 6e9}]})),
+        );
+        r.insert("/entities/list?entity_type=company&per_page=250&page=1".to_string(), ok(json!([{"id": "strategy", "symbol": "MSTR.US"}])));
+        r.insert("/public_treasury/strategy".to_string(), ok(json!({"m_nav": 1.6, "total_treasury_value_usd": 10e9})));
+        r.insert("/public_treasury/strategy/transaction_history?coin_ids=bitcoin&per_page=250&order=date_desc".to_string(), ok(json!({"transactions": []})));
+        r.insert(
+            "/coins/bitcoin/market_chart?vs_currency=usd&days=30&interval=daily".to_string(),
+            ok(json!({"prices": [[1, 100.0], [2, 110.0], [3, 100.0], [4, 110.0]]})),
+        );
+        let cg = Cg::replay(r, now, ORIGIN);
+        let companies = build_companies(&cg).await;
+        assert_eq!(companies.len(), 1);
+        let c = &companies[0];
+        assert_eq!(c.mnav, Some(1.6));
+        assert!(c.mnav_known);
+        assert_eq!(c.market_cap, Some(16e9)); // 1.6 x 10e9
+        assert_eq!(c.entity_value, Some(16e9));
+        // exposure = crypto value / implied company value = 8e9 / 16e9.
+        assert!((c.exposure.unwrap() - 0.5).abs() < 1e-12);
+        assert!((c.drivers.exposure - 0.5).abs() < 1e-12);
+        assert!((c.drivers.mnav - (2.2 - 1.6) / 1.6).abs() < 1e-12);
+        // Under water or not, the sigma driver is a graduated value strictly between 0 and 1.
+        assert!(c.drivers.sigma > 0.0 && c.drivers.sigma < 1.0);
+    }
+
+    #[tokio::test]
+    async fn without_a_published_m_nav_the_list_market_cap_is_the_fallback() {
+        let now = et_instant(2026, 12, 3, 12, 0);
+        let mut r = HashMap::new();
+        r.insert(
+            "/companies/public_treasury/bitcoin?per_page=20".to_string(),
+            ok(json!({"companies": [{"symbol": "X.US", "total_holdings": 100.0, "total_current_value_usd": 8e9, "total_entry_value_usd": 6e9, "market_cap": 16e9}]})),
+        );
+        r.insert("/entities/list?entity_type=company&per_page=250&page=1".to_string(), ok(json!([{"id": "x", "symbol": "X.US"}])));
+        r.insert("/public_treasury/x".to_string(), ok(json!({"m_nav": null, "total_treasury_value_usd": 8e9})));
+        let cg = Cg::replay(r, now, ORIGIN);
+        let companies = build_companies(&cg).await;
+        let c = &companies[0];
+        assert_eq!(c.market_cap, Some(16e9));
+        assert_eq!(c.mnav, Some(2.0)); // 16e9 / 8e9
+        assert!((c.exposure.unwrap() - 0.5).abs() < 1e-12);
     }
 }

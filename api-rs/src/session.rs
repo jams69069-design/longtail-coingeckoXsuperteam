@@ -252,6 +252,29 @@ pub fn nearest(points: &[(f64, f64)], target: f64, side: Side) -> Option<f64> {
     best.map(|b| b.1)
 }
 
+/// Like `nearest`, but only accepts a point within `max_ms` of the target on the requested side.
+pub fn nearest_within(points: &[(f64, f64)], target: f64, side: Side, max_ms: f64) -> Option<f64> {
+    let mut best: Option<(f64, f64)> = None;
+    for &(t, v) in points {
+        if !t.is_finite() || !v.is_finite() {
+            continue;
+        }
+        let ok = match side {
+            Side::Before => t <= target && target - t <= max_ms,
+            Side::After => t >= target && t - target <= max_ms,
+        };
+        let better = ok
+            && best.is_none_or(|b| match side {
+                Side::Before => t > b.0,
+                Side::After => t < b.0,
+            });
+        if better {
+            best = Some((t, v));
+        }
+    }
+    best.map(|b| b.1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -491,5 +514,14 @@ mod tests {
         assert_eq!(opens, [et_instant(2026, 11, 2, 9, 30), et_instant(2026, 11, 9, 9, 30), et_instant(2026, 11, 16, 9, 30), et_instant(2026, 11, 23, 9, 30), et_instant(2026, 11, 30, 9, 30)]);
         let later = weekends_between(et_instant(2026, 11, 1, 0, 0), et_instant(2026, 12, 7, 10, 0));
         assert_eq!(later.last().unwrap().open, et_instant(2026, 12, 7, 9, 30));
+    }
+
+    #[test]
+    fn nearest_within_rejects_points_that_are_too_far() {
+        let pts = [(1000.0, 1.0), (5000.0, 2.0)];
+        assert_eq!(nearest_within(&pts, 1500.0, Side::Before, 600.0), Some(1.0));
+        assert_eq!(nearest_within(&pts, 4000.0, Side::Before, 600.0), None);
+        assert_eq!(nearest_within(&pts, 4500.0, Side::After, 600.0), Some(2.0));
+        assert_eq!(nearest_within(&pts, 1500.0, Side::After, 600.0), None);
     }
 }

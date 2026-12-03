@@ -50,21 +50,35 @@ liquidity    = off-hours (liquidity, trade count) / same metrics during the last
 monday_check = 100 × (monday_open − weekend_implied) / weekend_implied
 ```
 
-`weekend_implied` is the last Solana price recorded before the anchoring transaction (see [How Solana is used](#how-solana-is-used)). Assets without enough off-hours trades are marked **"not enough data"** instead of getting a number.
+`weekend_implied` and `monday_open` are both **tokenized prices** from CoinGecko's hourly `/rwas/{id}/market_chart`: `weekend_implied` is the price at **Sunday 23:00 ET** and `monday_open` the price at **10:00 ET on the first trading day of the week** (Monday, or Tuesday after a Monday holiday). 10:00 ET is a proxy for the open: it is the first hourly point after 09:30 ET and it uses no source other than the tokenized price. A point only counts if it is within one hour of its target. The NYSE calendar (including holidays) decides which day that is.
+
+An asset is marked **"not enough data"** instead of getting a number unless it has a Monday check, the trades request succeeded (an answered-but-empty list is a known zero, so it still fails the next test) and it has at least 20 off-session trades. Trades are summed over **all** Solana mints of the asset (`/onchain/networks/solana/tokens/{mint}/trades`, last page).
+
+**Which assets:** the top 8 tokenized RWAs by volume plus two pinned ones, tokenized MSTR (`microstrategy`) and COIN (`coinbase`), so the desk and the treasury section line up.
 
 **Treasury Risk Score**
 
 ```
 cushion       = 1 − average_entry_price / current_price
 sigma_cushion = cushion / (30-day realized volatility × √horizon)
-exposure      = crypto holdings value / company value
-mnav          = company market cap / crypto holdings value
+company_value = m_nav × total_treasury_value_usd            # CoinGecko /public_treasury/{entity_id}
+exposure      = crypto holdings value / company_value
+mnav          = m_nav                                       # as reported by CoinGecko
 flow          = 30-day change in holdings
 
-score (0–100, higher = more fragile) = weighted mix of sigma_cushion, exposure, mnav and flow
+score (0–100, higher = more fragile) = weighted mix of the four drivers below
 ```
 
-The weights live in `api-rs/src/score.rs` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. mNAV currently uses market cap, not CoinGecko's reported `m_nav`. The flow factor is the net change in holdings over 30 days, from CoinGecko's treasury transaction history; only selling raises the score.
+Drivers, each in [0, 1]:
+
+```
+sigma driver    = 1 / (1 + e^(sigma_cushion / 3))     # 0.5 at the entry price; →1 the deeper under water; →0 with a big cushion
+exposure driver = clamp(exposure, 0, 1)
+mnav driver     = clamp((2.2 − mnav) / 1.6, 0, 1)
+flow driver     = clamp(−flow / 0.15, 0, 1)           # only selling raises it
+```
+
+CoinGecko defines mNAV as market cap over total treasury value, so `m_nav × total_treasury_value_usd` is the company's market cap as CoinGecko sees it. Some companies have `m_nav: null`; then the list's `market_cap` is used if it exists, and otherwise exposure and mNAV are unknown (driver 0) and the card says so. The weights live in `api-rs/src/score.rs` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. The flow factor is the net change in holdings over 30 days, from CoinGecko's treasury transaction history.
 
 Every number in the app links to the CoinGecko call that produced it. Saved responses for the recorded weekends are kept in `data/`, so the replays work offline and can be rechecked against the live API.
 

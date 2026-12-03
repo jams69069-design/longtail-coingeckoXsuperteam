@@ -69,6 +69,17 @@ One compact JSON object per file, followed by a trailing newline. Field order is
 
 Nullable numbers use JSON `null`. The source of truth for these objects is `build_desk()` in `api-rs/src/desk.rs`.
 
+## Desk logic change (P0): what moved, what did not
+
+The schema stays version 1 (same fields and types). The *meaning* of some desk fields changed in the capture that first contains the request `/rwas/markets?ids=microstrategy,coinbase&…`; earlier files keep the values the old logic produced:
+
+- `assets[]` now also contains tokenized MSTR and COIN (pinned), after the top 8 by volume.
+- `tradesKnown` is `true` when the trades request succeeded, even if the list was empty. `tradesOff` / `tradesSession` are summed over every Solana mint of the asset. `enough` = Monday check present **and** `tradesKnown` **and** `tradesOff >= 20`.
+- `weekendImplied` is the tokenized price at Sunday 23:00 ET and `mondayOpen` the tokenized price at 10:00 ET on the first trading day (each within one hour of its target); `mondayCheck` is still `100 × (mondayOpen − weekendImplied) / weekendImplied`.
+- `companies[]`: `mnav` is CoinGecko's `m_nav` (from `/public_treasury/{entity_id}`), `entityValue` / `marketCap` are `m_nav × total_treasury_value_usd` (the list's `market_cap` when `m_nav` is null), `exposure` is crypto value over that, and `drivers.sigma` is `1 / (1 + e^(sigma / 3))`.
+
+`api-rs/tests/parity.rs` replays every snapshot. For files recorded before the change (no pinned request in `endpoints`) it skips exactly the fields above (`tradesOff`, `tradesSession`, `tradesKnown`, `tradeRatio`, `weekendImplied`, `mondayOpen`, `mondayCheck`, `enough`, and companies' `drivers` and `score`) and still compares every other field. Files recorded after the change are compared in full.
+
 ## `status.json`
 
 Live recorder health, rewritten atomically (temp file + rename) after every attempt and gitignored like the snapshots. The API serves exactly these fields at `GET /api/status`.
