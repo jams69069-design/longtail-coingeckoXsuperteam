@@ -200,7 +200,7 @@ async fn rust_desk_matches_recorded_typescript_desk() {
         stats.numbers,
         failures.len()
     );
-    let _ = sample_strict;
+    assert!(sample_strict > 0, "data/sample/ must hold at least one snapshot recorded with the current desk logic (compared in full), so CI checks it");
     assert!(compared > 0, "no snapshot with a recorded desk");
     assert!(failures.is_empty(), "discrepancies (first 30):\n{}", failures.iter().take(30).cloned().collect::<Vec<_>>().join("\n"));
 }
