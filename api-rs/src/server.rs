@@ -1,4 +1,4 @@
-//! HTTP surface: `/health`, `/desk`, `/snapshots`. Same JSON as the former Node API.
+//! HTTP surface: `/health`, `/desk`, `/snapshots`, `/status`, `/backfill`, ... Same JSON as the former Node API.
 use std::{
     future::Future,
     sync::{
@@ -25,6 +25,7 @@ use crate::{
     cg::{Cg, CgError},
     desk::{build_desk, Desk},
     snapshots::{data_dir, iso, list_snapshots},
+    status,
 };
 
 type DeskResult = Result<Arc<Desk>, Arc<CgError>>;
@@ -156,6 +157,22 @@ async fn snapshot_file(UrlPath((day, name)): UrlPath<(String, String)>) -> Respo
     }
 }
 
+/// The recorder's `data/status.json` (documented fields only). 404 until the recorder has written it.
+async fn recorder_status() -> Response {
+    match tokio::task::spawn_blocking(|| status::read_public(&data_dir())).await {
+        Ok(Some(value)) => Json(value).into_response(),
+        _ => (StatusCode::NOT_FOUND, Json(json!({ "message": "Todavía no hay estado del recorder." }))).into_response(),
+    }
+}
+
+/// Generated weekend backfill (`data/backfill/weekends.json`, written by the `backfill` tool), served as is.
+async fn backfill() -> Response {
+    match std::fs::read(data_dir().join("backfill").join("weekends.json")) {
+        Ok(bytes) => ([(header::CONTENT_TYPE, "application/json; charset=utf-8")], bytes).into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, Json(json!({ "message": "Todavía no se generó el backfill. Correr: docker compose run --rm backfill" }))).into_response(),
+    }
+}
+
 async fn not_found() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "message": "No existe esa ruta." }))).into_response()
 }
@@ -181,6 +198,8 @@ pub fn router(cg: Arc<Cg>) -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/snapshots", get(snapshots))
+        .route("/status", get(recorder_status))
+        .route("/backfill", get(backfill))
         .route("/desk", get(desk))
         .route("/mints", get(mints))
         .route("/treasury/{id}", get(treasury))

@@ -5,7 +5,10 @@
 use std::{
     collections::HashMap,
     fmt,
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc, Mutex,
+    },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -61,6 +64,8 @@ pub struct Cg {
     mode: Mode,
     cache: Mutex<HashMap<String, (Instant, Arc<Value>)>>,
     capture: Mutex<Option<Vec<Endpoint>>>,
+    /// Upper bound (ms) for any cache TTL of 15 minutes or less; 0 = no cap. The recorder sets it in its 1-minute windows.
+    ttl_cap_ms: AtomicU64,
 }
 
 fn now_iso() -> String {
@@ -115,6 +120,7 @@ impl Cg {
             },
             cache: Mutex::new(HashMap::new()),
             capture: Mutex::new(None),
+            ttl_cap_ms: AtomicU64::new(0),
         }
     }
 
@@ -125,6 +131,20 @@ impl Cg {
             mode: Mode::Replay { responses, now_ms },
             cache: Mutex::new(HashMap::new()),
             capture: Mutex::new(None),
+            ttl_cap_ms: AtomicU64::new(0),
+        }
+    }
+
+    /// Cap short cache TTLs (<= 15 min) so 1-minute captures see fresh data. `None` removes the cap.
+    pub fn set_ttl_cap(&self, cap: Option<Duration>) {
+        self.ttl_cap_ms.store(cap.map_or(0, |d| d.as_millis() as u64), Ordering::Relaxed);
+    }
+
+    fn effective_ttl(&self, ttl: Duration) -> Duration {
+        match self.ttl_cap_ms.load(Ordering::Relaxed) {
+            0 => ttl,
+            cap if ttl <= Duration::from_secs(15 * 60) => ttl.min(Duration::from_millis(cap)),
+            _ => ttl,
         }
     }
 
@@ -158,6 +178,7 @@ impl Cg {
     }
 
     pub async fn get(&self, path: &str, ttl: Duration) -> Result<Arc<Value>, CgError> {
+        let ttl = self.effective_ttl(ttl);
         let (http, key, header) = match &self.mode {
             Mode::Replay { responses, .. } => {
                 return responses.get(path).cloned().unwrap_or_else(|| Err(CgError::new(None, format!("not recorded: {path}"))));
@@ -214,7 +235,21 @@ impl Cg {
 
 #[cfg(test)]
 mod tests {
-    use super::sanitize_error;
+    use super::{sanitize_error, Cg};
+    use std::{collections::HashMap, time::Duration};
+
+    #[test]
+    fn the_ttl_cap_only_shortens_short_ttls() {
+        let cg = Cg::replay(HashMap::new(), 0, "x");
+        let mins = |n: u64| Duration::from_secs(n * 60);
+        assert_eq!(cg.effective_ttl(mins(5)), mins(5));
+        cg.set_ttl_cap(Some(Duration::from_secs(45)));
+        assert_eq!(cg.effective_ttl(mins(5)), Duration::from_secs(45));
+        assert_eq!(cg.effective_ttl(Duration::from_secs(30)), Duration::from_secs(30));
+        assert_eq!(cg.effective_ttl(mins(6 * 60)), mins(6 * 60));
+        cg.set_ttl_cap(None);
+        assert_eq!(cg.effective_ttl(mins(5)), mins(5));
+    }
 
     #[test]
     fn strips_urls_and_the_api_key() {

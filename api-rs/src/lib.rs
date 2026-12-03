@@ -1,5 +1,6 @@
 pub mod anchors;
 pub mod bulletin;
+pub mod cadence;
 pub mod canon;
 pub mod cg;
 pub mod desk;
@@ -10,3 +11,4 @@ pub mod server;
 pub mod session;
 pub mod snapshots;
 pub mod solana;
+pub mod status;

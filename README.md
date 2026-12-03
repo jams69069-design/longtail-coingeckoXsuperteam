@@ -111,8 +111,8 @@ docker compose up --build
 | Service | What it does | Address |
 |---|---|---|
 | `web` | React app behind nginx; proxies `/api/` to the API | http://127.0.0.1:8080 |
-| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/treasury/{id}`, `/bulletins`, `/anchors`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
-| `recorder` | Writes one CoinGecko snapshot to `./data` every 15 minutes and restarts on its own | none |
+| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/treasury/{id}`, `/bulletins`, `/anchors`, `/status`, `/backfill`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
+| `recorder` | Writes a CoinGecko snapshot to `./data` (every 15 minutes; every minute around the Friday close and the Monday open, see [Recorder cadence](#recorder-cadence)) and restarts on its own | none |
 
 Files in `./data` are written as UID/GID 1000. Set `HOST_UID` and `HOST_GID` in `.env` if yours differ.
 
@@ -142,6 +142,18 @@ On some older CPUs `tsc -b` can fail with `Illegal instruction`; CI typechecks o
 
 Live captures are gitignored; a sample lives in `data/sample/` and the format is documented in [`data/README.md`](data/README.md). Weekend archives used in the demo will be committed before submission.
 
+### Recorder cadence
+
+The recorder works on the New York clock (daylight saving time and the NYSE calendar come from `api-rs/src/session.rs`):
+
+| When | Interval |
+|---|---|
+| `friday-close`: 15:45–16:15 ET on the last trading day of the week (Friday; Thursday if Friday is a holiday) | 1 minute |
+| `monday-open`: 09:15–10:15 ET on the first trading day of the week (Monday; Tuesday if Monday is a holiday) | 1 minute |
+| Any other time | 15 minutes |
+
+Window ends are inclusive of the whole end minute. Early closes are not modelled. After every attempt it rewrites `data/status.json` atomically (`lastOkAt`, `lastOkFile`, `lastErrorAt`, `lastError`, `consecutiveFailures`, `cadence`; the error text never contains a URL or the key), and the API serves those fields read-only at `GET /api/status`. In the one-minute windows, cached CoinGecko responses older than 45 seconds are refetched so each snapshot is fresh. Details of the file are in [`data/README.md`](data/README.md#statusjson).
+
 ### Devnet anchoring
 
 `docker compose run --rm anchor send --kind live` hashes the latest bulletin and snapshot and writes the hash to Solana **devnet** with the Memo program. The key is a devnet keypair kept outside the repo (`KEYPAIR_DIR`, default `./keys`, gitignored). The tool refuses any non-devnet RPC. Anchors are listed in `data/anchors.json`, and the **Verificar** tab recomputes each hash in the browser. The tool is built; a real send has not been run yet (the public devnet faucet is closed).
@@ -154,7 +166,10 @@ Live captures are gitignored; a sample lives in `data/sample/` and the format is
 | `COINGECKO_API_PLAN` | `pro` (Analyst, Lite, Pro) or `demo` |
 | `WEB_PORT`, `API_PORT` | Host ports for `web` (8080) and `api` (8787), both bound to 127.0.0.1 |
 | `HOST_UID`, `HOST_GID` | Owner of files written to `./data` (1000) |
-| `RECORD_INTERVAL_MS` | Recorder cadence in milliseconds (900000) |
+| `RECORD_INTERVAL_MS` | Recorder slow cadence in milliseconds (900000) |
+| `RECORD_FAST_INTERVAL_MS` | Recorder cadence inside the Friday and Monday windows (60000) |
+| `RECORD_FRIDAY_WINDOW`, `RECORD_MONDAY_WINDOW` | Window as `HH:MM-HH:MM` in ET (`15:45-16:15`, `09:15-10:15`) |
+| `RECORD_WINDOWS` | `off` disables the fast windows |
 | `VITE_SOLANA_RPC` | RPC the read-only wallet view uses (mainnet public RPC by default); set at web build time |
 
 `.env.example` contains placeholders only. Never commit real keys. Dependencies are scanned with OSV-Scanner in CI (`package-lock.json` and `api-rs/Cargo.lock`).

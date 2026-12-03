@@ -1,6 +1,6 @@
 # Recorded CoinGecko snapshots
 
-The recorder (`docker compose up recorder`, or `cargo run --bin record` in `api-rs/`) writes one JSON file every 15 minutes:
+The recorder (`docker compose up recorder`, or `cargo run --bin record` in `api-rs/`) writes one JSON file every 15 minutes (every minute in the windows around the Friday close and the Monday open, see [Recorder cadence](../README.md#recorder-cadence)):
 
 ```
 data/YYYY-MM-DD/<ISO-timestamp>.json
@@ -68,6 +68,23 @@ One compact JSON object per file, followed by a trailing newline. Field order is
 `id`, `name`, `kind` (`Company`), `coin`, `entry`, `price`, `vol30`, `cryptoValue`, `entityValue`, `marketCap`, `holdings30d`, `flowKnown`, `mnavKnown`, `cushion`, `sigma`, `exposure`, `mnav`, `drivers` (`sigma`, `exposure`, `mnav`, `flow`), `score`, `flow`.
 
 Nullable numbers use JSON `null`. The source of truth for these objects is `build_desk()` in `api-rs/src/desk.rs`.
+
+## `status.json`
+
+Live recorder health, rewritten atomically (temp file + rename) after every attempt and gitignored like the snapshots. The API serves exactly these fields at `GET /api/status`.
+
+```
+{
+  "lastOkAt": "2026-12-04T20:59:07.201Z",        // end of the last attempt that wrote a snapshot with ok: true
+  "lastOkFile": "data/2026-12-04/2026-12-04T20-59-01.834Z.json",
+  "lastErrorAt": null,                            // end of the last failed attempt (desk error or write error)
+  "lastError": null,                              // message with URLs and the key removed
+  "consecutiveFailures": 0,                       // reset to 0 by the next success
+  "cadence": { "mode": "fast", "window": "friday-close", "intervalSecs": 60 }
+}
+```
+
+`cadence.mode` is `fast` (`window` is `friday-close` or `monday-open`) or `slow` (`window` is `null`). The values above only illustrate the shape.
 
 ## `anchors.json`
 
