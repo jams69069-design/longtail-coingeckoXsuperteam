@@ -86,6 +86,10 @@ CoinGecko defines mNAV as market cap over total treasury value, so `m_nav × tot
 
 Every number in the app links to the CoinGecko call that produced it. Saved responses for the recorded weekends are kept in `data/`, so the replays work offline and can be rechecked against the live API.
 
+### Weekend Oracle (devnet)
+
+The `oracle` compose service is the only one that mounts the devnet keypair (read-only, `KEYPAIR_DIR`). On the first trading day after a weekend (Tuesday after a Monday holiday) it commits the last recorded tokenized price of every desk asset, captured at or before 09:25 ET, together with the Friday close it will be compared to and the snapshot file and sha256, as a Memo `247macro:v1:<sha256>` of kind `commit` on devnet. A commit that has not been sent by 09:30 ET is marked `missed` and is never sent late. After 10:00 ET the first snapshot at or after 10:00 ET is the open proxy; the `resolve` record uses the same error formulas as the backfill, names the commit by signature and hash, and is anchored too. State is `data/oracle.json` (atomic), served read-only at `GET /api/oracle`, and shown on top of the **Monday Check** tab; the backfill stays below it, labelled historical. `docker compose run --rm --no-deps --entrypoint oracle oracle simulate [--day YYYY-MM-DD]` runs both steps against recorded snapshots and sends and writes nothing; `docker compose run --rm --no-deps --entrypoint oracle oracle verify` recomputes every commit and resolve from the chain. This README reports no oracle result: the numbers are in `/api/oracle`.
+
 ## How CoinGecko data is used
 
 CoinGecko is the only market data source. All calls run server-side with caching, and the key never reaches the browser. The table lists only the endpoints the app actually calls today.
@@ -129,7 +133,7 @@ docker compose up --build
 | Service | What it does | Address |
 |---|---|---|
 | `web` | React app behind nginx; proxies `/api/` to the API | http://127.0.0.1:8080 |
-| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/treasury/{id}`, `/bulletins`, `/anchors`, `/status`, `/backfill`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
+| `api` | Rust API: `/health`, `/desk`, `/snapshots`, `/mints`, `/treasury/{id}`, `/bulletins`, `/anchors`, `/status`, `/backfill`, `/oracle`, `/snapshot/{day}/{file}` | http://127.0.0.1:8787 |
 | `recorder` | Writes a CoinGecko snapshot to `./data` (every 15 minutes; every minute around the Friday close and the Monday open, see [Recorder cadence](#recorder-cadence)) and restarts on its own | none |
 
 Files in `./data` are written as UID/GID 1000. Set `HOST_UID` and `HOST_GID` in `.env` if yours differ.

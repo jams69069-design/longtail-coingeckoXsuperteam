@@ -111,3 +111,52 @@ export type BackfillResponse = {
   }[]
   summary: BackfillSummary
 }
+
+export type OracleRef = { signature: string; hash: string; slot: number; anchoredAt: string; explorer: string; snapshotFile: string; snapshotSha256: string }
+
+export type OracleAsset =
+  | { id: string; ticker: string; status: 'skipped'; reason: string }
+  | {
+      id: string
+      ticker: string
+      status: 'ok'
+      prediction: number
+      baseline: number
+      baselineSource: string
+      open: number
+      impliedMovePct: number
+      actualMovePct: number
+      impliedErrorPct: number
+      baselineErrorPct: number
+      directionHit: boolean | null
+      impliedBeatsBaseline: boolean
+    }
+
+export type OracleWeek = {
+  week: string
+  lastTradingDay: string
+  commitAt: string
+  cutoff: string
+  openProxyAt: string
+  status: 'pending' | 'committed' | 'resolved' | 'missed' | 'unresolved'
+  reason?: string
+  commit?: OracleRef
+  resolve?: OracleRef
+  assets: OracleAsset[]
+}
+
+export type OracleResponse = {
+  schemaVersion: number
+  cluster: string
+  simulated: boolean
+  updatedAt: string
+  payer: string | null
+  methodology: Record<string, string>
+  next: { week: string; commitAt: string; cutoff: string; resolveAfter: string } | null
+  scoreboard: {
+    weeks: { total: number; resolved: number; committed: number; missed: number; unresolved: number; pending: number }
+    summary: BackfillSummary
+    assets: { id: string; ticker: string; summary: BackfillSummary }[]
+  }
+  weeks: OracleWeek[]
+}
