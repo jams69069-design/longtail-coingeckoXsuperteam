@@ -116,7 +116,7 @@ export function Board({
               <p className="fine">{selected.tape.note ?? 'Solana pool tape. Not the NYSE tape.'}</p>
             </div>
           ) : (
-            <p className="fine">No Solana pool, so there is no Wyckoff read.</p>
+            <p className="fine">No Solana pool, so there is no tape.</p>
           )}
           <span className="pnl-num" ref={figure}>
             {selected.gap == null ? '—' : signed(selected.gap)}

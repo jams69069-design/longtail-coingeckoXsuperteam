@@ -63,7 +63,7 @@ export function stockLine(
   }
   return {
     say: `${asset.ticker} tokenized sat at ${usd(asset.priceNow)} against the NYSE close of ${usd(asset.sessionClose)}. Monday measures it.`,
-    risk: "The risk is Monday's open against this price. Pool volume is not the stock's volume, so this is not a Wyckoff side.",
+    risk: "The risk is Monday's open against this price. Pool volume is not the stock's volume.",
   }
 }
 

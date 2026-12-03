@@ -25,7 +25,7 @@ Quien implemente escribe acá. Un desvío que invierta una decisión de `session
 - No se armaron semanas reconstruidas. El ledger las acepta con `anchored: false` cuando existan.
 - `spark` entra en el activo: los últimos 36 precios del chart, para dibujar la serie. El 3 dic la pantalla pasó a ese gráfico, con a favor / en contra y la tarjeta.
 - El 3 dic la web pasó a inglés (pedido explícito). El 404 de `/weekend` sigue en español; el cliente lo muestra como `No weekend is saved yet.`
-- El 3 dic, pedido de Imanol: la primera pantalla es la carta. La acción no usa Wyckoff. La línea de pool (tres pools fijos, score 75, 30 bps) se escribe en `*.crypto.json` recién cuando el Memo existe, y no entra en el hash. Si hay finde, `/weekend` gana sobre `/desk`.
+- El 3 dic, pedido de Imanol: la primera pantalla es la carta. La línea de pool se escribe en `*.crypto.json` recién cuando el Memo existe, y no entra en el hash. Si hay finde, `/weekend` gana sobre `/desk`.
 - `image` entra en el activo: la URL `https` de `rwas/markets`. La carta la muestra sobre el rojo nudu.
 - 3 dic 2026. `npm run history` llena `data/weekends/` con viernes reconstruidos del chart horario de 90 días. `anchored: false`, sin Memo. `GET /weekend` solo sirve un finde con firma, así el escritorio en vivo no queda tapado por el archivo viejo.
 
