@@ -173,6 +173,14 @@ async fn backfill() -> Response {
     }
 }
 
+/// The Weekend Oracle state (`data/oracle.json`, written atomically by the `oracle` service), served as is.
+async fn oracle_state() -> Response {
+    match std::fs::read(data_dir().join(crate::oracle::FILE_NAME)) {
+        Ok(bytes) => ([(header::CONTENT_TYPE, "application/json; charset=utf-8")], bytes).into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, Json(json!({ "message": "Todavía no hay estado del oráculo." }))).into_response(),
+    }
+}
+
 async fn not_found() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "message": "No existe esa ruta." }))).into_response()
 }
@@ -200,6 +208,7 @@ pub fn router(cg: Arc<Cg>) -> Router {
         .route("/snapshots", get(snapshots))
         .route("/status", get(recorder_status))
         .route("/backfill", get(backfill))
+        .route("/oracle", get(oracle_state))
         .route("/desk", get(desk))
         .route("/mints", get(mints))
         .route("/treasury/{id}", get(treasury))

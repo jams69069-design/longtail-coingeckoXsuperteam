@@ -114,3 +114,14 @@ From snapshots captured after 2026-12-02T05:31Z the company fields `flow`, `hold
 ## Coin Insights
 
 From captures after this change the recorder also stores `/insights?coin_id={bitcoin,ethereum,solana}&per_page=5` and `/insights?per_page=20` in `endpoints`. Earlier files do not have them; replaying those files still builds the same desk (insights are not a desk field, schema version stays 1). Bulletins only surface an insight when it mentions BTC, ETH, SOL, a desk RWA id, or a coin id that contains `tokenized`.
+
+## `oracle.json`
+
+Written atomically by the `oracle` service (`api-rs/src/oracle.rs`); `GET /api/oracle` serves it. Top level: `schemaVersion`, `cluster` (`devnet`), `simulated`, `updatedAt`, `payer` (public key), `methodology`, `next` (the next scheduled commit), `scoreboard` (`weeks` counts, pooled `summary` and per-asset summaries, same fields as the backfill summaries, computed only over resolved weeks) and `weeks[]`. Each week has `week` (first trading day, New York date), `status` (`pending`, `committed`, `resolved`, `missed`, `unresolved`), `reason`, `commit` and `resolve` (signature, hash, slot, explorer link, snapshot file and sha256) and `assets[]` with prediction, baseline, open and the errors once resolved. Every commit and resolve is also appended to `anchors.json` with its full record (kinds `commit` and `resolve`), so `anchor verify` and the Verify tab check them as well.
+
+Records (canonical JSON, hashed with sha256, memo `247macro:v1:<hash>`):
+
+* `commit`: `{v, tag, kind, week, snapshot{file, sha256, capturedAt}, baselineSnapshot, assets[{id, ticker, status, prediction, baseline, baselineSource}]}`. `snapshot.capturedAt` is at or before `week.commitAt` (09:25 ET) and the transaction is on chain before `week.cutoff` (09:30 ET).
+* `resolve`: `{v, tag, kind, week, commit{signature, hash}, snapshot{file, sha256, capturedAt}, assets[{..., open, impliedMovePct, actualMovePct, impliedErrorPct, baselineErrorPct, directionHit, impliedBeatsBaseline}]}`. `snapshot.capturedAt` is at or after `week.openProxyAt` (10:00 ET).
+
+`oracle verify` recomputes the hashes, compares each memo and block time with devnet, and recomputes every error of a resolve from the prices in its commit and its open prices.

@@ -67,6 +67,25 @@ services:
     volumes:
       - ./data:/data
       - ${KEYPAIR_DIR:-./keys}:/keys:ro
+  # Weekend Oracle: commits the tokenized prices to devnet at 09:25 ET on the first trading day after a weekend
+  # and anchors the result after 10:00 ET (docs: data/README.md). The ONLY service that mounts the devnet keypair
+  # (read-only); web, api and recorder never see it. No .env: it needs no CoinGecko key.
+  #   dry run:  docker compose run --rm --entrypoint oracle oracle simulate   (sends and writes nothing)
+  oracle:
+    <<: *hard
+    build: ./api-rs
+    image: longtail-api
+    command: ["oracle"]
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    networks:
+      - app
+    environment:
+      DATA_DIR: /data
+      ANCHOR_KEYPAIR: /keys/devnet-keypair.json
+    volumes:
+      - ./data:/data
+      - ${KEYPAIR_DIR:-./keys}:/keys:ro
   # Weekend backfill: docker compose run --rm backfill  (writes data/backfill/weekends.json from CoinGecko hourly history)
   backfill:
     <<: *rust

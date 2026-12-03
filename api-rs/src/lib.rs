@@ -7,6 +7,7 @@ pub mod cg;
 pub mod desk;
 pub mod env;
 pub mod insights;
+pub mod oracle;
 pub mod score;
 pub mod server;
 pub mod session;
