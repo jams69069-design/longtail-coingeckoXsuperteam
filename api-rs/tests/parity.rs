@@ -162,6 +162,10 @@ async fn rust_desk_matches_recorded_typescript_desk() {
     let mut failures = Vec::new();
     for file in &files {
         let doc: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+        // data/samples/ and data/weekends/ hold saved CoinGecko responses and weekend books, not snapshots.
+        if doc.get("schemaVersion").is_none() {
+            continue;
+        }
         assert_eq!(doc["schemaVersion"], 1, "{}", file.display());
         let Some(expected) = doc.get("desk").filter(|d| d.is_object()) else { continue };
         let captured_at = doc["capturedAt"].as_str().unwrap().parse::<Timestamp>().unwrap().as_millisecond();

@@ -2,11 +2,10 @@
 # Build context is the repository root.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-COPY web/package.json web/
-RUN npm ci
+COPY web/package.json web/package-lock.json web/
+RUN npm ci --prefix web
 COPY web web
-RUN npm run build -w web
+RUN npm run build --prefix web
 
 FROM nginx:1-alpine
 COPY web/nginx.conf /etc/nginx/nginx.conf

@@ -14,3 +14,8 @@ pub mod session;
 pub mod snapshots;
 pub mod solana;
 pub mod status;
+pub mod catalog;
+pub mod community;
+pub mod news;
+pub mod sessiondesk;
+pub mod tape;

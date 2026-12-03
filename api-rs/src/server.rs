@@ -1,4 +1,5 @@
-//! HTTP surface: `/health`, `/desk`, `/snapshots`, `/status`, `/backfill`, ... Same JSON as the former Node API.
+//! HTTP surface: `/health`, `/desk`, `/snapshots`, `/status`, `/backfill`, `/oracle`, and the MacroStrategy
+//! routes `/catalog`, `/news`, `/community`, `/tape`, `/weekend` ported from the former Node API.
 use std::{
     future::Future,
     sync::{
@@ -9,7 +10,7 @@ use std::{
 };
 
 use axum::{
-    extract::{Path as UrlPath, Request, State},
+    extract::{Path as UrlPath, Query, Request, State},
     http::{header, HeaderValue, Method, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -181,6 +182,74 @@ async fn oracle_state() -> Response {
     }
 }
 
+
+// ---------- MacroStrategy routes, ported from the former Node API (`api/src/index.ts`) ----------
+
+type Params = std::collections::HashMap<String, String>;
+
+fn param<'a>(params: &'a Params, key: &str) -> &'a str {
+    params.get(key).map_or("", String::as_str)
+}
+
+fn api_error(error: crate::sessiondesk::ApiError) -> Response {
+    (StatusCode::from_u16(error.status).unwrap_or(StatusCode::BAD_GATEWAY), Json(json!({ "message": error.message }))).into_response()
+}
+
+async fn catalog(State(state): State<Arc<AppState>>) -> Response {
+    match crate::catalog::load_catalog(&state.cg).await {
+        Ok(body) => Json(body).into_response(),
+        Err(error) => api_error(error),
+    }
+}
+
+async fn news(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
+    Json(crate::news::load_news(&state.cg, param(&params, "coin")).await).into_response()
+}
+
+async fn community(Query(params): Query<Params>) -> Response {
+    let crypto = param(&params, "kind") == "crypto";
+    Json(crate::community::load_community(param(&params, "symbol"), crypto).await).into_response()
+}
+
+async fn tape(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
+    let bad = |message: &str| (StatusCode::BAD_REQUEST, Json(json!({ "message": message }))).into_response();
+    let Some(tf) = crate::tape::Timeframe::parse(param(&params, "tf")) else {
+        return bad("Timeframe is 1d, 1w, or 1M.");
+    };
+    let coin = param(&params, "coin");
+    let pool = param(&params, "pool");
+    if !coin.is_empty() && !crate::news::valid_coin_id(coin) {
+        return bad("That coin id is not valid.");
+    }
+    if coin.is_empty() && !crate::tape::is_base58_address(pool) {
+        return bad("No Solana pool on this name.");
+    }
+    match crate::tape::load_tape(&state.cg, pool, coin, tf, param(&params, "label")).await {
+        Ok(body) => Json(body).into_response(),
+        Err(error) => api_error(error),
+    }
+}
+
+/// `ids=a,b`: unique, trimmed, valid coin ids, at most 16 (Node `/desk?ids=`).
+fn parse_ids(raw: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for id in raw.split(',').map(str::trim) {
+        if crate::news::valid_coin_id(id) && !out.iter().any(|x| x == id) {
+            out.push(id.to_string());
+        }
+    }
+    out.truncate(16);
+    out
+}
+
+async fn weekend(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
+    let ids = parse_ids(param(&params, "ids"));
+    match crate::sessiondesk::weekend(&state.cg, &ids).await {
+        Ok(body) => Json(body).into_response(),
+        Err(error) => api_error(error),
+    }
+}
+
 async fn not_found() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "message": "No existe esa ruta." }))).into_response()
 }
@@ -215,6 +284,11 @@ pub fn router(cg: Arc<Cg>) -> Router {
         .route("/anchors", get(anchors_list))
         .route("/bulletins", get(bulletins))
         .route("/snapshot/{day}/{name}", get(snapshot_file))
+        .route("/catalog", get(catalog))
+        .route("/news", get(news))
+        .route("/community", get(community))
+        .route("/tape", get(tape))
+        .route("/weekend", get(weekend))
         .fallback(not_found)
         .layer(middleware::from_fn(only_get_head))
         .layer(middleware::map_response(cors))

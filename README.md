@@ -10,7 +10,7 @@ Cada cifra visible sale de un campo de CoinGecko. La atribución en pantalla es 
 npm install && npm run dev
 ```
 
-La API queda en `http://127.0.0.1:8787` y la web en `http://127.0.0.1:5173`. Sin clave, `/desk` responde 503 y la web pide `/weekend`. Hasta que exista `data/weekends/2026-12-04.json`, esa ruta responde que todavía no hay fin de semana guardado. Con clave, `/desk` responde `source: "coingecko"`. Un activo sin punto de cierre muestra vacío, no `0`.
+`npm run dev` levanta la API de Rust (`api-rs`) con `docker compose up -d --build api` en `http://127.0.0.1:8787` y el dev server de Vite en `http://127.0.0.1:5173`, que reenvía `/api` a la API. La API de Node que estaba en `api/` se borró: sus rutas de MacroStrategy (`/catalog`, `/news`, `/community`, `/tape`, `/weekend`) ahora las sirve la API de Rust. Sin clave, las rutas que piden CoinGecko responden 503. Un activo sin punto de cierre muestra vacío, no `0`.
 
 Copiá `.env.example` a `.env` en la raíz.
 
@@ -24,39 +24,15 @@ Copiá `.env.example` a `.env` en la raíz.
 
 ## El fin de semana
 
-El viernes 4 dic 2026, después de las 16:00 ET:
+El plan original de la API de Node tenía tres pasos manuales: `capture` el viernes 4 dic 2026 después de las 16:00 ET, `freeze` (hash y Memo en devnet) el domingo 6, y `open` el lunes 7 después de las 09:30 ET, que agregaba `mondayOpen` y `check` en `data/ledger.json`.
 
-```bash
-npm run capture
-```
-
-Escribe `data/captures/2026-12-04.json`. No hashea y no llama a Solana.
-
-El domingo 6, antes de la apertura del lunes:
-
-```bash
-npm run freeze
-```
-
-Lee el capture del viernes, baja el domingo, hashea `{ closeAt, assets }` y manda el Memo `247macro:` más el hex. Si el Memo falla, no escribe el fin de semana. En devnet pide 1 SOL de airdrop si el balance es 0.
-
-El lunes 7, después de las 09:30 ET:
-
-```bash
-npm run open
-```
-
-Agrega `mondayOpen` y `check` en `data/ledger.json`. No modifica el JSON del domingo.
-
-`npm run history` reconstruye los viernes cuyo lunes ya abrió, desde el chart horario de 90 días. Escribe `data/weekends/YYYY-MM-DD.json` con `reconstructed: true` y filas `anchored: false` en `data/ledger.json`. El print del finde es el último precio horario antes del lunes 09:30 ET. Esos archivos no tienen Memo. `GET /weekend` solo responde un finde firmado.
-
-`npm start` sirve la API y, si existe, `web/dist`. No se usa para desarrollar.
+`history` reconstruía los viernes cuyo lunes ya abrió, desde el chart horario de 90 días. Escribía `data/weekends/YYYY-MM-DD.json` con `reconstructed: true` y filas `anchored: false` en `data/ledger.json`. El print del finde es el último precio horario antes del lunes 09:30 ET. Esos archivos no tienen Memo. Los comandos `npm run capture`, `freeze`, `open` y `history` eran de la API de Node y ya no existen; el recorder de Rust graba snapshots y el `oracle` de Rust hace el compromiso y el resultado en devnet (ver abajo). `GET /weekend` responde el último finde guardado que tiene Memo; si no hay ninguno firmado, responde la mesa de sesión en vivo con el mismo formato de activos, `memo: null`, más `ledger` y `book`.
 
 ## Qué se muestra
 
 La primera pantalla es una carta. La línea de la acción dice el precio en Solana contra el cierre de la NYSE y que el lunes lo mide. El volumen del pool no entra en esa frase. Copiar usa esa carta. El PNG y el CSV siguen en Advanced, con la tabla: Ticker, Cierre, Solana, Gap, Emisores, Reserva, Trades, Lunes. El CSV tiene una fila por activo, con `captured_at` y la URL del chart. `captured_at` es `fetchedAt` en vivo y `frozenAt` en el fin de semana.
 
-Si el finde ya tiene Memo, hay una segunda línea de pool. `npm run freeze` escribe `data/weekends/2026-12-04.crypto.json` después del Memo. Ese archivo no entra en el hash.
+Si el finde ya tiene Memo, hay una segunda línea de pool.
 
 La liquidez es la reserva del pool contra la reserva guardada el viernes. Si la muestra de trades no cruza el cierre, no hay conteo.
 
@@ -66,7 +42,7 @@ La clave va en el header, nunca en la URL ni en el navegador. La carta de la acc
 
 ## How Solana is used
 
-Los pools de Solana son la reserva de la acción. `npm run freeze` manda un Memo del programa `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr` con el hash del finde. La pantalla enlaza esa transacción. El cluster por defecto es devnet.
+Los pools de Solana son la reserva de la acción. El anchor de Rust manda un Memo del programa `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr` con el hash del finde. La pantalla enlaza esa transacción. El cluster por defecto es devnet.
 
 ## Weekend backfill and oracle
 

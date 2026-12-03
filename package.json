@@ -2,16 +2,11 @@
   "name": "longtail",
   "private": true,
   "scripts": {
-    "postinstall": "npm install --prefix api && npm install --prefix web",
+    "postinstall": "npm install --prefix web",
     "dev": "node scripts/dev.mjs",
-    "capture": "npm run capture --prefix api",
-    "freeze": "npm run freeze --prefix api",
-    "open": "npm run open --prefix api",
-    "history": "npm run history --prefix api",
-    "start": "npm run start --prefix api",
-    "test": "npm test --prefix api",
     "typecheck": "npm run typecheck --prefix web",
-    "build": "npm run build --prefix web"
+    "build": "npm run build --prefix web",
+    "test": "cargo test --locked --manifest-path api-rs/Cargo.toml"
   },
   "engines": {
     "node": ">=22",

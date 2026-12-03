@@ -41,4 +41,4 @@ jobs:
       - name: OSV scan (npm and cargo lockfiles)
         run: |
           docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/google/osv-scanner:latest \
-            scan source -L package-lock.json -L api-rs/Cargo.lock
+            scan source -L package-lock.json -L web/package-lock.json -L api-rs/Cargo.lock
