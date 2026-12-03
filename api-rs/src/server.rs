@@ -206,9 +206,9 @@ async fn news(State(state): State<Arc<AppState>>, Query(params): Query<Params>) 
     Json(crate::news::load_news(&state.cg, param(&params, "coin")).await).into_response()
 }
 
-async fn community(Query(params): Query<Params>) -> Response {
+async fn community(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
     let crypto = param(&params, "kind") == "crypto";
-    Json(crate::community::load_community(param(&params, "symbol"), crypto).await).into_response()
+    Json(crate::community::load_community(&state.cg, param(&params, "symbol"), crypto).await).into_response()
 }
 
 async fn tape(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {

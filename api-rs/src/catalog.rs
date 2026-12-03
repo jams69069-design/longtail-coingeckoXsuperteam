@@ -87,6 +87,12 @@ pub fn cryptos_from(coins: &[Value]) -> Vec<CoinChoice> {
         .collect()
 }
 
+
+/// Last catalog served, even if the 60 s cache has expired. The community route uses this as a fallback allowlist.
+pub fn last() -> Option<Catalog> {
+    CACHE.lock().unwrap().as_ref().map(|(_, c)| c.clone())
+}
+
 pub async fn load_catalog(cg: &Cg) -> Result<Catalog, ApiError> {
     if let Some((at, body)) = CACHE.lock().unwrap().as_ref() {
         if at.elapsed() < Duration::from_secs(60) {
