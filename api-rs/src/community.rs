@@ -146,7 +146,7 @@ fn cache_put(stream: String, body: Community, ttl: Duration, allowlist_len: usiz
 
 async fn read_stream(stream: &str) -> Option<Value> {
     let url = format!("https://api.stocktwits.com/api/2/streams/symbol/{stream}.json");
-    let run = Command::new("python3").arg("-c").arg(PYTHON).arg(&url).kill_on_drop(true).output();
+    let run = Command::new("/usr/bin/python3").arg("-c").arg(PYTHON).arg(&url).kill_on_drop(true).output();
     let output = tokio::time::timeout(Duration::from_secs(25), run).await.ok()?.ok()?;
     if !output.status.success() {
         return None;
