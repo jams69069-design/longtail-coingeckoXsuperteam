@@ -67,6 +67,12 @@ services:
     volumes:
       - ./data:/data
       - ${KEYPAIR_DIR:-./keys}:/keys:ro
+  # Weekend backfill: docker compose run --rm backfill  (writes data/backfill/weekends.json from CoinGecko hourly history)
+  backfill:
+    <<: *rust
+    profiles: ["tools"]
+    restart: "no"
+    entrypoint: ["backfill"]
   web:
     <<: *hard
     build:

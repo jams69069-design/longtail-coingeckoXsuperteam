@@ -21,6 +21,8 @@ data/*
 !data/anchors.json
 !data/sample/
 !data/sample/**
+!data/backfill/
+!data/backfill/**
 
 # Editor directories and files
 .vscode/*

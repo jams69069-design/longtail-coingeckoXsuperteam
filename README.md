@@ -24,7 +24,7 @@ Pick any tokenized stock, ETF or commodity with liquidity on Solana and see:
 - **Gap vs last close:** the current Solana price compared with the asset's price at the last NYSE regular-session close.
 - **Issuer parity:** when several issuers tokenize the same asset, how far each token's price is from the group median.
 - **Off-hours liquidity:** pool liquidity and trade count on Solana during weekends and after-hours, compared with market hours.
-- **Monday check:** whether the weekend move predicted Monday's open. It's logged every week, per asset, so the track record of Solana's weekend prices builds up in public.
+- **Monday check:** whether the weekend tokenized price (Sunday 23:00 ET) anticipated the tokenized price at 10:00 ET on Monday. The recorder logs it live and the [backfill](#weekend-backfill-and-the-monday-check-scoreboard) scores the past weekends in public.
 
 ### Treasury Risk Score
 Pick any company or government with a crypto treasury on CoinGecko and see:
@@ -79,6 +79,10 @@ flow driver     = clamp(−flow / 0.15, 0, 1)           # only selling raises it
 ```
 
 CoinGecko defines mNAV as market cap over total treasury value, so `m_nav × total_treasury_value_usd` is the company's market cap as CoinGecko sees it. Some companies have `m_nav: null`; then the list's `market_cap` is used if it exists, and otherwise exposure and mNAV are unknown (driver 0) and the card says so. The weights live in `api-rs/src/score.rs` and are shown on every card. The score is a heuristic for comparing companies; it is not financial advice. The flow factor is the net change in holdings over 30 days, from CoinGecko's treasury transaction history.
+
+### Weekend backfill and the Monday Check scoreboard
+
+`docker compose run --rm backfill` (tools profile) pulls the hourly `/rwas/{id}/market_chart?days=90&interval=hourly` history of every desk asset and writes [`data/backfill/weekends.json`](data/backfill/weekends.json). For each weekend and asset it takes three exact hourly tokenized prices (Friday 16:00 ET, Sunday 23:00 ET, 10:00 ET on the first trading day) and records the weekend-implied error against that Monday proxy, the error of a "no move" forecast (Friday's price carried over) and whether the direction was right. Weekends with a missing point are skipped for that asset and the reason is listed. The file carries its own methodology text, window, per-asset summaries and the pooled summary; this README does not repeat any of those numbers. The API serves the file at `/api/backfill` and the **Monday Check** tab renders it, with the methodology on top. The prices are tokenized prices, the Monday point is a 10:00 ET proxy rather than the official open, and the sample is small.
 
 Every number in the app links to the CoinGecko call that produced it. Saved responses for the recorded weekends are kept in `data/`, so the replays work offline and can be rechecked against the live API.
 

@@ -113,7 +113,7 @@ pub struct Desk {
 }
 
 /// `mapPool`: `limit` workers pull indices `0..len`; results come back in index order.
-pub(crate) async fn map_pool<'a, R, F>(len: usize, limit: usize, run: F) -> Vec<R>
+pub async fn map_pool<'a, R, F>(len: usize, limit: usize, run: F) -> Vec<R>
 where
     F: Fn(usize) -> BoxFuture<'a, R>,
 {
@@ -153,7 +153,7 @@ fn same_unit(price: f64, reference: f64) -> bool {
     ratio > 0.4 && ratio < 2.5
 }
 
-fn pairs(v: Option<&Value>) -> Vec<(f64, f64)> {
+pub fn pairs(v: Option<&Value>) -> Vec<(f64, f64)> {
     v.and_then(Value::as_array)
         .map(|rows| {
             rows.iter()
@@ -565,7 +565,7 @@ async fn build_companies(cg: &Cg) -> Vec<Company> {
 
 /// Rows for the desk: the top `ASSET_LIMIT` RWAs by volume, then the pinned ones (skipping any already there).
 /// The pinned request failing only drops the pinned rows.
-async fn desk_markets(cg: &Cg) -> Result<Vec<Value>, CgError> {
+pub async fn desk_markets(cg: &Cg) -> Result<Vec<Value>, CgError> {
     let markets = cg
         .get(&format!("/rwas/markets?order=volume_desc&per_page={ASSET_LIMIT}&page=1&sparkline=false"), Duration::from_secs(60))
         .await?;

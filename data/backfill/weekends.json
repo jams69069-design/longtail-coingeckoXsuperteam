@@ -1,0 +1,3104 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T05:09:23.550Z",
+  "source": "CoinGecko /rwas/{id}/market_chart?days=90&interval=hourly (tokenized_prices)",
+  "methodology": {
+    "series": "Tokenized prices (CoinGecko RWA tokenized_prices, hourly). No equity feed, no official open or close.",
+    "fridayClose": "Tokenized price at 16:00 ET on the last trading day before the weekend. Proxy for the last close.",
+    "sundayImplied": "Tokenized price at 23:00 ET on the Sunday: the price the weekend implies for Monday.",
+    "mondayOpenProxy": "Tokenized price at 10:00 ET on the first trading day after the weekend (Monday, or Tuesday after a Monday holiday). Proxy for the open: the first hourly point after 09:30 ET.",
+    "impliedError": "100 x (sundayImplied - mondayOpenProxy) / mondayOpenProxy",
+    "baselineError": "100 x (fridayClose - mondayOpenProxy) / mondayOpenProxy: the 'no move' forecast.",
+    "directionHit": "The weekend move (Friday close to Sunday) and the actual move (Friday close to Monday proxy) have the same sign; not counted when either is exactly 0.",
+    "points": "Each price is the exact hourly point; a weekend with any missing point is skipped for that asset and the reason is listed.",
+    "calendar": "NYSE holidays from api-rs/src/session.rs; early closes are not modelled, so 16:00 ET is used even on early-close days.",
+    "caveat": "Small sample (see window and the number of weekends), thin tokenized markets, a Monday proxy that is not the official open. Descriptive, not a forecast guarantee."
+  },
+  "window": {
+    "from": "2026-09-04T04:00:00.000Z",
+    "to": "2026-12-03T05:00:00.000Z"
+  },
+  "assets": [
+    {
+      "id": "gold",
+      "ticker": "XAU",
+      "name": "Gold",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 0.5974900456060142,
+        "meanAbsErrorBaselinePct": 1.1161638473538542,
+        "medianAbsErrorImpliedPct": 0.3489440174611982,
+        "medianAbsErrorBaselinePct": 0.5802018949538166,
+        "impliedBeatsBaseline": 10,
+        "directionCounted": 13,
+        "directionHits": 10,
+        "directionHitRate": 0.7692307692307693
+      }
+    },
+    {
+      "id": "nvidia",
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 2.5762755373080135,
+        "meanAbsErrorBaselinePct": 3.485699153888021,
+        "medianAbsErrorImpliedPct": 0.8771790254802047,
+        "medianAbsErrorBaselinePct": 1.3986085009111178,
+        "impliedBeatsBaseline": 8,
+        "directionCounted": 13,
+        "directionHits": 9,
+        "directionHitRate": 0.6923076923076923
+      }
+    },
+    {
+      "id": "tradr-2x-long-sndk-daily-etf",
+      "ticker": "SNXX",
+      "name": "Tradr 2X Long SNDK Daily ETF",
+      "points": 1865,
+      "firstPoint": "2026-09-15T04:00:00.000Z",
+      "lastPoint": "2026-12-03T04:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 10,
+        "meanAbsErrorImpliedPct": 7.557597998418025,
+        "meanAbsErrorBaselinePct": 10.257121654840173,
+        "medianAbsErrorImpliedPct": 6.943613223354191,
+        "medianAbsErrorBaselinePct": 10.856285506492368,
+        "impliedBeatsBaseline": 6,
+        "directionCounted": 10,
+        "directionHits": 6,
+        "directionHitRate": 0.6
+      }
+    },
+    {
+      "id": "direxion-daily-semi-bull-3x-etf",
+      "ticker": "SOXL",
+      "name": "Direxion Daily Semi Bull 3X ETF",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 6.997420049112358,
+        "meanAbsErrorBaselinePct": 9.193640115454857,
+        "medianAbsErrorImpliedPct": 5.808535139694861,
+        "medianAbsErrorBaselinePct": 6.389652988929521,
+        "impliedBeatsBaseline": 7,
+        "directionCounted": 13,
+        "directionHits": 8,
+        "directionHitRate": 0.6153846153846154
+      }
+    },
+    {
+      "id": "anthropic",
+      "ticker": "ANT",
+      "name": "Anthropic",
+      "points": 325,
+      "firstPoint": "2026-11-19T17:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 2,
+        "meanAbsErrorImpliedPct": 1.986150245672519,
+        "meanAbsErrorBaselinePct": 3.0160040819347618,
+        "medianAbsErrorImpliedPct": 1.986150245672519,
+        "medianAbsErrorBaselinePct": 3.0160040819347618,
+        "impliedBeatsBaseline": 1,
+        "directionCounted": 2,
+        "directionHits": 2,
+        "directionHitRate": 1.0
+      }
+    },
+    {
+      "id": "spacex",
+      "ticker": "SPCX",
+      "name": "SpaceX",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 1.77220287609682,
+        "meanAbsErrorBaselinePct": 2.7217002418281426,
+        "medianAbsErrorImpliedPct": 1.2378723696949012,
+        "medianAbsErrorBaselinePct": 2.19995940506794,
+        "impliedBeatsBaseline": 10,
+        "directionCounted": 13,
+        "directionHits": 11,
+        "directionHitRate": 0.8461538461538461
+      }
+    },
+    {
+      "id": "micron-technology",
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 3.1119170349871466,
+        "meanAbsErrorBaselinePct": 4.431603083586868,
+        "medianAbsErrorImpliedPct": 2.005584549571292,
+        "medianAbsErrorBaselinePct": 3.429335846762988,
+        "impliedBeatsBaseline": 10,
+        "directionCounted": 13,
+        "directionHits": 10,
+        "directionHitRate": 0.7692307692307693
+      }
+    },
+    {
+      "id": "sandisk",
+      "ticker": "SNDK",
+      "name": "SanDisk",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 3.416148315270382,
+        "meanAbsErrorBaselinePct": 4.911884576245503,
+        "medianAbsErrorImpliedPct": 2.4185041711592628,
+        "medianAbsErrorBaselinePct": 5.698435455694801,
+        "impliedBeatsBaseline": 8,
+        "directionCounted": 13,
+        "directionHits": 8,
+        "directionHitRate": 0.6153846153846154
+      }
+    },
+    {
+      "id": "microstrategy",
+      "ticker": "MSTR",
+      "name": "Strategy",
+      "points": 2161,
+      "firstPoint": "2026-09-04T04:00:00.000Z",
+      "lastPoint": "2026-12-03T04:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 2.320209441376889,
+        "meanAbsErrorBaselinePct": 3.8525605911806546,
+        "medianAbsErrorImpliedPct": 1.2287291556203743,
+        "medianAbsErrorBaselinePct": 2.6434391128458468,
+        "impliedBeatsBaseline": 9,
+        "directionCounted": 13,
+        "directionHits": 9,
+        "directionHitRate": 0.6923076923076923
+      }
+    },
+    {
+      "id": "coinbase",
+      "ticker": "COIN",
+      "name": "Coinbase",
+      "points": 2161,
+      "firstPoint": "2026-09-04T05:00:00.000Z",
+      "lastPoint": "2026-12-03T05:00:00.000Z",
+      "error": null,
+      "summary": {
+        "weekends": 13,
+        "meanAbsErrorImpliedPct": 2.591563274339045,
+        "meanAbsErrorBaselinePct": 2.90810375042893,
+        "medianAbsErrorImpliedPct": 2.2215622007316376,
+        "medianAbsErrorBaselinePct": 2.3505636179405918,
+        "impliedBeatsBaseline": 7,
+        "directionCounted": 13,
+        "directionHits": 8,
+        "directionHitRate": 0.6153846153846154
+      }
+    }
+  ],
+  "weekends": [
+    {
+      "lastTradingDay": "2026-09-04",
+      "firstTradingDay": "2026-09-08",
+      "holidayShifted": true,
+      "fridayClose": "2026-09-04T20:00:00.000Z",
+      "sundayImplied": "2026-09-07T03:00:00.000Z",
+      "mondayOpenProxy": "2026-09-08T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 4431.993756472973
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 4405.398334700674
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 4393.842627644999
+          },
+          "impliedMovePct": -0.6000780514064451,
+          "actualMovePct": -0.8608118811596556,
+          "mondayCheckPct": -0.26230788177887465,
+          "impliedErrorPct": 0.2629977455944697,
+          "baselineErrorPct": 0.8682861918616696,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 230.546958152933
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 231.64203858050325
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 229.8186312346215
+          },
+          "impliedMovePct": 0.47499235571949394,
+          "actualMovePct": -0.3159126124007937,
+          "mondayCheckPct": -0.7871659898417158,
+          "impliedErrorPct": 0.7934114549747856,
+          "baselineErrorPct": 0.31691378301176437,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-09-04T20:00:00.000Z, sundayImplied 2026-09-07T03:00:00.000Z, mondayOpenProxy 2026-09-08T14:00:00.000Z"
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 117.83710155262412
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 121.45040505981292
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 123.15652382571062
+          },
+          "impliedMovePct": 3.066354704570836,
+          "actualMovePct": 4.514216832387833,
+          "mondayCheckPct": 1.4047863941313783,
+          "impliedErrorPct": -1.385325529577446,
+          "baselineErrorPct": -4.319237104007964,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-09-04T20:00:00.000Z, sundayImplied 2026-09-07T03:00:00.000Z, mondayOpenProxy 2026-09-08T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 147.9531204438467
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 150.61900765837137
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 147.98815470457643
+          },
+          "impliedMovePct": 1.8018458864045852,
+          "actualMovePct": 0.023679298297076073,
+          "mondayCheckPct": -1.7466938567024348,
+          "impliedErrorPct": 1.7777456304167196,
+          "baselineErrorPct": -0.023673692532803298,
+          "directionHit": true,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 1014.38316773475
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 1029.5932296090969
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 1023.2128342109808
+          },
+          "impliedMovePct": 1.4994394976321297,
+          "actualMovePct": 0.8704468643686709,
+          "mondayCheckPct": -0.6197005977339732,
+          "impliedErrorPct": 0.6235648327296578,
+          "baselineErrorPct": -0.8629354696317364,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 1735.5965069797107
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 1768.4507494192726
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 1778.1860862562507
+          },
+          "impliedMovePct": 1.8929654621588798,
+          "actualMovePct": 2.453887127870204,
+          "mondayCheckPct": 0.550500874292092,
+          "impliedErrorPct": -0.5474869538246522,
+          "baselineErrorPct": -2.395113740103943,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 142.57174388483347
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 145.6543238539803
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 137.90225654434047
+          },
+          "impliedMovePct": 2.1621254570869706,
+          "actualMovePct": -3.275184277934419,
+          "mondayCheckPct": -5.3222363089003295,
+          "impliedErrorPct": 5.621421653203512,
+          "baselineErrorPct": 3.386084794770263,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-04T20:00:00.000Z",
+            "price": 184.43251426359927
+          },
+          "sundayImplied": {
+            "t": "2026-09-07T03:00:00.000Z",
+            "price": 187.2487939035913
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-08T14:00:00.000Z",
+            "price": 180.1968721462623
+          },
+          "impliedMovePct": 1.5269973687865386,
+          "actualMovePct": -2.296581020027301,
+          "mondayCheckPct": -3.7660705899979274,
+          "impliedErrorPct": 3.9134540313247363,
+          "baselineErrorPct": 2.3505636179405918,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-09-11",
+      "firstTradingDay": "2026-09-14",
+      "holidayShifted": false,
+      "fridayClose": "2026-09-11T20:00:00.000Z",
+      "sundayImplied": "2026-09-14T03:00:00.000Z",
+      "mondayOpenProxy": "2026-09-14T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 4350.096122705562
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 4333.672111370279
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 4277.870134799488
+          },
+          "impliedMovePct": -0.3775551360706135,
+          "actualMovePct": -1.660330849451497,
+          "mondayCheckPct": -1.2876372539671952,
+          "impliedErrorPct": 1.3044336273056585,
+          "baselineErrorPct": 1.6883632656010783,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 218.82091917302205
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 215.2447265987468
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 210.91435771286936
+          },
+          "impliedMovePct": -1.6343010475372048,
+          "actualMovePct": -3.613256671269604,
+          "mondayCheckPct": -2.0118350652789743,
+          "impliedErrorPct": 2.053140873307755,
+          "baselineErrorPct": 3.748707079921213,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-09-11T20:00:00.000Z, sundayImplied 2026-09-14T03:00:00.000Z, mondayOpenProxy 2026-09-14T14:00:00.000Z"
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 121.80189014183128
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 122.21952208258872
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 102.5204054123622
+          },
+          "impliedMovePct": 0.3428780458752627,
+          "actualMovePct": -15.8302015732407,
+          "mondayCheckPct": -16.117815169425253,
+          "impliedErrorPct": 19.21482517650204,
+          "baselineErrorPct": 18.807460477662204,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-09-11T20:00:00.000Z, sundayImplied 2026-09-14T03:00:00.000Z, mondayOpenProxy 2026-09-14T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 151.12664123388805
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 148.80844800523215
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 148.15854844010008
+          },
+          "impliedMovePct": -1.5339408126381875,
+          "actualMovePct": -1.9639772111354385,
+          "mondayCheckPct": -0.43673566510768486,
+          "impliedErrorPct": 0.438651412270569,
+          "baselineErrorPct": 2.0033219986546795,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 975.06991719636
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 942.5431825635504
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 906.5699112325174
+          },
+          "impliedMovePct": -3.3358361343291625,
+          "actualMovePct": -7.025137865067385,
+          "mondayCheckPct": -3.816617848021789,
+          "impliedErrorPct": 3.9680636744413884,
+          "baselineErrorPct": 7.5559540544109,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 1632.8915193312544
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 1568.8929614683373
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 1531.845220905045
+          },
+          "impliedMovePct": -3.919339227698819,
+          "actualMovePct": -6.188181960035694,
+          "mondayCheckPct": -2.361393764468107,
+          "impliedErrorPct": 2.4185041711592628,
+          "baselineErrorPct": 6.5963778224610214,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 131.0974756864535
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 130.1702618498938
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 133.60089479605944
+          },
+          "impliedMovePct": -0.7072705494172319,
+          "actualMovePct": 1.9095860515219862,
+          "mondayCheckPct": 2.635496692878815,
+          "impliedErrorPct": -2.5678218333810374,
+          "baselineErrorPct": -1.8738041488624682,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-11T20:00:00.000Z",
+            "price": 175.27994713596797
+          },
+          "sundayImplied": {
+            "t": "2026-09-14T03:00:00.000Z",
+            "price": 175.72867619455496
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-14T14:00:00.000Z",
+            "price": 187.0068379164988
+          },
+          "impliedMovePct": 0.2560070709280302,
+          "actualMovePct": 6.6903778624682335,
+          "mondayCheckPct": 6.4179404102819335,
+          "impliedErrorPct": -6.030881997469895,
+          "baselineErrorPct": -6.270835286657832,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-09-18",
+      "firstTradingDay": "2026-09-21",
+      "holidayShifted": false,
+      "fridayClose": "2026-09-18T20:00:00.000Z",
+      "sundayImplied": "2026-09-21T03:00:00.000Z",
+      "mondayOpenProxy": "2026-09-21T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 4371.94028830124
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 4361.082430840847
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 4346.720533398117
+          },
+          "impliedMovePct": -0.24835328811435983,
+          "actualMovePct": -0.576854971478165,
+          "mondayCheckPct": -0.32931955931777457,
+          "impliedErrorPct": 0.3304076563556371,
+          "baselineErrorPct": 0.5802018949538166,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 222.01323569658203
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 223.35607339693675
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 224.3377200893775
+          },
+          "impliedMovePct": 0.6048457859467136,
+          "actualMovePct": 1.0470026192367545,
+          "mondayCheckPct": 0.43949854486214524,
+          "impliedErrorPct": -0.43757540731432415,
+          "baselineErrorPct": -1.0361540590986635,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "skipped",
+          "reason": "no price point at: sundayImplied 2026-09-21T03:00:00.000Z"
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 123.55201646968938
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 126.09554926347184
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 133.87152376330857
+          },
+          "impliedMovePct": 2.0586736392169347,
+          "actualMovePct": 8.352358454749178,
+          "mondayCheckPct": 6.166731930870243,
+          "impliedErrorPct": -5.808535139694861,
+          "baselineErrorPct": -7.70851560027403,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-09-18T20:00:00.000Z, sundayImplied 2026-09-21T03:00:00.000Z, mondayOpenProxy 2026-09-21T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 152.291531143862
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 153.85215790807328
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 155.73653954061535
+          },
+          "impliedMovePct": 1.024762672283496,
+          "actualMovePct": 2.2621142297788333,
+          "mondayCheckPct": 1.2248002616043852,
+          "impliedErrorPct": -1.209980418275979,
+          "baselineErrorPct": -2.212074576021335,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 1013.7187587815392
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 1026.1456328935824
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 1047.1470523875585
+          },
+          "impliedMovePct": 1.2258699964258228,
+          "actualMovePct": 3.297590511810107,
+          "mondayCheckPct": 2.0466314742046023,
+          "impliedErrorPct": -2.005584549571292,
+          "baselineErrorPct": -3.192320842598057,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 1788.1247453744368
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 1801.1458655779784
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 1782.7398628436824
+          },
+          "impliedMovePct": 0.7281997655490734,
+          "actualMovePct": -0.3011469163258369,
+          "mondayCheckPct": -1.0219051708168878,
+          "impliedErrorPct": 1.0324558909529395,
+          "baselineErrorPct": 0.3020565503126637,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 153.7457175807723
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 155.41808454914593
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 167.90497458948926
+          },
+          "impliedMovePct": 1.0877486506217893,
+          "actualMovePct": 9.209529365446043,
+          "mondayCheckPct": 8.034386781027887,
+          "impliedErrorPct": -7.436879146000596,
+          "baselineErrorPct": -8.432899050986977,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-18T20:00:00.000Z",
+            "price": 193.90256254505135
+          },
+          "sundayImplied": {
+            "t": "2026-09-21T03:00:00.000Z",
+            "price": 195.20936421348935
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-21T14:00:00.000Z",
+            "price": 204.84216815882303
+          },
+          "impliedMovePct": 0.6739476009422908,
+          "actualMovePct": 5.641805590490825,
+          "mondayCheckPct": 4.934601362052913,
+          "impliedErrorPct": -4.702549300232434,
+          "baselineErrorPct": -5.340504697885117,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-09-25",
+      "firstTradingDay": "2026-09-28",
+      "holidayShifted": false,
+      "fridayClose": "2026-09-25T20:00:00.000Z",
+      "sundayImplied": "2026-09-28T03:00:00.000Z",
+      "mondayOpenProxy": "2026-09-28T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 4289.926068265949
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 4201.710750548768
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 4162.7893561544915
+          },
+          "impliedMovePct": -2.056336550173656,
+          "actualMovePct": -2.963610796277609,
+          "mondayCheckPct": -0.9263225553827917,
+          "impliedErrorPct": 0.9349835186047392,
+          "baselineErrorPct": 3.0541231187566926,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 225.19739642204465
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 224.304050057694
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 232.2202614491903
+          },
+          "impliedMovePct": -0.3966948013361598,
+          "actualMovePct": 3.1185373981784568,
+          "mondayCheckPct": 3.5292324812949807,
+          "impliedErrorPct": -3.4089236408978696,
+          "baselineErrorPct": -3.0242257860355806,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 17.520815830925397
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 16.616626922597845
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 16.32782855279717
+          },
+          "impliedMovePct": -5.160655285991867,
+          "actualMovePct": -6.8089710527207705,
+          "mondayCheckPct": -1.738008388501066,
+          "impliedErrorPct": 1.7687494014701801,
+          "baselineErrorPct": 7.3064662228086314,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 151.532538136956
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 144.1919698782838
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 143.83335770396206
+          },
+          "impliedMovePct": -4.844219168319971,
+          "actualMovePct": -5.080876046592293,
+          "mondayCheckPct": -0.24870467795429152,
+          "impliedErrorPct": 0.2493247602964471,
+          "baselineErrorPct": 5.352847598010182,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-09-25T20:00:00.000Z, sundayImplied 2026-09-28T03:00:00.000Z, mondayOpenProxy 2026-09-28T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 148.64022971703326
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 148.80183779898232
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 149.7944396585051
+          },
+          "impliedMovePct": 0.10872432197979545,
+          "actualMovePct": 0.7765124849908438,
+          "mondayCheckPct": 0.6670629033921565,
+          "impliedErrorPct": -0.6626426600250782,
+          "baselineErrorPct": -0.7705292293246343,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 1082.3160106218695
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 1064.1216867518594
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 1059.540204430072
+          },
+          "impliedMovePct": -1.6810546727065507,
+          "actualMovePct": -2.104358243643755,
+          "mondayCheckPct": -0.4305412039643742,
+          "impliedErrorPct": 0.432402876514898,
+          "baselineErrorPct": 2.1495933893370913,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 1775.9733913296611
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 1731.681764453023
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 1717.2192303031409
+          },
+          "impliedMovePct": -2.4939352747552785,
+          "actualMovePct": -3.308279353359644,
+          "mondayCheckPct": -0.8351727463302377,
+          "impliedErrorPct": 0.8422066265429113,
+          "baselineErrorPct": 3.4214711779199196,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 158.70700124266938
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 157.48261150014807
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 159.2638161009054
+          },
+          "impliedMovePct": -0.7714780904020545,
+          "actualMovePct": 0.35084454616127314,
+          "mondayCheckPct": 1.1310484273723422,
+          "impliedErrorPct": -1.1183987953853847,
+          "baselineErrorPct": -0.3496179307189438,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-09-25T20:00:00.000Z",
+            "price": 195.16394183674137
+          },
+          "sundayImplied": {
+            "t": "2026-09-28T03:00:00.000Z",
+            "price": 192.55357791596072
+          },
+          "mondayOpenProxy": {
+            "t": "2026-09-28T14:00:00.000Z",
+            "price": 195.78722977891917
+          },
+          "impliedMovePct": -1.3375236717468433,
+          "actualMovePct": 0.31936634211825343,
+          "mondayCheckPct": 1.6793517409319543,
+          "impliedErrorPct": -1.6516153104622084,
+          "baselineErrorPct": -0.31834964051619025,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-10-02",
+      "firstTradingDay": "2026-10-05",
+      "holidayShifted": false,
+      "fridayClose": "2026-10-02T20:00:00.000Z",
+      "sundayImplied": "2026-10-05T03:00:00.000Z",
+      "mondayOpenProxy": "2026-10-05T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 4149.597580387912
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 4146.804403344175
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 4139.998349252619
+          },
+          "impliedMovePct": -0.06731199808237907,
+          "actualMovePct": -0.23132920600931103,
+          "mondayCheckPct": -0.16412768555148305,
+          "impliedErrorPct": 0.16439750737544268,
+          "baselineErrorPct": 0.23186557881178524,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 234.20419746317145
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 235.7202484223656
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 237.5649079619723
+          },
+          "impliedMovePct": 0.6473201486632325,
+          "actualMovePct": 1.4349488758967748,
+          "mondayCheckPct": 0.7825630390060647,
+          "impliedErrorPct": -0.7764865423229889,
+          "baselineErrorPct": -1.4146493805132196,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 16.333760212737666
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 16.474405632925205
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 16.262648139288466
+          },
+          "impliedMovePct": 0.8610719047893127,
+          "actualMovePct": -0.435368662959458,
+          "mondayCheckPct": -1.2853725855427978,
+          "impliedErrorPct": 1.3021095446636404,
+          "baselineErrorPct": 0.4372724100043847,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 163.6776910277033
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 166.33910658393134
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 159.3974722640801
+          },
+          "impliedMovePct": 1.6260099586678416,
+          "actualMovePct": -2.6150288024888786,
+          "mondayCheckPct": -4.173182399743517,
+          "impliedErrorPct": 4.354921204992983,
+          "baselineErrorPct": 2.68524883288738,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-10-02T20:00:00.000Z, sundayImplied 2026-10-05T03:00:00.000Z, mondayOpenProxy 2026-10-05T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 159.05938128926223
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 160.3904084523719
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 164.44642870438312
+          },
+          "impliedMovePct": 0.8368114802918083,
+          "actualMovePct": 3.3868152707850108,
+          "mondayCheckPct": 2.5288421490713158,
+          "impliedErrorPct": -2.466469040384283,
+          "baselineErrorPct": -3.275867683818727,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 1074.9216245036434
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 1077.6626133925524
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 1059.2926133852743
+          },
+          "impliedMovePct": 0.2549943015775376,
+          "actualMovePct": -1.4539675044295437,
+          "mondayCheckPct": -1.7046151345501501,
+          "impliedErrorPct": 1.7341761638997464,
+          "baselineErrorPct": 1.475419626350658,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 1719.45752194958
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 1728.9550727329845
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 1718.6648868158638
+          },
+          "impliedMovePct": 0.5523573954089775,
+          "actualMovePct": -0.046097977042054886,
+          "mondayCheckPct": -0.5951679184384361,
+          "impliedErrorPct": 0.5987313755030554,
+          "baselineErrorPct": 0.04611923707737478,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 159.64940801535644
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 164.83727916036017
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 163.98423132510385
+          },
+          "impliedMovePct": 3.2495398570502134,
+          "actualMovePct": 2.715214145567296,
+          "mondayCheckPct": -0.5175090486821498,
+          "impliedErrorPct": 0.5202011366355863,
+          "baselineErrorPct": -2.6434391128458468,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-02T20:00:00.000Z",
+            "price": 183.00831469141937
+          },
+          "sundayImplied": {
+            "t": "2026-10-05T03:00:00.000Z",
+            "price": 186.5114805141529
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-05T14:00:00.000Z",
+            "price": 188.6636146194739
+          },
+          "impliedMovePct": 1.9142112906948632,
+          "actualMovePct": 3.0901874254130135,
+          "mondayCheckPct": 1.1538882750746668,
+          "impliedErrorPct": -1.1407255763978343,
+          "baselineErrorPct": -2.997557287058772,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-10-09",
+      "firstTradingDay": "2026-10-12",
+      "holidayShifted": false,
+      "fridayClose": "2026-10-09T20:00:00.000Z",
+      "sundayImplied": "2026-10-12T03:00:00.000Z",
+      "mondayOpenProxy": "2026-10-12T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 4188.142034561071
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 4196.301820513697
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 4168.221326027255
+          },
+          "impliedMovePct": 0.1948306882930408,
+          "actualMovePct": -0.4756454859799041,
+          "mondayCheckPct": -0.6691724210391671,
+          "impliedErrorPct": 0.6736805051857877,
+          "baselineErrorPct": 0.47791868463000126,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 229.48098526281296
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 230.19381517264
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 227.4710642178537
+          },
+          "impliedMovePct": 0.3106270042420587,
+          "actualMovePct": -0.8758551575231427,
+          "mondayCheckPct": -1.1828080405828048,
+          "impliedErrorPct": 1.196965848886464,
+          "baselineErrorPct": 0.8835941625675642,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 13.73815963448997
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 13.778244612085482
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 11.947631307719174
+          },
+          "impliedMovePct": 0.29177836523953365,
+          "actualMovePct": -13.033247351964324,
+          "mondayCheckPct": -13.286259287054603,
+          "impliedErrorPct": 15.321976860665075,
+          "baselineErrorPct": 14.986471214708171,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 139.65392064720223
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 141.83511143528264
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 131.59898225060672
+          },
+          "impliedMovePct": 1.561854316708087,
+          "actualMovePct": -5.767785364897933,
+          "mondayCheckPct": -7.216921875756074,
+          "impliedErrorPct": 7.778273820676698,
+          "baselineErrorPct": 6.120821193933182,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-10-09T20:00:00.000Z, sundayImplied 2026-10-12T03:00:00.000Z, mondayOpenProxy 2026-10-12T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 162.40831530633162
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 164.6634377801355
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 166.0616031633299
+          },
+          "impliedMovePct": 1.3885511154710943,
+          "actualMovePct": 2.249446310743086,
+          "mondayCheckPct": 0.8491049391676592,
+          "impliedErrorPct": -0.8419558504558277,
+          "baselineErrorPct": -2.19995940506794,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 1028.0378185416569
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 1032.233209163121
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 988.142624112011
+          },
+          "impliedMovePct": 0.4080969148990684,
+          "actualMovePct": -3.880712723802313,
+          "mondayCheckPct": -4.27137827573444,
+          "impliedErrorPct": 4.461965709730593,
+          "baselineErrorPct": 4.037392321325822,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 1581.8369784182694
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 1585.0666828441397
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 1482.315033868295
+          },
+          "impliedMovePct": 0.20417429039367777,
+          "actualMovePct": -6.291542422373367,
+          "mondayCheckPct": -6.482481152873262,
+          "impliedErrorPct": 6.93183612310137,
+          "baselineErrorPct": 6.713953665453891,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 154.17101308146113
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 157.69877625170204
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 157.0697294088032
+          },
+          "impliedMovePct": 2.28821430159307,
+          "actualMovePct": 1.8801954202703743,
+          "mondayCheckPct": -0.3988913914555855,
+          "impliedErrorPct": 0.4004889072302616,
+          "baselineErrorPct": -1.8454964799726772,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-09T20:00:00.000Z",
+            "price": 179.70762270035644
+          },
+          "sundayImplied": {
+            "t": "2026-10-12T03:00:00.000Z",
+            "price": 182.9992895394807
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-12T14:00:00.000Z",
+            "price": 182.48159262530265
+          },
+          "impliedMovePct": 1.831679029337995,
+          "actualMovePct": 1.5436017032908604,
+          "mondayCheckPct": -0.28289558690683936,
+          "impliedErrorPct": 0.2836981564716337,
+          "baselineErrorPct": -1.5201368450581902,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-10-16",
+      "firstTradingDay": "2026-10-19",
+      "holidayShifted": false,
+      "fridayClose": "2026-10-16T20:00:00.000Z",
+      "sundayImplied": "2026-10-19T03:00:00.000Z",
+      "mondayOpenProxy": "2026-10-19T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 4161.906486613219
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 4167.305536068179
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 4149.707842910334
+          },
+          "impliedMovePct": 0.1297253908112995,
+          "actualMovePct": -0.29310230160438205,
+          "mondayCheckPct": -0.422279888180422,
+          "impliedErrorPct": 0.4240706532608178,
+          "baselineErrorPct": 0.29396391660985194,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 214.43402666896992
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 217.23496078623083
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 215.47204941929857
+          },
+          "impliedMovePct": 1.306198536104915,
+          "actualMovePct": 0.484075576275535,
+          "mondayCheckPct": -0.8115228601104605,
+          "impliedErrorPct": 0.8181624353058036,
+          "baselineErrorPct": -0.4817435732969275,
+          "directionHit": true,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 9.11515529071962
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 9.613917932870162
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 10.343111322998112
+          },
+          "impliedMovePct": 5.47179533691922,
+          "actualMovePct": 13.471586529400174,
+          "mondayCheckPct": 7.584768199807742,
+          "impliedErrorPct": -7.0500390777635165,
+          "baselineErrorPct": -11.872211309841626,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 94.08797926335178
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 100.0615168429461
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 100.51023446395816
+          },
+          "impliedMovePct": 6.348884975916445,
+          "actualMovePct": 6.825797780852017,
+          "mondayCheckPct": 0.4484417538026594,
+          "impliedErrorPct": -0.4464397316404192,
+          "baselineErrorPct": -6.389652988929521,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-10-16T20:00:00.000Z, sundayImplied 2026-10-19T03:00:00.000Z, mondayOpenProxy 2026-10-19T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 146.01054568994945
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 148.03390375395003
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 147.99689145148875
+          },
+          "impliedMovePct": 1.3857615930681726,
+          "actualMovePct": 1.360412531953181,
+          "mondayCheckPct": -0.025002584896225477,
+          "impliedErrorPct": 0.025008837752116007,
+          "baselineErrorPct": -1.3421537047556116,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 880.2360399188282
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 897.4207502157287
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 911.4942385837604
+          },
+          "impliedMovePct": 1.9522843325621235,
+          "actualMovePct": 3.5511155244012453,
+          "mondayCheckPct": 1.5682151727212235,
+          "impliedErrorPct": -1.5440019006481551,
+          "baselineErrorPct": -3.429335846762988,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 1300.7387481180756
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 1335.5737012458812
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 1387.5915385446865
+          },
+          "impliedMovePct": 2.678089906847572,
+          "actualMovePct": 6.677189447325266,
+          "mondayCheckPct": 3.8947934696738007,
+          "impliedErrorPct": -3.7487859974529574,
+          "baselineErrorPct": -6.259247625400094,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 136.71842854457304
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 140.4376216596268
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 139.66564472587484
+          },
+          "impliedMovePct": 2.720330503097639,
+          "actualMovePct": 2.1556831896593547,
+          "mondayCheckPct": -0.5496938246526152,
+          "impliedErrorPct": 0.552732159198599,
+          "baselineErrorPct": -2.1101940903837666,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-16T20:00:00.000Z",
+            "price": 173.1096767236907
+          },
+          "sundayImplied": {
+            "t": "2026-10-19T03:00:00.000Z",
+            "price": 176.06259966809546
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-19T14:00:00.000Z",
+            "price": 173.34607739822036
+          },
+          "impliedMovePct": 1.7058104435825734,
+          "actualMovePct": 0.1365612131013214,
+          "mondayCheckPct": -1.5429297732716394,
+          "impliedErrorPct": 1.5671091671919126,
+          "baselineErrorPct": -0.13637497777730206,
+          "directionHit": true,
+          "impliedBeatsBaseline": false
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-10-23",
+      "firstTradingDay": "2026-10-26",
+      "holidayShifted": false,
+      "fridayClose": "2026-10-23T20:00:00.000Z",
+      "sundayImplied": "2026-10-26T03:00:00.000Z",
+      "mondayOpenProxy": "2026-10-26T14:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 4001.852236052745
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 3999.847440422874
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 3995.8121323939417
+          },
+          "impliedMovePct": -0.05009669302153659,
+          "actualMovePct": -0.1509327007226263,
+          "mondayCheckPct": -0.10088654852560462,
+          "impliedErrorPct": 0.10098843226933127,
+          "baselineErrorPct": 0.15116085187880232,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 211.31128663918545
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 211.5410872881041
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 214.84588652043877
+          },
+          "impliedMovePct": 0.10874982239403047,
+          "actualMovePct": 1.6726981021551641,
+          "mondayCheckPct": 1.5622493363824659,
+          "impliedErrorPct": -1.5382185276422624,
+          "baselineErrorPct": -1.6451792205558748,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 8.149247895198798
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 8.085994749800665
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 8.26484574474428
+          },
+          "impliedMovePct": -0.776183841890469,
+          "actualMovePct": 1.418509426048846,
+          "mondayCheckPct": 2.2118613785647505,
+          "impliedErrorPct": -2.163996769780585,
+          "baselineErrorPct": -1.3986691720047197,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 83.57125081565714
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 82.33951678892214
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 85.37225880359604
+          },
+          "impliedMovePct": -1.4738729104964303,
+          "actualMovePct": 2.155056877049257,
+          "mondayCheckPct": 3.683215706072642,
+          "impliedErrorPct": -3.5523741050953137,
+          "baselineErrorPct": -2.109593928025529,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-10-23T20:00:00.000Z, sundayImplied 2026-10-26T03:00:00.000Z, mondayOpenProxy 2026-10-26T14:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 147.3648390593159
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 147.9111493080985
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 145.0552912760326
+          },
+          "impliedMovePct": 0.3707195368107406,
+          "actualMovePct": -1.5672312323794482,
+          "mondayCheckPct": -1.9307929425368417,
+          "impliedErrorPct": 1.9688065198747893,
+          "baselineErrorPct": 1.5921844442670892,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 877.0577592636115
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 877.1284851084083
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 893.0762820607583
+          },
+          "impliedMovePct": 0.008063989406603488,
+          "actualMovePct": 1.8263931454863565,
+          "mondayCheckPct": 1.8181825380324932,
+          "impliedErrorPct": -1.7857149800855474,
+          "baselineErrorPct": -1.7936343310097052,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 1238.0717974073518
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 1232.982050348592
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 1246.6816139048176
+          },
+          "impliedMovePct": -0.4111027380979165,
+          "actualMovePct": 0.6954214218832545,
+          "mondayCheckPct": 1.1110918891602928,
+          "impliedErrorPct": -1.0988822970859524,
+          "baselineErrorPct": -0.6906187114205022,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 146.00156506185564
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 140.5715942413645
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 138.86531562128155
+          },
+          "impliedMovePct": -3.7191182287605375,
+          "actualMovePct": -4.8877896874261015,
+          "mondayCheckPct": -1.213814660985649,
+          "impliedErrorPct": 1.2287291556203743,
+          "baselineErrorPct": 5.1389718221908804,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-23T20:00:00.000Z",
+            "price": 164.5605566829294
+          },
+          "sundayImplied": {
+            "t": "2026-10-26T03:00:00.000Z",
+            "price": 161.14520312673395
+          },
+          "mondayOpenProxy": {
+            "t": "2026-10-26T14:00:00.000Z",
+            "price": 156.6539082314738
+          },
+          "impliedMovePct": -2.0754387473154017,
+          "actualMovePct": -4.804704487412437,
+          "mondayCheckPct": -2.78711051158497,
+          "impliedErrorPct": 2.867017456483601,
+          "baselineErrorPct": 5.0472079124720155,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-10-30",
+      "firstTradingDay": "2026-11-02",
+      "holidayShifted": false,
+      "fridayClose": "2026-10-30T20:00:00.000Z",
+      "sundayImplied": "2026-11-02T04:00:00.000Z",
+      "mondayOpenProxy": "2026-11-02T15:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 3889.950598803328
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 3898.9563283307625
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 3954.2314432263233
+          },
+          "impliedMovePct": 0.23151269659324322,
+          "actualMovePct": 1.652484852706619,
+          "mondayCheckPct": 1.417690023710151,
+          "impliedErrorPct": -1.397872524387721,
+          "baselineErrorPct": -1.625621700346088,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 204.88796936727763
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 208.14138596671893
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 207.6911446312629
+          },
+          "impliedMovePct": 1.5879002605610737,
+          "actualMovePct": 1.368150249446976,
+          "mondayCheckPct": -0.21631514240422792,
+          "impliedErrorPct": 0.2167840791938458,
+          "baselineErrorPct": -1.3496845370860855,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 6.811852665225174
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 7.297380281594021
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 6.479674967954449
+          },
+          "impliedMovePct": 7.127688166943026,
+          "actualMovePct": -4.8764662654332955,
+          "mondayCheckPct": -11.205463907397665,
+          "impliedErrorPct": 12.619542148079557,
+          "baselineErrorPct": 5.1264561712358345,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 77.03912464070031
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 82.53325269448331
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 77.26106020035468
+          },
+          "impliedMovePct": 7.131607581740895,
+          "actualMovePct": 0.2880816217596522,
+          "mondayCheckPct": -6.387961605784423,
+          "impliedErrorPct": 6.823867651384402,
+          "baselineErrorPct": -0.2872540955027568,
+          "directionHit": true,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-10-30T20:00:00.000Z, sundayImplied 2026-11-02T04:00:00.000Z, mondayOpenProxy 2026-11-02T15:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 134.80183407204422
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 139.05475047311626
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 140.43651528830762
+          },
+          "impliedMovePct": 3.1549395676612906,
+          "actualMovePct": 4.179973703660421,
+          "mondayCheckPct": 0.9936840061127574,
+          "impliedErrorPct": -0.9839070788353592,
+          "baselineErrorPct": -4.012262198827523,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 884.3830186943487
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 911.5495700052078
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 873.1233513607353
+          },
+          "impliedMovePct": 3.0718083383109467,
+          "actualMovePct": -1.2731663878210249,
+          "mondayCheckPct": -4.215483162835885,
+          "impliedErrorPct": 4.401006866279133,
+          "baselineErrorPct": 1.2895849499461378,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 1151.0025789215324
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 1192.5902696060868
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 1122.6343070815526
+          },
+          "impliedMovePct": 3.6131709386369337,
+          "actualMovePct": -2.4646575393914696,
+          "mondayCheckPct": -5.865884059882589,
+          "impliedErrorPct": 6.2314114296395156,
+          "baselineErrorPct": 2.526937904982358,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 130.55686262000333
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 135.31048112623506
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 133.17672510981126
+          },
+          "impliedMovePct": 3.6410330417233876,
+          "actualMovePct": 2.006683093659548,
+          "mondayCheckPct": -1.5769332860720229,
+          "impliedErrorPct": 1.6021988937364302,
+          "baselineErrorPct": -1.967207473864306,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-10-30T20:00:00.000Z",
+            "price": 143.21671099848146
+          },
+          "sundayImplied": {
+            "t": "2026-11-02T04:00:00.000Z",
+            "price": 147.27688137859616
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-02T15:00:00.000Z",
+            "price": 140.78185734320695
+          },
+          "impliedMovePct": 2.8349836773990353,
+          "actualMovePct": -1.700118399800653,
+          "mondayCheckPct": -4.410077110943723,
+          "impliedErrorPct": 4.613537680182202,
+          "baselineErrorPct": 1.729522327112554,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-11-06",
+      "firstTradingDay": "2026-11-09",
+      "holidayShifted": false,
+      "fridayClose": "2026-11-06T21:00:00.000Z",
+      "sundayImplied": "2026-11-09T04:00:00.000Z",
+      "mondayOpenProxy": "2026-11-09T15:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 4049.28088391291
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 4100.899837557997
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 4102.5557693436185
+          },
+          "impliedMovePct": 1.274768412588015,
+          "actualMovePct": 1.3156628783732978,
+          "mondayCheckPct": 0.040379717896446704,
+          "impliedErrorPct": -0.040363419261615505,
+          "baselineErrorPct": -1.2985779700742968,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 186.68140459931809
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 179.25064343509075
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 178.13344945922242
+          },
+          "impliedMovePct": -3.980450640049704,
+          "actualMovePct": -4.578900163325047,
+          "mondayCheckPct": -0.623258000338997,
+          "impliedErrorPct": 0.6271668680194035,
+          "baselineErrorPct": 4.798624383037296,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 3.2796126277321807
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 3.286856068839143
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 3.66705323768724
+          },
+          "impliedMovePct": 0.22086270328734425,
+          "actualMovePct": 11.813608920727033,
+          "mondayCheckPct": 11.567198589939332,
+          "impliedErrorPct": -10.367920621950988,
+          "baselineErrorPct": -10.565448190749818,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 45.829769261331286
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 45.69308204693529
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 52.634076760682035
+          },
+          "impliedMovePct": -0.29824984196751664,
+          "actualMovePct": 14.846916336303401,
+          "mondayCheckPct": 15.19047173621831,
+          "impliedErrorPct": -13.18726410896545,
+          "baselineErrorPct": -12.92757072625924,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-11-06T21:00:00.000Z, sundayImplied 2026-11-09T04:00:00.000Z, mondayOpenProxy 2026-11-09T15:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 134.21997255647213
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 137.35979936571997
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 142.27155275236746
+          },
+          "impliedMovePct": 2.339314149335544,
+          "actualMovePct": 5.998794398879555,
+          "mondayCheckPct": 3.575830344342572,
+          "impliedErrorPct": -3.4523791240239743,
+          "baselineErrorPct": -5.659304365581506,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 689.7726959265852
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 693.4722119618825
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 725.9644276287892
+          },
+          "impliedMovePct": 0.5363384281727253,
+          "actualMovePct": 5.246906976157828,
+          "mondayCheckPct": 4.68543873949669,
+          "impliedErrorPct": -4.475731100631978,
+          "baselineErrorPct": -4.985331281370995,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 834.7543501178916
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 837.388946409625
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 885.1967134921748
+          },
+          "impliedMovePct": 0.3156133647415305,
+          "actualMovePct": 6.042779335879985,
+          "mondayCheckPct": 5.709147139752637,
+          "impliedErrorPct": -5.400807114832614,
+          "baselineErrorPct": -5.698435455694801,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 128.99508148220994
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 125.66296732272744
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 125.591278018272
+          },
+          "impliedMovePct": -2.583132721957342,
+          "actualMovePct": -2.6387079451609643,
+          "mondayCheckPct": -0.05704887126476981,
+          "impliedErrorPct": 0.057081435579469625,
+          "baselineErrorPct": 2.710222809774036,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-06T21:00:00.000Z",
+            "price": 134.78846596331877
+          },
+          "sundayImplied": {
+            "t": "2026-11-09T04:00:00.000Z",
+            "price": 132.62809988508752
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-09T15:00:00.000Z",
+            "price": 135.9888733573213
+          },
+          "impliedMovePct": -1.602782599231576,
+          "actualMovePct": 0.8905861383786376,
+          "mondayCheckPct": 2.5339829758140517,
+          "impliedErrorPct": -2.4713591555414105,
+          "baselineErrorPct": -0.8827247144318651,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-11-13",
+      "firstTradingDay": "2026-11-16",
+      "holidayShifted": false,
+      "fridayClose": "2026-11-13T21:00:00.000Z",
+      "sundayImplied": "2026-11-16T04:00:00.000Z",
+      "mondayOpenProxy": "2026-11-16T15:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 3870.276687548172
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 3859.685619013773
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 3864.1302546476054
+          },
+          "impliedMovePct": -0.27365145671558483,
+          "actualMovePct": -0.1588112012854675,
+          "mondayCheckPct": 0.11515537980443852,
+          "impliedErrorPct": -0.11502292471861662,
+          "baselineErrorPct": 0.15906381243680887,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 162.7910154976749
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 162.6079609773953
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 160.54561093529418
+          },
+          "impliedMovePct": -0.11244755720699585,
+          "actualMovePct": -1.3793172525622484,
+          "mondayCheckPct": -1.2682958630714338,
+          "impliedErrorPct": 1.284588242609958,
+          "baselineErrorPct": 1.3986085009111178,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 3.566842219619238
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 3.3092810283460175
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 3.097499204015876
+          },
+          "impliedMovePct": -7.2209863911702685,
+          "actualMovePct": -13.158502302730525,
+          "mondayCheckPct": -6.399632503740248,
+          "impliedErrorPct": 6.837187368944866,
+          "baselineErrorPct": 15.152320781708791,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 58.39111294488723
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 54.485679002448805
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 50.386922946384544
+          },
+          "impliedMovePct": -6.688404699743595,
+          "actualMovePct": -13.707890798480731,
+          "mondayCheckPct": -7.522630039867992,
+          "impliedErrorPct": 8.134563129456513,
+          "baselineErrorPct": 15.885451086226768,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "skipped",
+          "reason": "no price point at: fridayClose 2026-11-13T21:00:00.000Z, sundayImplied 2026-11-16T04:00:00.000Z, mondayOpenProxy 2026-11-16T15:00:00.000Z"
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 138.98904034826234
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 139.59496643404984
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 137.88808789292273
+          },
+          "impliedMovePct": 0.4359524206147792,
+          "actualMovePct": -0.7921145815389273,
+          "mondayCheckPct": -1.222736452989161,
+          "impliedErrorPct": 1.2378723696949012,
+          "baselineErrorPct": 0.7984391343468016,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 778.0043836227997
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 755.1130502336252
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 731.6354294456553
+          },
+          "impliedMovePct": -2.942314191416282,
+          "actualMovePct": -5.959986235710653,
+          "mondayCheckPct": -3.1091530971032997,
+          "impliedErrorPct": 3.208923439609595,
+          "baselineErrorPct": 6.337713061856113,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 884.0330624371103
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 851.3717701896935
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 822.9503206542872
+          },
+          "impliedMovePct": -3.6945781368601573,
+          "actualMovePct": -6.909553995008921,
+          "mondayCheckPct": -3.338312418918203,
+          "impliedErrorPct": 3.453604527769038,
+          "baselineErrorPct": 7.422409378765318,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 111.5313547800806
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 103.96685748617048
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 104.82843067593517
+          },
+          "impliedMovePct": -6.782395236591472,
+          "actualMovePct": -6.009901087781437,
+          "mondayCheckPct": 0.8286998478137988,
+          "impliedErrorPct": -0.8218888561139837,
+          "baselineErrorPct": 6.394185299660494,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-13T21:00:00.000Z",
+            "price": 127.67609637497536
+          },
+          "sundayImplied": {
+            "t": "2026-11-16T04:00:00.000Z",
+            "price": 120.45602169030758
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-16T15:00:00.000Z",
+            "price": 121.83826670135414
+          },
+          "impliedMovePct": -5.6549932913542,
+          "actualMovePct": -4.572374813587609,
+          "mondayCheckPct": 1.1475100967557401,
+          "impliedErrorPct": -1.134491690065385,
+          "baselineErrorPct": 4.791458243517783,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-11-20",
+      "firstTradingDay": "2026-11-23",
+      "holidayShifted": false,
+      "fridayClose": "2026-11-20T21:00:00.000Z",
+      "sundayImplied": "2026-11-23T04:00:00.000Z",
+      "mondayOpenProxy": "2026-11-23T15:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 3514.1477599711393
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 3596.1080875976363
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 3657.1535901308034
+          },
+          "impliedMovePct": 2.3322959996186996,
+          "actualMovePct": 4.069431336627649,
+          "mondayCheckPct": 1.6975435956361444,
+          "impliedErrorPct": -1.6692080610971476,
+          "baselineErrorPct": -3.9103041924621307,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 125.87641521604591
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 134.1598747816428
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 166.58162070172727
+          },
+          "impliedMovePct": 6.580628747156253,
+          "actualMovePct": 32.33743621934074,
+          "mondayCheckPct": 24.166499836746098,
+          "impliedErrorPct": -19.462979039048513,
+          "baselineErrorPct": -24.435592182504976,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 1.7441653924248386
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 1.9198063220690669
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 2.312565816393235
+          },
+          "impliedMovePct": 10.070199214309728,
+          "actualMovePct": 32.58867687875481,
+          "mondayCheckPct": 20.45828737040893,
+          "impliedErrorPct": -16.983710973326183,
+          "baselineErrorPct": -24.578778253104822,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 30.73669571382406
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 34.93807683744222
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 42.62907880876876
+          },
+          "impliedMovePct": 13.668942044829356,
+          "actualMovePct": 38.691156673669425,
+          "mondayCheckPct": 22.013237898327304,
+          "impliedErrorPct": -18.0416799664564,
+          "baselineErrorPct": -27.897349478962816,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 88.5773129546869
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 89.19716628556827
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 88.66151975124133
+          },
+          "impliedMovePct": 0.6997879143144305,
+          "actualMovePct": 0.09506587380620055,
+          "mondayCheckPct": -0.6005196763897742,
+          "impliedErrorPct": 0.6041477022160383,
+          "baselineErrorPct": -0.094975584436953,
+          "directionHit": true,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 127.78511386105184
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 131.37968556270707
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 139.73682944550902
+          },
+          "impliedMovePct": 2.8129815696402733,
+          "actualMovePct": 9.352979563373061,
+          "mondayCheckPct": 6.361062478577112,
+          "impliedErrorPct": -5.98063081577277,
+          "baselineErrorPct": -8.553017577315076,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 593.2655278833056
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 623.2750522628763
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 691.71808325841
+          },
+          "impliedMovePct": 5.058363071699248,
+          "actualMovePct": 16.5950237706159,
+          "mondayCheckPct": 10.981192131313923,
+          "impliedErrorPct": -9.89464243483786,
+          "baselineErrorPct": -14.233046346183903,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 78.9844437906865
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 82.98670358905927
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 94.0402150198599
+          },
+          "impliedMovePct": 5.067149436386492,
+          "actualMovePct": 19.06169177955104,
+          "mondayCheckPct": 13.31961742393861,
+          "impliedErrorPct": -11.75402611368582,
+          "baselineErrorPct": -16.00992854598838,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 77.8806627288943
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 83.40239264068947
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 88.8126464949603
+          },
+          "impliedMovePct": 7.0899883466792515,
+          "actualMovePct": 14.036839676263009,
+          "mondayCheckPct": 6.4869288313814355,
+          "impliedErrorPct": -6.091760653228412,
+          "baselineErrorPct": -12.309039531533777,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-20T21:00:00.000Z",
+            "price": 102.04854875147755
+          },
+          "sundayImplied": {
+            "t": "2026-11-23T04:00:00.000Z",
+            "price": 106.41853374006196
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-23T15:00:00.000Z",
+            "price": 108.83640210997342
+          },
+          "impliedMovePct": 4.2822607886632325,
+          "actualMovePct": 6.651592248535121,
+          "mondayCheckPct": 2.272036913999725,
+          "impliedErrorPct": -2.2215622007316376,
+          "baselineErrorPct": -6.2367491270403255,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        }
+      ]
+    },
+    {
+      "lastTradingDay": "2026-11-27",
+      "firstTradingDay": "2026-11-30",
+      "holidayShifted": false,
+      "fridayClose": "2026-11-27T21:00:00.000Z",
+      "sundayImplied": "2026-11-30T04:00:00.000Z",
+      "mondayOpenProxy": "2026-11-30T15:00:00.000Z",
+      "results": [
+        {
+          "assetId": "gold",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 3646.560462240924
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 3653.0499336687353
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 3640.3471600389607
+          },
+          "impliedMovePct": 0.17796143777150447,
+          "actualMovePct": -0.17038802088434724,
+          "mondayCheckPct": -0.3477306322231754,
+          "impliedErrorPct": 0.3489440174611982,
+          "baselineErrorPct": 0.17067883717708168,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "nvidia",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 150.0518670861756
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 150.1959429009888
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 148.8899118234178
+          },
+          "impliedMovePct": 0.09601734227701976,
+          "actualMovePct": -0.7743690800531545,
+          "mondayCheckPct": -0.8695515020881394,
+          "impliedErrorPct": 0.8771790254802047,
+          "baselineErrorPct": 0.7804123520039891,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "tradr-2x-long-sndk-daily-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 1.9085142958321712
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 2.123016529305007
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 2.147948785061702
+          },
+          "impliedMovePct": 11.239225922554922,
+          "actualMovePct": 12.545595794194968,
+          "mondayCheckPct": 1.174378786624733,
+          "impliedErrorPct": -1.1607472175356575,
+          "baselineErrorPct": -11.147122822234918,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "direxion-daily-semi-bull-3x-etf",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 35.923370740302694
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 38.7022163455825
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 39.487651928165306
+          },
+          "impliedMovePct": 7.7354812424720425,
+          "actualMovePct": 9.921900741524286,
+          "mondayCheckPct": 2.0294330835460195,
+          "impliedErrorPct": -1.9890663137216826,
+          "baselineErrorPct": -9.026318390231559,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "anthropic",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 91.65330546284196
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 94.15637686888536
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 97.43824586465408
+          },
+          "impliedMovePct": 2.731021421871356,
+          "actualMovePct": 6.311764068517365,
+          "mondayCheckPct": 3.485551488816086,
+          "impliedErrorPct": -3.3681527891289997,
+          "baselineErrorPct": -5.937032579432571,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "spacex",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 132.38567481535114
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 133.67696138890986
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 136.3947462323185
+          },
+          "impliedMovePct": 0.9753975083480764,
+          "actualMovePct": 3.0283272133175623,
+          "mondayCheckPct": 2.033098908870115,
+          "impliedErrorPct": -1.9925876314762898,
+          "baselineErrorPct": -2.939315133252127,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "micron-technology",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 645.2912366166619
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 675.2347994024533
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 688.4470828920172
+          },
+          "impliedMovePct": 4.640317594081868,
+          "actualMovePct": 6.687809135860346,
+          "mondayCheckPct": 1.9566946936467235,
+          "impliedErrorPct": -1.9191429258530603,
+          "baselineErrorPct": -6.26857856584517,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "sandisk",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 85.11602741272685
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 90.01247566333134
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 90.329704078629
+          },
+          "impliedMovePct": 5.752674789275185,
+          "actualMovePct": 6.1253759419728135,
+          "mondayCheckPct": 0.35242716407909364,
+          "impliedErrorPct": -0.3511894769648821,
+          "baselineErrorPct": -5.771829675611273,
+          "directionHit": true,
+          "impliedBeatsBaseline": true
+        },
+        {
+          "assetId": "microstrategy",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 81.7378062721617
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 82.72670192222782
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 80.99096819349496
+          },
+          "impliedMovePct": 1.2098387455780188,
+          "actualMovePct": -0.9136996852839436,
+          "mondayCheckPct": -2.098154149025104,
+          "impliedErrorPct": 2.1431201125859167,
+          "baselineErrorPct": 0.9221251397840748,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        },
+        {
+          "assetId": "coinbase",
+          "status": "ok",
+          "fridayClose": {
+            "t": "2026-11-27T21:00:00.000Z",
+            "price": 107.54891163225562
+          },
+          "sundayImplied": {
+            "t": "2026-11-30T04:00:00.000Z",
+            "price": 108.52469550392168
+          },
+          "mondayOpenProxy": {
+            "t": "2026-11-30T15:00:00.000Z",
+            "price": 107.352066505179
+          },
+          "impliedMovePct": 0.9072931160870994,
+          "actualMovePct": -0.1830284696415199,
+          "mondayCheckPct": -1.0805181192149087,
+          "impliedErrorPct": 1.0923208438526981,
+          "baselineErrorPct": 0.18336407810755243,
+          "directionHit": false,
+          "impliedBeatsBaseline": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "weekends": 116,
+    "meanAbsErrorImpliedPct": 3.3062950511963973,
+    "meanAbsErrorBaselinePct": 4.592076244757241,
+    "medianAbsErrorImpliedPct": 1.660411685779678,
+    "medianAbsErrorBaselinePct": 2.697735821330708,
+    "impliedBeatsBaseline": 76,
+    "directionCounted": 116,
+    "directionHits": 81,
+    "directionHitRate": 0.6982758620689655
+  }
+}
