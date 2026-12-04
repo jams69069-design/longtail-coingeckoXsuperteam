@@ -26,6 +26,7 @@ use crate::{
     bulletin,
     cg::{Cg, CgError},
     desk::{build_desk, Desk},
+    screener::{self, ScreenerResponse, Universe},
     snapshots::{data_dir, iso, list_snapshots},
     status,
 };
@@ -44,6 +45,9 @@ const WEEKEND_FRESH: Duration = Duration::from_secs(60);
 const WEEKEND_STALE: Duration = Duration::from_secs(30 * 60);
 /// Bounded: `ids` comes from the client, so at most this many id sets are kept (oldest evicted).
 const WEEKEND_KEYS: usize = 32;
+/// `/screener` is cached 120 s (fresh) and served stale-while-revalidate up to 15 min.
+const SCREENER_FRESH: Duration = Duration::from_secs(120);
+const SCREENER_STALE: Duration = Duration::from_secs(15 * 60);
 
 pub struct AppState {
     cg: Arc<Cg>,
@@ -51,6 +55,9 @@ pub struct AppState {
     next_id: AtomicU64,
     weekend_cache: Mutex<HashMap<String, (Instant, Value)>>,
     weekend_refreshing: Mutex<HashSet<String>>,
+    screener_cache: Mutex<HashMap<&'static str, (Instant, ScreenerResponse)>>,
+    screener_refreshing: Mutex<HashSet<&'static str>>,
+    screener_build_lock: tokio::sync::Mutex<()>,
 }
 
 impl AppState {
@@ -61,6 +68,9 @@ impl AppState {
             next_id: AtomicU64::new(1),
             weekend_cache: Mutex::new(HashMap::new()),
             weekend_refreshing: Mutex::new(HashSet::new()),
+            screener_cache: Mutex::new(HashMap::new()),
+            screener_refreshing: Mutex::new(HashSet::new()),
+            screener_build_lock: tokio::sync::Mutex::new(()),
         }
     }
 
@@ -211,11 +221,90 @@ fn api_error(error: crate::sessiondesk::ApiError) -> Response {
     (StatusCode::from_u16(error.status).unwrap_or(StatusCode::BAD_GATEWAY), Json(json!({ "message": error.message }))).into_response()
 }
 
-async fn catalog(State(state): State<Arc<AppState>>) -> Response {
+async fn catalog(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
+    if let Some(raw_q) = params.get("q") {
+        return match crate::catalog::search_catalog(&state.cg, raw_q).await {
+            Ok(body) => Json(body).into_response(),
+            Err(error) => api_error(error),
+        };
+    }
     match crate::catalog::load_catalog(&state.cg).await {
         Ok(body) => Json(body).into_response(),
         Err(error) => api_error(error),
     }
+}
+
+async fn insights_route(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
+    let coin = params.get("coin").map(String::as_str);
+    match crate::insights::load_insights(&state.cg, coin).await {
+        Ok(body) => Json(body).into_response(),
+        Err(error) => api_error(error),
+    }
+}
+
+async fn load_screener_cached(state: &Arc<AppState>, universe: Universe) -> Result<ScreenerResponse, crate::sessiondesk::ApiError> {
+    let key = universe.as_str();
+    if !state.cg.is_replay() {
+        let cached = {
+            let cache = state.screener_cache.lock().unwrap();
+            if universe != Universe::All
+                && let Some((at, all)) = cache.get("all")
+                && at.elapsed() < SCREENER_FRESH
+            {
+                return Ok(screener::filter_response(all, universe));
+            }
+            cache.get(key).map(|(at, body)| (at.elapsed(), body.clone()))
+        };
+        if let Some((age, body)) = cached {
+            if age < SCREENER_FRESH {
+                return Ok(body);
+            }
+            if age < SCREENER_STALE {
+                if state.screener_refreshing.lock().unwrap().insert(key) {
+                    let st = state.clone();
+                    tokio::spawn(async move {
+                        if let Ok(fresh) = screener::build_screener(&st.cg, universe).await {
+                            st.screener_cache.lock().unwrap().insert(key, (Instant::now(), fresh));
+                        }
+                        st.screener_refreshing.lock().unwrap().remove(key);
+                    });
+                }
+                return Ok(body);
+            }
+        }
+    }
+
+    let _guard = state.screener_build_lock.lock().await;
+    if !state.cg.is_replay()
+        && let Some((at, body)) = state.screener_cache.lock().unwrap().get(key)
+        && at.elapsed() < SCREENER_FRESH
+    {
+        return Ok(body.clone());
+    }
+    let built = screener::build_screener(&state.cg, universe).await?;
+    if !state.cg.is_replay() {
+        state.screener_cache.lock().unwrap().insert(key, (Instant::now(), built.clone()));
+    }
+    Ok(built)
+}
+
+async fn screener_route(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
+    let Some(universe) = Universe::parse(param(&params, "universe")) else {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "message": "Universe must be all, rwa, solana, or majors." }))).into_response();
+    };
+    match load_screener_cached(&state, universe).await {
+        Ok(body) => Json(body).into_response(),
+        Err(error) => api_error(error),
+    }
+}
+
+async fn feed_json(State(state): State<Arc<AppState>>) -> Response {
+    let now_ms = state.cg.now_ms();
+    let screener = load_screener_cached(&state, Universe::All).await.ok();
+    let body = tokio::task::spawn_blocking(move || screener::build_feed(now_ms, screener.as_ref()))
+        .await
+        .unwrap_or_else(|_| json!({ "version": "1", "setups": [], "bulletins": {} }));
+    Json(body).into_response()
 }
 
 async fn news(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
@@ -351,6 +440,9 @@ fn routes(state: Arc<AppState>) -> Router {
         .route("/bulletins", get(bulletins))
         .route("/snapshot/{day}/{name}", get(snapshot_file))
         .route("/catalog", get(catalog))
+        .route("/insights", get(insights_route))
+        .route("/screener", get(screener_route))
+        .route("/feed.json", get(feed_json))
         .route("/news", get(news))
         .route("/community", get(community))
         .route("/tape", get(tape))
@@ -363,4 +455,106 @@ fn routes(state: Arc<AppState>) -> Router {
 
 pub async fn shutdown_signal<F: Future<Output = ()>>(extra: F) {
     extra.await
+}
+
+#[cfg(test)]
+mod phase2_http_tests {
+    use super::*;
+    use crate::session::et_instant;
+    use serde_json::json;
+
+    const ORIGIN: &str = "https://pro-api.coingecko.com/api/v3";
+
+    fn ok(v: Value) -> Result<Arc<Value>, CgError> {
+        Ok(Arc::new(v))
+    }
+
+    #[tokio::test]
+    async fn phase2_routes_enforce_get_only_sanitization_and_screener_contract() {
+        let now_ms = et_instant(2026, 12, 5, 12, 0);
+        let start_sec = now_ms / 1000 - 25 * 86_400;
+        let mut r = HashMap::new();
+        r.insert(
+            "/search?query=chainlink".into(),
+            ok(json!({"coins": [{"id": "chainlink", "symbol": "link", "name": "Chainlink"}]})),
+        );
+        r.insert(
+            "/insights?coin_id=solana&per_page=10".into(),
+            ok(json!([{"title": "SOL growth", "description": "desc", "related_coin_ids": ["solana"], "posted_at": "2026-12-03T12:00:00Z"}])),
+        );
+        r.insert(
+            "/rwas/markets?order=volume_desc&per_page=50&page=1&sparkline=false".into(),
+            ok(json!([])),
+        );
+        r.insert(
+            "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=80&sparkline=false".into(),
+            ok(json!([])),
+        );
+        r.insert(
+            "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&sparkline=false".into(),
+            ok(json!([{"id": "bitcoin", "symbol": "btc", "name": "Bitcoin", "current_price": 106.2, "market_cap": 1.8e12, "total_volume": 40e9, "price_change_percentage_24h": 2.0}])),
+        );
+        r.insert(
+            "/coins/bitcoin?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false".into(),
+            ok(json!({"id": "bitcoin", "platforms": {}})),
+        );
+        let day = 86_400;
+        let mut ohlc = Vec::with_capacity(20);
+        let mut vols = Vec::with_capacity(20);
+        for i in 0..14 {
+            let b = 100.0 + (i as f64) * 0.25;
+            ohlc.push(json!([(start_sec + i as i64 * day) * 1000, b, b + 1.1, b - 0.8, b + 0.2]));
+            vols.push(json!([(start_sec + i as i64 * day) * 1000, 1_000.0]));
+        }
+        ohlc.push(json!([(start_sec + 14 * day) * 1000, 103.5, 104.5, 103.0, 104.2]));
+        ohlc.push(json!([(start_sec + 15 * day) * 1000, 104.3, 111.0, 104.0, 110.5]));
+        ohlc.push(json!([(start_sec + 16 * day) * 1000, 110.5, 116.0, 107.5, 115.0]));
+        ohlc.push(json!([(start_sec + 17 * day) * 1000, 115.0, 117.0, 112.0, 113.0]));
+        ohlc.push(json!([(start_sec + 18 * day) * 1000, 113.0, 113.5, 108.0, 108.5]));
+        ohlc.push(json!([(start_sec + 19 * day) * 1000, 107.5, 108.0, 99.5, 106.2]));
+        for i in 14..19 {
+            vols.push(json!([(start_sec + i as i64 * day) * 1000, 1_000.0]));
+        }
+        vols.push(json!([(start_sec + 19 * day) * 1000, 2_800.0]));
+        r.insert("/coins/bitcoin/ohlc?vs_currency=usd&days=180".into(), ok(Value::Array(ohlc)));
+        r.insert("/coins/bitcoin/market_chart?vs_currency=usd&days=90&interval=daily".into(), ok(json!({"total_volumes": vols})));
+
+        let cg = Arc::new(Cg::replay(r, now_ms, ORIGIN));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, router(cg)).await.unwrap() });
+        let client = reqwest::Client::new();
+        let base = format!("http://{addr}");
+
+        assert_eq!(client.get(format!("{base}/catalog?q=../etc")).send().await.unwrap().status(), 400);
+        let search_res = client.get(format!("{base}/catalog?q=chainlink")).send().await.unwrap();
+        assert_eq!(search_res.status(), 200);
+        let search_json: Value = search_res.json().await.unwrap();
+        assert_eq!(search_json["cryptos"][0]["id"], "chainlink");
+
+        assert_eq!(client.get(format!("{base}/insights?coin=../bad")).send().await.unwrap().status(), 400);
+        let ins_res = client.get(format!("{base}/insights?coin=solana")).send().await.unwrap();
+        assert_eq!(ins_res.status(), 200);
+        let ins_json: Value = ins_res.json().await.unwrap();
+        assert_eq!(ins_json["insights"][0]["title"], "SOL growth");
+
+        assert_eq!(client.get(format!("{base}/screener?universe=invalid")).send().await.unwrap().status(), 400);
+        let scr_res = client.get(format!("{base}/screener?universe=all")).send().await.unwrap();
+        assert_eq!(scr_res.status(), 200);
+        let scr_json: Value = scr_res.json().await.unwrap();
+        assert_eq!(scr_json["rows"][0]["id"], "bitcoin");
+        assert!(scr_json["rows"][0]["convictionScore"].as_u64().unwrap() >= 70);
+
+        let feed_res = client.get(format!("{base}/feed.json")).send().await.unwrap();
+        assert_eq!(feed_res.status(), 200);
+        let feed_json: Value = feed_res.json().await.unwrap();
+        assert_eq!(feed_json["setups"][0]["id"], "bitcoin");
+
+        for path in ["/screener", "/insights", "/feed.json", "/catalog"] {
+            let post = client.post(format!("{base}{path}")).send().await.unwrap();
+            assert_eq!(post.status(), 405, "POST {path} must be 405");
+        }
+
+        server.abort();
+    }
 }

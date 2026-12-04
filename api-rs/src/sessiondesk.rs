@@ -573,8 +573,8 @@ async fn coins_for(cg: &Cg, tokens: &[Value]) -> Vec<Value> {
     cg.get(&path, Duration::from_secs(90)).await.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default()
 }
 
-/// Live session desk in the MacroStrategy shape. `ids` narrows it to those RWAs (at most 16).
-pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiError> {
+/// Live session desk assets in the MacroStrategy shape. `ids` narrows it to those RWAs (at most 16).
+pub async fn build_session_desk_assets(cg: &Cg, ids: &[String]) -> Result<(i64, i64, Vec<SessionAsset>), ApiError> {
     let now = cg.now_ms();
     let close_at = last_session_close(now);
     let wanted: Vec<&str> = ids.iter().map(String::as_str).filter(|s| !s.is_empty()).take(16).collect();
@@ -732,6 +732,12 @@ pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiErr
         });
     }
     assets.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok((now, close_at, assets))
+}
+
+/// Live session desk in the MacroStrategy shape. `ids` narrows it to those RWAs (at most 16).
+pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiError> {
+    let (now, close_at, assets) = build_session_desk_assets(cg, ids).await?;
     Ok(serde_json::json!({
         "source": "coingecko",
         "fetchedAt": iso_ms(now),

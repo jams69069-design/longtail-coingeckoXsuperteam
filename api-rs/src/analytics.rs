@@ -873,6 +873,88 @@ pub fn compute_conviction(input: ConvictionInput) -> ConvictionSummary {
     }
 }
 
+pub fn rwa_context_score(
+    gap_pct: Option<f64>,
+    parity_span: Option<f64>,
+    reserve_usd: Option<f64>,
+    tape_side: Option<&str>,
+) -> u32 {
+    let liq = match reserve_usd.filter(|r| r.is_finite() && *r >= MIN_POOL_RESERVE_USD) {
+        Some(r) => {
+            let lo = MIN_POOL_RESERVE_USD.ln();
+            let hi = 500_000.0f64.ln();
+            15.0 + ((r.ln() - lo) / (hi - lo)).clamp(0.0, 1.0) * 35.0
+        }
+        None => 0.0,
+    };
+    let gap = match gap_pct.filter(|g| g.is_finite()) {
+        Some(g) => {
+            let mag = (g.abs() / 3.0).clamp(0.0, 1.0) * 20.0;
+            let align = match tape_side {
+                Some("long") if g <= -0.5 => 10.0,
+                Some("short") if g >= 0.5 => 10.0,
+                _ if g.abs() >= 1.0 => 5.0,
+                _ => 0.0,
+            };
+            mag + align
+        }
+        None => 10.0,
+    };
+    let parity = match parity_span.filter(|p| p.is_finite()) {
+        Some(p) => (20.0 - p.abs() * 6.0).clamp(5.0, 20.0),
+        None => 10.0,
+    };
+    (liq + gap + parity).round().clamp(0.0, 100.0) as u32
+}
+
+pub fn crypto_context_score(
+    volume_24h: Option<f64>,
+    market_cap: Option<f64>,
+    change_24h: Option<f64>,
+    reserve_usd: Option<f64>,
+    tape_side: Option<&str>,
+) -> u32 {
+    let turnover_pts = match (volume_24h, market_cap) {
+        (Some(v), Some(m)) if v.is_finite() && m.is_finite() && v >= 0.0 && m > 0.0 => {
+            ((v / m) / 0.12).clamp(0.0, 1.0) * 50.0
+        }
+        _ => 20.0,
+    };
+    let pool_pts = match reserve_usd.filter(|r| r.is_finite() && *r >= MIN_POOL_RESERVE_USD) {
+        Some(r) => {
+            let lo = MIN_POOL_RESERVE_USD.ln();
+            let hi = 500_000.0f64.ln();
+            ((r.ln() - lo) / (hi - lo)).clamp(0.0, 1.0) * 20.0
+        }
+        None => 10.0,
+    };
+    let liq_pts = (turnover_pts + pool_pts).min(60.0);
+
+    let momentum = match (tape_side, change_24h.filter(|c| c.is_finite())) {
+        (Some("long"), Some(ch)) if ch > 0.0 => 20.0 + (ch / 6.0).clamp(0.0, 1.0) * 20.0,
+        (Some("long"), Some(ch)) if ch < -8.0 => 10.0,
+        (Some("short"), Some(ch)) if ch < 0.0 => 20.0 + ((-ch) / 6.0).clamp(0.0, 1.0) * 20.0,
+        (Some("short"), Some(ch)) if ch > 8.0 => 10.0,
+        _ => 20.0,
+    };
+    (liq_pts + momentum).round().clamp(0.0, 100.0) as u32
+}
+
+pub fn catalyst_sentiment_score(news_index: f64, insights_count: usize, tape_side: Option<&str>) -> u32 {
+    let idx = if news_index.is_finite() { news_index.clamp(0.0, 100.0) } else { 50.0 };
+    let news_adj = match tape_side {
+        Some("long") => (idx - 50.0) * 0.65,
+        Some("short") => (50.0 - idx) * 0.65,
+        _ => (idx - 50.0).abs() * 0.2,
+    };
+    let insight_boost = if tape_side.is_some() {
+        insights_count.min(3) as f64 * 6.0
+    } else {
+        insights_count.min(3) as f64 * 3.0
+    };
+    (50.0 + news_adj + insight_boost).round().clamp(0.0, 100.0) as u32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -286,7 +286,18 @@ mod hardening_tests {
     }
 
     fn coin(ticker: &str) -> CoinChoice {
-        CoinChoice { id: ticker.to_lowercase(), ticker: ticker.to_string(), name: ticker.to_string(), image: None, price: None, change: None }
+        CoinChoice {
+            id: ticker.to_lowercase(),
+            ticker: ticker.to_string(),
+            name: ticker.to_string(),
+            image: None,
+            price: None,
+            change: None,
+            category: "solana",
+            market_cap: None,
+            volume_24h: None,
+            change_24h: None,
+        }
     }
 
     fn catalog() -> Catalog {
