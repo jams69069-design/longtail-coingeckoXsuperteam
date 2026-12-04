@@ -146,7 +146,7 @@ fn encode_uri_component(s: &str) -> String {
 }
 
 fn same_unit(price: f64, reference: f64) -> bool {
-    if !(price > 0.0) || !(reference > 0.0) {
+    if !price.is_finite() || price <= 0.0 || !reference.is_finite() || reference <= 0.0 {
         return false;
     }
     let ratio = price / reference;
@@ -196,7 +196,7 @@ fn median(values: &[f64]) -> f64 {
     if sorted.is_empty() {
         return 0.0;
     }
-    if sorted.len() % 2 == 0 { (sorted[mid - 1] + sorted[mid]) / 2.0 } else { sorted[mid] }
+    if sorted.len().is_multiple_of(2) { (sorted[mid - 1] + sorted[mid]) / 2.0 } else { sorted[mid] }
 }
 
 struct Volumes {
@@ -289,10 +289,10 @@ async fn build_asset(cg: &Cg, market: &Value) -> Option<Asset> {
     // Every Solana mint of the asset, once each; trades of all of them are summed.
     let mut mints: Vec<&str> = Vec::new();
     for t in &tokens {
-        if let Some(m) = t.pointer("/platforms/solana").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-            if !mints.contains(&m) {
-                mints.push(m);
-            }
+        if let Some(m) = t.pointer("/platforms/solana").and_then(Value::as_str).filter(|s| !s.is_empty())
+            && !mints.contains(&m)
+        {
+            mints.push(m);
         }
     }
     let per_mint: Vec<Option<Vec<i64>>> = join_all(mints.iter().map(|address| async move {
@@ -580,10 +580,10 @@ pub async fn desk_markets(cg: &Cg) -> Result<Vec<Value>, CgError> {
     if let Ok(pinned) = cg.get(&pinned_path, Duration::from_secs(60)).await {
         for id in PINNED_RWAS {
             let found = pinned.as_array().into_iter().flatten().find(|m| m.get("id").and_then(Value::as_str) == Some(id));
-            if let Some(row) = found {
-                if !rows.iter().any(|r| r.get("id").and_then(Value::as_str) == Some(id)) {
-                    rows.push(row.clone());
-                }
+            if let Some(row) = found
+                && !rows.iter().any(|r| r.get("id").and_then(Value::as_str) == Some(id))
+            {
+                rows.push(row.clone());
             }
         }
     }

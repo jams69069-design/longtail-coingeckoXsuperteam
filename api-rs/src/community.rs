@@ -136,10 +136,11 @@ fn cache_put(stream: String, body: Community, ttl: Duration, allowlist_len: usiz
     let mut cache = cache();
     evict_expired(&mut cache);
     let cap = allowlist_len.max(1);
-    if cache.len() >= cap && !cache.contains_key(&stream) {
-        if let Some(oldest) = cache.iter().min_by_key(|(_, e)| e.at).map(|(k, _)| k.clone()) {
-            cache.remove(&oldest);
-        }
+    if cache.len() >= cap
+        && !cache.contains_key(&stream)
+        && let Some(oldest) = cache.iter().min_by_key(|(_, e)| e.at).map(|(k, _)| k.clone())
+    {
+        cache.remove(&oldest);
     }
     cache.insert(stream, Cached { at: Instant::now(), ttl, body });
 }
@@ -271,12 +272,10 @@ mod ported_tests {
 mod hardening_tests {
     use super::*;
     use crate::catalog::{CoinChoice, StockChoice};
-    use std::sync::{
-        atomic::{AtomicU32, Ordering},
-        Mutex,
-    };
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use tokio::sync::Mutex;
 
-    static TEST_LOCK: Mutex<()> = Mutex::new(());
+    static TEST_LOCK: Mutex<()> = Mutex::const_new(());
 
     fn reset() {
         cache().clear();
@@ -310,7 +309,7 @@ mod hardening_tests {
 
     #[tokio::test]
     async fn an_unlisted_symbol_never_spawns() {
-        let _g = TEST_LOCK.lock().unwrap();
+        let _g = TEST_LOCK.lock().await;
         reset();
         let forks = AtomicU32::new(0);
         let body = load_listed(&catalog(), "MSFT", false, |_stream| {
@@ -326,7 +325,7 @@ mod hardening_tests {
 
     #[tokio::test]
     async fn a_crypto_not_on_the_catalog_never_spawns() {
-        let _g = TEST_LOCK.lock().unwrap();
+        let _g = TEST_LOCK.lock().await;
         reset();
         let forks = AtomicU32::new(0);
         let _ = load_listed(&catalog(), "SOL", false, |_| {
@@ -346,7 +345,7 @@ mod hardening_tests {
 
     #[tokio::test]
     async fn a_failed_fetch_is_cached_and_does_not_fork_again() {
-        let _g = TEST_LOCK.lock().unwrap();
+        let _g = TEST_LOCK.lock().await;
         reset();
         let forks = AtomicU32::new(0);
         let first = load_listed(&catalog(), "NVDA", false, |_| {
@@ -367,7 +366,7 @@ mod hardening_tests {
 
     #[tokio::test]
     async fn a_successful_fetch_is_cached() {
-        let _g = TEST_LOCK.lock().unwrap();
+        let _g = TEST_LOCK.lock().await;
         reset();
         let forks = AtomicU32::new(0);
         let first = load_listed(&catalog(), "SOL", true, |_| {
@@ -388,7 +387,7 @@ mod hardening_tests {
 
     #[tokio::test]
     async fn the_cap_returns_empty_without_forking_when_both_slots_are_busy() {
-        let _g = TEST_LOCK.lock().unwrap();
+        let _g = TEST_LOCK.lock().await;
         reset();
         let a = slots().try_acquire().expect("first slot");
         let b = slots().try_acquire().expect("second slot");

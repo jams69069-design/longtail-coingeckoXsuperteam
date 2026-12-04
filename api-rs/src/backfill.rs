@@ -61,7 +61,7 @@ impl Outcome {
     }
     pub fn direction_hit(&self) -> Option<bool> {
         let (i, a) = (self.implied_move_pct(), self.actual_move_pct());
-        (i != 0.0 && a != 0.0).then(|| (i > 0.0) == (a > 0.0))
+        (i != 0.0 && a != 0.0).then_some((i > 0.0) == (a > 0.0))
     }
     pub fn implied_beats_baseline(&self) -> bool {
         self.implied_error_pct().abs() < self.baseline_error_pct().abs()
@@ -83,7 +83,7 @@ fn median(values: &[f64]) -> Option<f64> {
     let mut v = values.to_vec();
     v.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let mid = v.len() / 2;
-    Some(if v.len() % 2 == 0 { (v[mid - 1] + v[mid]) / 2.0 } else { v[mid] })
+    Some(if v.len().is_multiple_of(2) { (v[mid - 1] + v[mid]) / 2.0 } else { v[mid] })
 }
 
 /// Aggregates for a set of outcomes (one asset, or all of them pooled).
@@ -269,7 +269,7 @@ mod tests {
         near(&r["impliedMovePct"], 2.0);
         near(&r["actualMovePct"], 3.0);
         near(&r["mondayCheckPct"], 100.0 * 1.0 / 102.0);
-        near(&r["impliedErrorPct"], 100.0 * -1.0 / 103.0);
+        near(&r["impliedErrorPct"], -100.0 / 103.0);
         near(&r["baselineErrorPct"], 100.0 * -3.0 / 103.0);
         assert_eq!(r["directionHit"], true);
         assert_eq!(r["impliedBeatsBaseline"], true);
@@ -281,7 +281,7 @@ mod tests {
         let doc = build(&[s("down", weekend_points_of(&w, 100.0, 98.0, 101.0))], et_instant(2026, 12, 7, 12, 0));
         let r = result(&doc, 0, "down");
         near(&r["impliedErrorPct"], 100.0 * -3.0 / 101.0);
-        near(&r["baselineErrorPct"], 100.0 * -1.0 / 101.0);
+        near(&r["baselineErrorPct"], -100.0 / 101.0);
         assert_eq!(r["directionHit"], false);
         assert_eq!(r["impliedBeatsBaseline"], false);
     }

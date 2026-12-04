@@ -163,10 +163,10 @@ fn fail(message: &str) -> ApiError {
 async fn pool_for_coin(cg: &Cg, coin_id: &str) -> Result<(String, String), ApiError> {
     {
         let cache = POOLS.lock().unwrap();
-        if let Some((_, at, address, label)) = cache.iter().find(|(id, ..)| id == coin_id) {
-            if at.elapsed() < Duration::from_secs(5 * 60) {
-                return Ok((address.clone(), label.clone()));
-            }
+        if let Some((_, at, address, label)) = cache.iter().find(|(id, ..)| id == coin_id)
+            && at.elapsed() < Duration::from_secs(5 * 60)
+        {
+            return Ok((address.clone(), label.clone()));
         }
     }
     let coin = cg

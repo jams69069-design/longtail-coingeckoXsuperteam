@@ -420,7 +420,7 @@ pub fn load_weeks() -> Vec<WeekState> {
 // Sending
 
 pub enum Sender {
-    Live { kp: Keypair, rpc: Rpc },
+    Live { kp: Box<Keypair>, rpc: Rpc },
     /// Simulation: nothing leaves this process and nothing is written.
     Dry,
 }
@@ -477,11 +477,11 @@ impl Oracle {
     /// One pass over today's week and every week that still waits for something. Returns whether anything changed.
     pub async fn tick(&mut self, now: i64, snaps: &dyn Snaps) -> bool {
         let mut changed = false;
-        if let Some((date, plan)) = plan_for_today(now) {
-            if !self.weeks.iter().any(|w| w.week == date) {
-                self.weeks.push(WeekState::new(&date, &plan));
-                changed = true;
-            }
+        if let Some((date, plan)) = plan_for_today(now)
+            && !self.weeks.iter().any(|w| w.week == date)
+        {
+            self.weeks.push(WeekState::new(&date, &plan));
+            changed = true;
         }
         for i in 0..self.weeks.len() {
             changed |= self.advance(i, now, snaps).await;
@@ -585,10 +585,10 @@ impl Oracle {
                     slot,
                     record: p.record.clone(),
                 };
-                if self.sender.live() {
-                    if let Err(e) = anchors::append(anchor.clone()) {
-                        eprintln!("could not write anchors.json: {e}");
-                    }
+                if self.sender.live()
+                    && let Err(e) = anchors::append(anchor.clone())
+                {
+                    eprintln!("could not write anchors.json: {e}");
                 }
                 let r = Ref {
                     signature: p.signature.clone(),

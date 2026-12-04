@@ -208,10 +208,10 @@ pub fn weekends_between(since: i64, until: i64) -> Vec<WeekendPoints> {
         if open < since {
             break;
         }
-        if let Some(w) = weekend_points(open) {
-            if w.monday <= until {
-                out.push(w);
-            }
+        if let Some(w) = weekend_points(open)
+            && w.monday <= until
+        {
+            out.push(w);
         }
         at = open - 1;
     }

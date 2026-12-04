@@ -92,10 +92,10 @@ pub fn sanitize_error(text: &str, key: Option<&str>) -> String {
         i += 1;
     }
     let mut out = String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(&e.into_bytes()).into_owned());
-    if let Some(k) = key {
-        if !k.is_empty() {
-            out = out.replace(k, "[redacted]");
-        }
+    if let Some(k) = key
+        && !k.is_empty()
+    {
+        out = out.replace(k, "[redacted]");
     }
     out
 }

@@ -134,10 +134,10 @@ pub fn generate(kind: &str, cur: &SnapRef, prev: Option<&SnapRef>) -> Value {
         lines.push(format!("Treasury más frágil: {} ({}) con score {}.", t["name"].as_str().unwrap_or(""), t["coin"].as_str().unwrap_or(""), t["score"]));
     }
     let insights = cur.insights.clone();
-    if let Some(first) = insights.first() {
-        if let Some(title) = first.get("title").and_then(Value::as_str) {
-            lines.push(format!("Contexto CoinGecko: {title}"));
-        }
+    if let Some(first) = insights.first()
+        && let Some(title) = first.get("title").and_then(Value::as_str)
+    {
+        lines.push(format!("Contexto CoinGecko: {title}"));
     }
     lines.push("Datos: CoinGecko. Solo informativo.".into());
 

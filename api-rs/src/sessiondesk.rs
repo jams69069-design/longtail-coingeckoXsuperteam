@@ -144,11 +144,14 @@ pub struct PoolHit {
     pub reserve_usd: Option<f64>,
 }
 
-/// `Err(())` is the Node `{ stop: true }`: the body is not a pool list.
-pub fn read_pool(body: Option<&Value>) -> Result<PoolHit, ()> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PoolShapeError;
+
+/// `Err(PoolShapeError)` is the Node `{ stop: true }`: the body is not a pool list.
+pub fn read_pool(body: Option<&Value>) -> Result<PoolHit, PoolShapeError> {
     let none = PoolHit { address: None, reserve_usd: None };
     let Some(body) = body.filter(|b| !b.is_null()) else { return Ok(none) };
-    let Some(data) = body.get("data").and_then(Value::as_array) else { return Err(()) };
+    let Some(data) = body.get("data").and_then(Value::as_array) else { return Err(PoolShapeError) };
     if data.is_empty() {
         return Ok(none);
     }
@@ -171,7 +174,7 @@ pub fn read_pool(body: Option<&Value>) -> Result<PoolHit, ()> {
         }
     }
     if !saw {
-        return Err(());
+        return Err(PoolShapeError);
     }
     Ok(best.map_or(none, |(address, reserve)| PoolHit { address: Some(address), reserve_usd: Some(reserve) }))
 }
@@ -406,13 +409,13 @@ pub fn read_book() -> Value {
 pub async fn weekend(cg: &Cg, ids: &[String]) -> Result<Value, ApiError> {
     let ledger = read_ledger();
     let book = read_book();
-    if let Some(friday) = signed_friday() {
-        if let Some(Value::Object(mut w)) = read_json(weekend_file(&friday)) {
-            w.insert("memo".into(), read_json(memo_file(&friday)).unwrap_or(Value::Null));
-            w.insert("ledger".into(), Value::Array(ledger));
-            w.insert("book".into(), book);
-            return Ok(Value::Object(w));
-        }
+    if let Some(friday) = signed_friday()
+        && let Some(Value::Object(mut w)) = read_json(weekend_file(&friday))
+    {
+        w.insert("memo".into(), read_json(memo_file(&friday)).unwrap_or(Value::Null));
+        w.insert("ledger".into(), Value::Array(ledger));
+        w.insert("book".into(), book);
+        return Ok(Value::Object(w));
     }
     let mut desk = build_session_desk(cg, ids).await?;
     if let Value::Object(map) = &mut desk {
@@ -490,7 +493,7 @@ fn solana_token(detail: &Value) -> Option<&Value> {
 }
 
 fn same_unit(price: f64, reference: f64) -> bool {
-    if !(price > 0.0) || !(reference > 0.0) {
+    if !price.is_finite() || price <= 0.0 || !reference.is_finite() || reference <= 0.0 {
         return false;
     }
     let ratio = price / reference;
@@ -630,7 +633,7 @@ pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiErr
         let Some(kind) = kind_of(raw.market.get("asset_type").and_then(Value::as_str)) else { continue };
         let Some(token) = solana_token(&raw.detail) else { continue };
         let mint = token.pointer("/platforms/solana").and_then(Value::as_str).unwrap_or("").to_string();
-        let pool = read_pool(raw.pools.as_deref()).map_err(|()| pool_shape_error())?;
+        let pool = read_pool(raw.pools.as_deref()).map_err(|_| pool_shape_error())?;
         let price_now = price_of(&raw.market);
         let session_close = nearest(&chart_prices(&raw.chart), close_at as f64, Side::Before).filter(|v| *v > 0.0);
         let gap = match (price_now, session_close) {
@@ -717,8 +720,8 @@ mod ported_tests {
 
     #[test]
     fn a_pool_body_without_the_reserve_keys_stops() {
-        assert_eq!(read_pool(Some(&json!({"data": [{"attributes": {"liquidity": 1}}]}))), Err(()));
-        assert_eq!(read_pool(Some(&json!({"pools": []}))), Err(()));
+        assert_eq!(read_pool(Some(&json!({"data": [{"attributes": {"liquidity": 1}}]}))), Err(PoolShapeError));
+        assert_eq!(read_pool(Some(&json!({"pools": []}))), Err(PoolShapeError));
     }
 
     #[test]

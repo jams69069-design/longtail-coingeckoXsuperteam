@@ -35,16 +35,16 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 async fn run() -> Result<(), String> {
     let kp = Keypair::load(&keypair_path())?;
     let payer = kp.pubkey();
-    let mut o = Oracle::new(Sender::Live { kp, rpc: rpc() }, oracle::load_weeks(), anchors::load(), Some(payer));
+    let mut o = Oracle::new(Sender::Live { kp: Box::new(kp), rpc: rpc() }, oracle::load_weeks(), anchors::load(), Some(payer));
     println!("oracle running on devnet, payer {}", o.payer.as_deref().unwrap_or(""));
     o.save().map_err(|e| e.to_string())?;
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).map_err(|e| e.to_string())?;
     loop {
         let now = Timestamp::now().as_millisecond();
-        if o.tick(now, &DiskSnaps).await {
-            if let Err(e) = o.save() {
-                eprintln!("could not write oracle.json: {e}");
-            }
+        if o.tick(now, &DiskSnaps).await
+            && let Err(e) = o.save()
+        {
+            eprintln!("could not write oracle.json: {e}");
         }
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_secs(10)) => {}

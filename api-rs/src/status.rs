@@ -80,10 +80,10 @@ pub fn read_public(dir: &Path) -> Option<Value> {
     let mut out = Map::new();
     for key in FIELDS {
         let mut value = object.get(key).cloned().unwrap_or(Value::Null);
-        if key == "lastError" {
-            if let Some(text) = value.as_str() {
-                value = Value::String(sanitize_error(text, None));
-            }
+        if key == "lastError"
+            && let Some(text) = value.as_str()
+        {
+            value = Value::String(sanitize_error(text, None));
         }
         out.insert(key.to_string(), value);
     }

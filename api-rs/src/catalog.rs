@@ -94,10 +94,10 @@ pub fn last() -> Option<Catalog> {
 }
 
 pub async fn load_catalog(cg: &Cg) -> Result<Catalog, ApiError> {
-    if let Some((at, body)) = CACHE.lock().unwrap().as_ref() {
-        if at.elapsed() < Duration::from_secs(60) {
-            return Ok(body.clone());
-        }
+    if let Some((at, body)) = CACHE.lock().unwrap().as_ref()
+        && at.elapsed() < Duration::from_secs(60)
+    {
+        return Ok(body.clone());
     }
     let mut batches = Vec::new();
     for page in [1, 2] {
