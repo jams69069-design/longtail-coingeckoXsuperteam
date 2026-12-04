@@ -1,3 +1,4 @@
+pub mod analytics;
 pub mod anchors;
 pub mod backfill;
 pub mod bulletin;

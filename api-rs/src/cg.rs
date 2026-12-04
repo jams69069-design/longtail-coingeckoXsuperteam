@@ -152,6 +152,10 @@ impl Cg {
         &self.origin
     }
 
+    pub fn is_replay(&self) -> bool {
+        matches!(self.mode, Mode::Replay { .. })
+    }
+
     pub fn now_ms(&self) -> i64 {
         match &self.mode {
             Mode::Replay { now_ms, .. } => *now_ms,

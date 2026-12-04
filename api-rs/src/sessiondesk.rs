@@ -16,10 +16,12 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::{
+    analytics::{MIN_CLOSED_CANDLES, PoolCard, TapeContext, closed_candle_note, fmt_price, score_tape},
     cg::{Cg, CgError},
     desk::{map_pool, pairs},
     session::{Side, et_instant, et_parts, nearest, next_session_open},
     snapshots::{data_dir, iso},
+    tape::{closed_candles, is_base58_address, read_ohlcv_list},
 };
 
 const TABLE_LIMIT: usize = 8;
@@ -475,7 +477,7 @@ pub struct SessionAsset {
     pub spark: Vec<f64>,
     pub image: Option<String>,
     pub coin_id: Option<String>,
-    pub tape: Option<Value>,
+    pub tape: Option<PoolCard>,
     pub api: ApiLinks,
 }
 
@@ -557,6 +559,7 @@ struct Raw {
     detail: Value,
     chart: Value,
     pools: Option<Arc<Value>>,
+    ohlcv: Option<Arc<Value>>,
     trades: TradePages,
     coins: Vec<Value>,
 }
@@ -628,17 +631,26 @@ pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiErr
             let id = market.get("id").and_then(Value::as_str).unwrap_or("");
             let mint = solana_token(detail).and_then(|t| t.pointer("/platforms/solana")).and_then(Value::as_str).unwrap_or("").to_string();
             let chart_path = format!("/rwas/{id}/market_chart?days=8&interval=hourly");
-                        let (chart, pools, trades, coins) = tokio::join!(
+            let (chart, pools, trades, coins) = tokio::join!(
                 cg.get(&chart_path, mins(5)),
                 fetch_pools(cg, &mint),
                 fetch_trades(cg, &mint),
                 coins_for(cg, tokens_of(detail)),
             );
+            let pool_addr = read_pool(pools.as_deref()).ok().and_then(|hit| hit.address).filter(|a| is_base58_address(a));
+            let ohlcv = match pool_addr {
+                Some(addr) => cg
+                    .get(&format!("/onchain/networks/solana/pools/{addr}/ohlcv/day?aggregate=1&limit=240&currency=usd&token=base"), Duration::from_secs(60))
+                    .await
+                    .ok(),
+                None => None,
+            };
             Raw {
                 market: market.clone(),
                 detail: detail.clone(),
                 chart: chart.map(|c| (*c).clone()).unwrap_or(Value::Null),
                 pools,
+                ohlcv,
                 trades,
                 coins,
             }
@@ -665,9 +677,35 @@ pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiErr
         let origin = cg.origin();
         let m = encode_uri_component(&mint);
         let id = raw.market.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+        let ticker = raw.market.get("symbol").and_then(Value::as_str).unwrap_or("").to_uppercase();
+        let tape = if let (Some(addr), Some(ohlcv_body)) = (pool.address.as_ref(), raw.ohlcv.as_deref())
+            && let Ok(parsed) = read_ohlcv_list(ohlcv_body)
+        {
+            let daily = closed_candles(parsed, now, 86_400);
+            if daily.is_empty() {
+                None
+            } else {
+                let reading = score_tape(&daily, TapeContext { reserve_usd: pool.reserve_usd, gap_pct: gap, off_hours: !in_regular_session(now) });
+                let prev_close = daily.len().checked_sub(2).map(|idx| fmt_price(daily[idx].c));
+                let previous = match (prev_close, reading.range_low, reading.range_high) {
+                    (Some(pc), Some(lo), Some(hi)) => format!("Prev close {pc} · 20d {}–{}", fmt_price(lo), fmt_price(hi)),
+                    (Some(pc), _, _) => format!("Prev close {pc}"),
+                    _ => String::new(),
+                };
+                let note = if daily.len() < MIN_CLOSED_CANDLES {
+                    closed_candle_note(daily.len())
+                } else {
+                    "Solana DEX pool (on-chain). Not the NYSE tape.".to_string()
+                };
+                let ohlcv_url = format!("{origin}/onchain/networks/solana/pools/{addr}/ohlcv/day?aggregate=1&limit=240&currency=usd&token=base");
+                Some(reading.into_pool_card(addr.clone(), format!("{ticker} pool"), previous, ohlcv_url, Some(note)))
+            }
+        } else {
+            None
+        };
         assets.push(SessionAsset {
             id: id.clone(),
-            ticker: raw.market.get("symbol").and_then(Value::as_str).unwrap_or("").to_uppercase(),
+            ticker,
             name: raw.market.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
             kind,
             solana_mint: Some(mint.clone()),
@@ -685,7 +723,7 @@ pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiErr
             spark,
             image: https(raw.market.get("image").and_then(Value::as_str)),
             coin_id: token.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string),
-            tape: None,
+            tape,
             api: ApiLinks {
                 chart: format!("{origin}/rwas/{id}/market_chart?days=8&interval=hourly"),
                 pools: Some(format!("{origin}/onchain/networks/solana/tokens/{m}/pools")),
@@ -790,5 +828,102 @@ mod ported_tests {
         let (issuers, span) = read_issuers(&tokens, &coins, Some(10.0));
         assert!(issuers.is_empty());
         assert_eq!(span, None);
+    }
+}
+
+#[cfg(test)]
+mod phase1_tests {
+    use super::*;
+    use crate::cg::CgError;
+    use serde_json::json;
+
+    const ORIGIN: &str = "https://pro-api.coingecko.com/api/v3";
+
+    fn ok(v: Value) -> Result<Arc<Value>, CgError> {
+        Ok(Arc::new(v))
+    }
+
+    fn bullish_ohlcv_rows(start_sec: i64) -> Vec<Value> {
+        let day = 86_400;
+        let mut rows = Vec::with_capacity(20);
+        for i in 0..14 {
+            let b = 100.0 + (i as f64) * 0.25;
+            rows.push(json!([start_sec + i as i64 * day, b, b + 1.1, b - 0.8, b + 0.2, 1_000.0]));
+        }
+        rows.push(json!([start_sec + 14 * day, 103.5, 104.5, 103.0, 104.2, 1_100.0]));
+        rows.push(json!([start_sec + 15 * day, 104.3, 111.0, 104.0, 110.5, 2_100.0]));
+        rows.push(json!([start_sec + 16 * day, 110.5, 116.0, 107.5, 115.0, 2_300.0]));
+        rows.push(json!([start_sec + 17 * day, 115.0, 117.0, 112.0, 113.0, 1_300.0]));
+        rows.push(json!([start_sec + 18 * day, 113.0, 113.5, 108.0, 108.5, 1_200.0]));
+        rows.push(json!([start_sec + 19 * day, 107.5, 108.0, 99.5, 106.2, 2_800.0]));
+        rows
+    }
+
+    #[tokio::test]
+    async fn build_session_desk_populates_asset_tape_and_enforces_thin_pool_guardrail() {
+        let now_ms = et_instant(2026, 12, 5, 12, 0); // Saturday
+        let start_sec = now_ms / 1000 - 25 * 86_400;
+        let close_ms = last_session_close(now_ms);
+        let mint_ok = "So11111111111111111111111111111111111111112";
+        let mint_thin = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+        let pool_ok = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
+        let pool_thin = "2yfN16vb3Fmmj7uFYPbfzyvYNAvSxEtNyd1dtXzzPvEx";
+
+        let mut r = HashMap::new();
+        r.insert(
+            "/rwas/markets?order=volume_desc&per_page=20&page=1&sparkline=false".into(),
+            ok(json!([
+                {"id": "nvidia", "symbol": "nvda", "name": "Nvidia", "asset_type": "stock", "tokenized_market_data": {"current_price": 106.2}},
+                {"id": "apple", "symbol": "aapl", "name": "Apple", "asset_type": "stock", "tokenized_market_data": {"current_price": 106.2}},
+            ])),
+        );
+        r.insert(
+            "/rwas/nvidia?tokens=true".into(),
+            ok(json!({"tokens": [{"id": "nvdax", "name": "Backed NVDA", "platforms": {"solana": mint_ok}}]})),
+        );
+        r.insert(
+            "/rwas/apple?tokens=true".into(),
+            ok(json!({"tokens": [{"id": "aaplx", "name": "Backed AAPL", "platforms": {"solana": mint_thin}}]})),
+        );
+        r.insert(
+            "/rwas/nvidia/market_chart?days=8&interval=hourly".into(),
+            ok(json!({"tokenized_prices": [[close_ms - 60_000, 108.0], [now_ms - 60_000, 106.2]]})),
+        );
+        r.insert(
+            "/rwas/apple/market_chart?days=8&interval=hourly".into(),
+            ok(json!({"tokenized_prices": [[close_ms - 60_000, 108.0], [now_ms - 60_000, 106.2]]})),
+        );
+        r.insert(
+            format!("/onchain/networks/solana/tokens/{mint_ok}/pools"),
+            ok(json!({"data": [{"attributes": {"address": pool_ok, "reserve_in_usd": "250000"}}]})),
+        );
+        r.insert(
+            format!("/onchain/networks/solana/tokens/{mint_thin}/pools"),
+            ok(json!({"data": [{"attributes": {"address": pool_thin, "reserve_in_usd": "4000"}}]})),
+        );
+        r.insert(
+            format!("/onchain/networks/solana/pools/{pool_ok}/ohlcv/day?aggregate=1&limit=240&currency=usd&token=base"),
+            ok(json!({"data": {"attributes": {"ohlcv_list": bullish_ohlcv_rows(start_sec)}}})),
+        );
+        r.insert(
+            format!("/onchain/networks/solana/pools/{pool_thin}/ohlcv/day?aggregate=1&limit=240&currency=usd&token=base"),
+            ok(json!({"data": {"attributes": {"ohlcv_list": bullish_ohlcv_rows(start_sec)}}})),
+        );
+
+        let cg = Cg::replay(r, now_ms, ORIGIN);
+        let desk = build_session_desk(&cg, &[]).await.expect("session desk builds");
+        let assets = desk["assets"].as_array().unwrap();
+        assert_eq!(assets.len(), 2);
+
+        let aapl = assets.iter().find(|a| a["id"] == "apple").unwrap();
+        assert!(aapl["tape"].is_object());
+        assert!(aapl["tape"]["side"].is_null());
+        assert_eq!(aapl["tape"]["risk"], "Thin pool liquidity (<$10k USD).");
+
+        let nvda = assets.iter().find(|a| a["id"] == "nvidia").unwrap();
+        assert_eq!(nvda["tape"]["side"], "long");
+        assert!(nvda["tape"]["score"].as_u64().unwrap() >= 70);
+        assert!(nvda["tape"]["level"].as_f64().unwrap() < nvda["tape"]["entry"].as_f64().unwrap());
+        assert!(nvda["tape"]["factors"]["manipulation"].as_u64().unwrap() > 0);
     }
 }
