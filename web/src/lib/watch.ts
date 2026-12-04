@@ -13,6 +13,10 @@ export type CoinChoice = {
   image: string | null
   price: number | null
   change: number | null
+  category?: 'solana' | 'major' | 'search'
+  marketCap?: number | null
+  volume24h?: number | null
+  change24h?: number | null
 }
 
 export type Watch = {

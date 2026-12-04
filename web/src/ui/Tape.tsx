@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import type { Candle, Mark, TapeBody } from '../lib/crypto.ts'
 import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion.ts'
-
-type Candle = { t: number; o: number; h: number; l: number; c: number; v: number }
-type Side = 'long' | 'short'
-type Mark = { t: number; kind: string; side: Side; price: number; score: number | null }
-type Box = { t: number; kind: 'ob' | 'fvg'; side: Side; top: number; bottom: number }
-type Point = { bars: number; price: number; up: number; down: number }
-type TapeBody = {
-  label: string
-  note: string
-  candles: Candle[]
-  reading: { side: Side | null; score: number }
-  paint: {
-    marks: Mark[]
-    boxes: Box[]
-    band: { high: number; low: number; eq: number } | null
-    shadow: { label: string; points: Point[]; note: string }
-  }
-}
 
 type Tf = '1d' | '1w' | '1M'
 type Style = 'line' | 'candles'
@@ -39,7 +22,7 @@ function stamp(tf: Tf, t: number) {
 }
 
 function tag(mark: Mark) {
-  if (mark.kind === 'signal') return `A+ ${mark.side === 'long' ? 'LONG' : 'SHORT'} ${mark.score ?? ''}`
+  if (mark.kind === 'signal') return `${(mark.score ?? 0) >= 75 ? 'A+ ' : ''}${mark.side === 'long' ? 'LONG' : 'SHORT'} ${mark.score ?? ''}`
   if (mark.kind === 'spring') return mark.side === 'long' ? 'SPRING' : 'UTAD'
   if (mark.kind === 'sos') return mark.side === 'long' ? 'SOS' : 'SOW'
   if (mark.kind === 'lps') return mark.side === 'long' ? 'LPS' : 'LPSY'
@@ -49,10 +32,21 @@ function tag(mark: Mark) {
   return '×'
 }
 
-export function TapeChart({ pool, coin, label }: { pool: string | null; coin: string | null; label: string }) {
+export function TapeChart({
+  pool,
+  coin,
+  label,
+  prefetchedDaily,
+}: {
+  pool: string | null
+  coin: string | null
+  label: string
+  prefetchedDaily?: { coin: string; body: TapeBody | null; error: string } | null
+}) {
   const [tf, setTf] = useState<Tf>('1d')
   const [style, setStyle] = useState<Style>('candles')
   const [shadowOn, setShadowOn] = useState(true)
+  const usePrefetched = Boolean(tf === '1d' && coin && prefetchedDaily && prefetchedDaily.coin === coin)
   const hasTarget = Boolean(pool || coin)
   const requestKey = hasTarget ? `${tf}:${coin ?? ''}:${pool ?? ''}:${label}` : ''
   const [result, setResult] = useState<{ key: string; body: TapeBody | null; error: string }>({
@@ -62,7 +56,7 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
   })
 
   useEffect(() => {
-    if (!hasTarget) return
+    if (!hasTarget || usePrefetched) return
     const controller = new AbortController()
     const query = new URLSearchParams({ tf, label })
     if (coin) query.set('coin', coin)
@@ -82,14 +76,20 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
         setResult({ key: requestKey, body: null, error: 'The tape did not load.' })
       })
     return () => controller.abort()
-  }, [hasTarget, requestKey, tf, pool, coin, label])
+  }, [hasTarget, usePrefetched, requestKey, tf, pool, coin, label])
 
-  const body = hasTarget && result.key === requestKey ? result.body : null
-  const message = !hasTarget
-    ? 'No Solana pool, so there is no candle tape.'
-    : result.key === requestKey
-      ? result.error
-      : 'Reading the pool tape…'
+  const body = usePrefetched
+    ? (prefetchedDaily?.body ?? null)
+    : hasTarget && result.key === requestKey
+      ? result.body
+      : null
+  const message = usePrefetched
+    ? (prefetchedDaily?.error || 'Reading the pool tape…')
+    : !hasTarget
+      ? 'No Solana pool, so there is no candle tape.'
+      : result.key === requestKey
+        ? result.error
+        : 'Reading the pool tape…'
 
   useGSAP(
     () => {
@@ -99,6 +99,13 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
     { dependencies: [body?.candles[0]?.t, body?.candles.length, tf, style] },
   )
 
+  const sourceTag =
+    body?.source === 'coingecko-onchain'
+      ? ' · Solana DEX'
+      : body?.source === 'coingecko-spot'
+        ? ' · Spot proxy'
+        : ''
+
   return (
     <div className="tape-chart">
       <header>
@@ -106,7 +113,7 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
           <h2>{label}</h2>
           <p>
             {body
-              ? `${tf} · ${body.reading.side === 'long' ? 'Long' : body.reading.side === 'short' ? 'Short' : 'Wait'} ${body.reading.score}`
+              ? `${tf} · ${body.reading.side === 'long' ? 'Long' : body.reading.side === 'short' ? 'Short' : 'Wait'} ${body.reading.score}${sourceTag}`
               : 'Daily tape'}
           </p>
         </div>
@@ -132,7 +139,9 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
         </div>
       </header>
       {body ? <Plot body={body} tf={tf} style={style} shadowOn={shadowOn} /> : <p className="book-wait">{message}</p>}
-      <p className="fine">{body ? (body.candles.length < 20 ? body.note : body.paint.shadow.note) : 'Pool candles.'}</p>
+      <p className="fine">
+        {body ? (body.candles.length < 20 ? body.note : `${body.note} · ${body.paint.shadow.note}`) : 'Pool candles.'}
+      </p>
     </div>
   )
 }

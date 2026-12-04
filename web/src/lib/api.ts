@@ -1,5 +1,120 @@
 import { useEffect, useState } from 'react'
 
+import type { Factors, Side } from './crypto.ts'
+
+export type InsightItem = {
+  title: string
+  description: string
+  relatedCoinIds: string[]
+  postedAt: string
+}
+
+export type InsightsResponse = {
+  source: string
+  coin: string | null
+  fetchedAt: string
+  insights: InsightItem[]
+}
+
+export type ConvictionSummary = {
+  score: number
+  side: Side | null
+  label: string
+  tapeComponent: number
+  contextComponent: number
+  sentimentComponent: number
+}
+
+export type ScreenerRow = {
+  id: string
+  ticker: string
+  name: string
+  assetType: 'RWA' | 'Solana' | 'Major'
+  universe: 'rwa' | 'solana' | 'majors'
+  kind: 'Stock' | 'ETF' | 'Commodity' | 'Crypto'
+  image: string | null
+  coinId: string | null
+  poolAddress: string | null
+  source: 'coingecko-onchain' | 'coingecko-spot' | 'unavailable'
+  price: number | null
+  gapOrChangePct: number | null
+  gapPct: number | null
+  change24h: number | null
+  side: Side | null
+  verdict: 'Long' | 'Short' | 'Wait'
+  convictionLabel: string
+  tapeScore: number
+  convictionScore: number
+  conviction: ConvictionSummary
+  factors: Factors
+  entry: number | null
+  level: number | null
+  liquidityUsd: number | null
+  volume24h: number | null
+  marketCap: number | null
+  risk: string
+}
+
+export type ScreenerResponse = {
+  source: string
+  universe: 'all' | 'rwa' | 'solana' | 'majors'
+  fetchedAt: string
+  partial: boolean
+  summary: {
+    topSetup: ScreenerRow | null
+    largestRwaDislocation: ScreenerRow | null
+    topSolanaMover: ScreenerRow | null
+  }
+  rows: ScreenerRow[]
+}
+
+export type TreasuryCompany = {
+  id: string
+  name?: string
+  kind: string
+  coin: 'BTC' | 'ETH' | 'SOL'
+  entry: number
+  price: number
+  vol30: number
+  cryptoValue: number
+  entityValue: number | null
+  marketCap: number | null
+  holdings30d: number
+  flowKnown: boolean
+  mnavKnown: boolean
+  cushion: number | null
+  sigma: number | null
+  exposure: number | null
+  mnav: number | null
+  drivers: { sigma: number; exposure: number; mnav: number; flow: number }
+  score: number | null
+  flow: number | null
+}
+
+export type TreasuryDeskResponse = {
+  source: string
+  fetchedAt: string
+  companies: TreasuryCompany[]
+}
+
+export type TreasuryTransaction = {
+  date: string
+  type: string | null
+  change: number | null
+  valueUsd: number | null
+  balance: number | null
+  averageEntryUsd: number | null
+  sourceUrl: string | null
+}
+
+export type TreasuryTimeline = {
+  id: string
+  coin: string
+  net30d: number | null
+  flow30d: number | null
+  transactions: TreasuryTransaction[]
+}
+
 export type Bulletin = {
   v: number
   kind: string

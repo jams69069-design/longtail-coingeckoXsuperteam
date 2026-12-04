@@ -1,3 +1,5 @@
+import type { ScreenerRow } from '../lib/api.ts'
+import type { TapeBody } from '../lib/crypto.ts'
 import type { SessionAsset } from '../lib/data.ts'
 import { signed } from '../lib/format.ts'
 import { newsDetail, tapeMood, type NewsMood } from '../lib/mood.ts'
@@ -23,7 +25,7 @@ export function Rail({
 }) {
   return (
     <nav className="rail" aria-label="Names" data-tour="board">
-      <p className="rail-label">Stocks</p>
+      <p className="rail-label">Stocks (RWA)</p>
       {assets.map((item) => (
         <button
           key={item.id}
@@ -38,19 +40,22 @@ export function Rail({
       ))}
       {coins.length > 0 ? (
         <>
-          <p className="rail-label">Coins</p>
-          {coins.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={focus === 'coin' && item.id === coinId ? 'on' : ''}
-              aria-pressed={focus === 'coin' && item.id === coinId}
-              onClick={() => onPickCoin(item.id)}
-            >
-              <b>{item.ticker}</b>
-              <span>{item.change == null ? '—' : signed(item.change)}</span>
-            </button>
-          ))}
+          <p className="rail-label">Crypto</p>
+          {coins.map((item) => {
+            const pct = item.change24h ?? item.change
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={focus === 'coin' && item.id === coinId ? 'on' : ''}
+                aria-pressed={focus === 'coin' && item.id === coinId}
+                onClick={() => onPickCoin(item.id)}
+              >
+                <b>{item.ticker}</b>
+                <span>{pct == null ? '—' : signed(pct)}</span>
+              </button>
+            )
+          })}
         </>
       ) : null}
     </nav>
@@ -100,26 +105,38 @@ export function Decision({
   asset,
   coin,
   focus,
+  coinTape,
   mood,
+  insightsCount,
+  screenerRow,
   community,
   mode,
 }: {
-  asset: SessionAsset
+  asset: SessionAsset | null
   coin: CoinChoice | null
   focus: ReadFocus
+  coinTape: TapeBody | null
   mood: NewsMood
+  insightsCount: number
+  screenerRow: ScreenerRow | null
   community: { mood: NewsMood; detail: string }
   mode: 'easy' | 'advanced'
 }) {
-  const read = readOf(asset, coin, focus)
+  const read = readOf(asset, coin, focus, { coinTape, mood, insightsCount, screenerRow })
   if (mode === 'easy') {
-    const plain = easyOf(asset, coin, focus, mood, community.mood)
+    const plain = easyOf(asset, coin, focus, mood, community.mood, { coinTape, insightsCount, screenerRow })
     return (
       <article className="decision" data-tour="card">
-        <p className="kicker">{read.kicker}</p>
+        <p className="kicker">
+          {read.kicker} · Conviction {plain.convictionScore}/100 ({plain.convictionLabel})
+        </p>
         <h1 className={plain.word.toLowerCase()}>{plain.word}</h1>
         <p className="say">{plain.say}</p>
         <div className="easy-bits">
+          <p>
+            <span>Conviction</span>
+            <b>{plain.convictionScore}/100</b>
+          </p>
           <p>
             <span>News</span>
             <b>{plain.news}</b>
@@ -142,16 +159,36 @@ export function Decision({
       </article>
     )
   }
-  const tape = tapeMood(asset.tape, focus === 'coin')
+
+  const activeTape = focus === 'coin' ? (coinTape?.reading ?? null) : (asset?.tape ?? null)
+  const tape = tapeMood(activeTape)
   const word = (verdict: NewsMood['verdict']) => (verdict === 'fomo' ? 'Fomo' : verdict === 'fud' ? 'Fud' : 'Neutral')
   const newsWord = word(mood.verdict)
   const tapeWord = tape.verdict === 'long' ? 'Long' : tape.verdict === 'short' ? 'Short' : 'Neutral'
   return (
     <article className="decision" data-tour="card">
-      <p className="kicker">{read.kicker}</p>
+      <div className="decision-head">
+        <div>
+          <p className="kicker">{read.kicker}</p>
+          <p className="decision-say">{read.say}</p>
+        </div>
+        <div className={`conviction-badge ${read.tone}`}>
+          <span>Conviction</span>
+          <strong>{read.convictionScore}</strong>
+          <small>{read.convictionLabel}</small>
+        </div>
+      </div>
       <div className="gauges">
         <Meter name="Daily tape" verdict={tapeWord} index={tape.index} left="Short" mid="Neutral" right="Long" detail={tape.detail} />
-        <Meter name="Headlines" verdict={newsWord} index={mood.index} left="Fud" mid="Neutral" right="Fomo" detail={newsDetail(mood)} />
+        <Meter
+          name="Headlines & Insights"
+          verdict={newsWord}
+          index={mood.index}
+          left="Fud"
+          mid="Neutral"
+          right="Fomo"
+          detail={newsDetail(mood, insightsCount)}
+        />
         <Meter name="Community" verdict={word(community.mood.verdict)} index={community.mood.index} left="Fud" mid="Neutral" right="Fomo" detail={community.detail} />
       </div>
       {read.prints.length > 0 ? (
@@ -163,7 +200,7 @@ export function Decision({
             </div>
           ))}
         </dl>
-        ) : null}
+      ) : null}
     </article>
   )
 }

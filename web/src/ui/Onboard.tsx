@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import type { CoinChoice, StockChoice, Watch } from '../lib/watch.ts'
 
@@ -27,12 +27,50 @@ export function Onboard({
   const [pickedStocks, setPickedStocks] = useState(initial.stocks)
   const [pickedCryptos, setPickedCryptos] = useState(initial.cryptos)
   const [query, setQuery] = useState('')
-  const catalog = kind === 'stocks' ? stocks : cryptos
-  const picked = kind === 'stocks' ? pickedStocks : pickedCryptos
+  const [remoteCoins, setRemoteCoins] = useState<CoinChoice[]>([])
+
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (kind !== 'cryptos' || trimmed.length < 2) {
+      return
+    }
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      fetch(`/api/catalog?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal })
+        .then(async (res) => {
+          if (!res.ok) return
+          const body = (await res.json()) as { cryptos?: CoinChoice[] }
+          if (!controller.signal.aborted) {
+            setRemoteCoins(body.cryptos ?? [])
+          }
+        })
+        .catch(() => {})
+    }, 250)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [kind, query])
+
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return catalog.filter((item) => `${item.ticker} ${item.name}`.toLowerCase().includes(needle)).slice(0, 40)
-  }, [catalog, query])
+    if (kind === 'stocks') {
+      return stocks.filter((item) => `${item.ticker} ${item.name}`.toLowerCase().includes(needle)).slice(0, 40)
+    }
+    const local = cryptos.filter((item) => `${item.ticker} ${item.name}`.toLowerCase().includes(needle))
+    if (needle.length < 2) return local.slice(0, 40)
+    const seen = new Set(local.map((c) => c.id))
+    const merged = [...local]
+    for (const item of remoteCoins) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id)
+        merged.push(item)
+      }
+    }
+    return merged.slice(0, 40)
+  }, [kind, stocks, cryptos, remoteCoins, query])
+
+  const picked = kind === 'stocks' ? pickedStocks : pickedCryptos
 
   function toggle(id: string) {
     const update = kind === 'stocks' ? setPickedStocks : setPickedCryptos
@@ -43,20 +81,27 @@ export function Onboard({
     })
   }
 
+  const allCoins = useMemo(() => {
+    const map = new Map<string, CoinChoice>()
+    for (const c of cryptos) map.set(c.id, c)
+    for (const c of remoteCoins) if (!map.has(c.id)) map.set(c.id, c)
+    return map
+  }, [cryptos, remoteCoins])
+
   const chips = [
     ...pickedStocks.map((id) => ({ id, ticker: stocks.find((item) => item.id === id)?.ticker ?? id, kind: 'stocks' as const })),
-    ...pickedCryptos.map((id) => ({ id, ticker: cryptos.find((item) => item.id === id)?.ticker ?? id, kind: 'cryptos' as const })),
+    ...pickedCryptos.map((id) => ({ id, ticker: allCoins.get(id)?.ticker ?? id, kind: 'cryptos' as const })),
   ]
 
   return (
     <div className="onboard">
       <section className="onboard-copy">
         <p className="kicker">MacroStrategy</p>
-        <h1>One stock. One side. Every day.</h1>
+        <h1>One asset. One side. Every day.</h1>
         <p className="onboard-lead">
-          New York closes. The token keeps trading on Solana. This book says long, short, or wait, and the price that kills it. Monday checks the weekend print.
+          Tokenized stocks keep trading on Solana after New York closes, and any CoinGecko crypto gets the same 5-factor tape and conviction read.
         </p>
-        <p className="onboard-lead">Pick up to 16 names. Leave both lists empty and the book opens on the leading stocks.</p>
+        <p className="onboard-lead">Pick up to 16 names per list. Search any CoinGecko coin under Cryptos.</p>
         {chips.length > 0 ? (
           <div className="chips" aria-label="Following">
             {chips.map((chip) => (
@@ -90,7 +135,7 @@ export function Onboard({
         <input
           className="onboard-search"
           value={query}
-          placeholder={kind === 'stocks' ? 'Search a stock' : 'Search a coin'}
+          placeholder={kind === 'stocks' ? 'Search a stock' : 'Search any coin on CoinGecko'}
           aria-label="Search"
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -114,7 +159,7 @@ export function Onboard({
               Close
             </button>
           ) : (
-            <button type="button" className="btn" onClick={() => onDone({ stocks: [], cryptos: [] }, false)}>
+            <button type="button" className="btn" onClick={() => onDone({ stocks: [], cryptos: ['bitcoin', 'ethereum', 'solana'] }, false)}>
               Use the leading names
             </button>
           )}

@@ -16,17 +16,17 @@ const STEPS = [
   {
     selector: '[data-tour="board"]',
     title: 'The list',
-    body: 'Stocks are on top. Coins sit under them and are not compared with New York. The book opens on the stock furthest from its own weekend.',
+    body: 'Tokenized stocks sit on top, crypto sits below, and any asset clicked in the Screener opens directly here.',
   },
   {
     selector: '[data-tour="mode"]',
     title: 'The hinge',
-    body: 'Advanced is four blocks: the call, the 1d / 1w / 1 month tape, the five score fields, and the headlines.',
+    body: 'Advanced shows the 3 meters, 1d / 1w / 1M tape with OB/FVG and volatility cone, the 5 factors, headlines, and insights.',
   },
   {
     selector: '[data-tour="actions"]',
     title: 'Take the sentence',
-    body: 'Copy puts the sentence on the clipboard. PNG saves the picture. It ends with Data by Coingecko API.',
+    body: 'Copy puts the call on the clipboard. PNG saves a shareable card with Conviction Score, Top Driver, Invalidation, and Data by CoinGecko API.',
   },
 ] as const
 

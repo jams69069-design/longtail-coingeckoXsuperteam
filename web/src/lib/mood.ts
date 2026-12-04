@@ -1,4 +1,4 @@
-import type { PoolCard } from './crypto.ts'
+import type { PoolCard, TapeReading } from './crypto.ts'
 
 export type NewsMood = {
   verdict: 'fomo' | 'fud' | 'neutral'
@@ -17,24 +17,22 @@ export type TapeMood = {
   detail: string
 }
 
-export function tapeMood(tape: PoolCard | null | undefined, coin: boolean): TapeMood {
-  if (coin) {
-    return { verdict: 'neutral', index: 50, detail: 'The daily tape is on the chart.' }
-  }
+export function tapeMood(tape: PoolCard | TapeReading | null | undefined): TapeMood {
   if (!tape) {
-    return { verdict: 'neutral', index: 50, detail: 'No pool.' }
+    return { verdict: 'neutral', index: 50, detail: 'No closed tape available.' }
   }
   if (tape.side === 'long' || tape.side === 'short') {
     return {
       verdict: tape.side,
-      index: tape.side === 'long' ? tape.score : 100 - tape.score,
+      index: tape.side === 'long' ? tape.score : Math.max(0, 100 - tape.score),
       detail: tape.risk,
     }
   }
-  return { verdict: 'neutral', index: 50, detail: 'No side on the daily tape.' }
+  return { verdict: 'neutral', index: 50, detail: tape.risk || 'No side on the daily tape.' }
 }
 
-export function newsDetail(mood: NewsMood) {
-  if (mood.total === 0) return 'No headlines.'
-  return `${mood.up} up · ${mood.down} down`
+export function newsDetail(mood: NewsMood, insightsCount = 0) {
+  const headlineText = mood.total === 0 ? 'No headlines' : `${mood.up} up · ${mood.down} down`
+  if (insightsCount <= 0) return `${headlineText}.`
+  return `${headlineText} · ${insightsCount} ${insightsCount === 1 ? 'insight' : 'insights'}`
 }

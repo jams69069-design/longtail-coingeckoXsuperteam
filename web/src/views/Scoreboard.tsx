@@ -1,5 +1,17 @@
-import { useApi, type BackfillResponse, type BackfillSummary, type OracleResponse, type OracleWeek } from '../lib/api.ts'
-import { plain, signed } from '../lib/format.ts'
+import { useState } from 'react'
+
+import {
+  useApi,
+  type BackfillResponse,
+  type BackfillSummary,
+  type OracleResponse,
+  type OracleWeek,
+  type TreasuryCompany,
+  type TreasuryDeskResponse,
+  type TreasuryTimeline,
+} from '../lib/api.ts'
+import { compactUsd, plain, signed, usd } from '../lib/format.ts'
+import { memoFor, readMemo } from '../lib/verify.ts'
 import { PageHeader } from '../ui/PageHeader.tsx'
 
 const METHOD_ORDER = ['series', 'fridayClose', 'sundayImplied', 'mondayOpenProxy', 'impliedError', 'baselineError', 'directionHit', 'points', 'calendar', 'caveat']
@@ -49,6 +61,27 @@ const ET = (iso: string) =>
 const short = (sig: string) => `${sig.slice(0, 8)}…${sig.slice(-6)}`
 
 function OracleWeekRow({ w }: { w: OracleWeek }) {
+  const [verifyMsg, setVerifyMsg] = useState('')
+  const targetSig = w.resolve?.signature ?? w.commit?.signature ?? null
+  const targetHash = w.resolve?.hash ?? w.commit?.hash ?? null
+
+  async function verifyOnChain() {
+    if (!targetSig || !targetHash) return
+    setVerifyMsg('Checking devnet transaction…')
+    try {
+      const found = await readMemo(targetSig)
+      if (!found) {
+        setVerifyMsg('No Memo instruction found on devnet.')
+      } else if (found === memoFor(targetHash)) {
+        setVerifyMsg(`Verified on devnet: ${found}`)
+      } else {
+        setVerifyMsg(`Memo mismatch: ${found}`)
+      }
+    } catch {
+      setVerifyMsg('Devnet RPC request failed.')
+    }
+  }
+
   return (
     <details key={w.week}>
       <summary>
@@ -71,7 +104,16 @@ function OracleWeekRow({ w }: { w: OracleWeek }) {
             Resolve: <a href={w.resolve.explorer} target="_blank" rel="noreferrer">{short(w.resolve.signature)}</a> (slot {w.resolve.slot}, hash <code>{w.resolve.hash.slice(0, 12)}…</code>).
           </>
         ) : null}
+        {targetSig && targetHash ? (
+          <>
+            {' '}
+            <button type="button" className="link-btn" onClick={() => void verifyOnChain()}>
+              Verify memo on devnet
+            </button>
+          </>
+        ) : null}
       </p>
+      {verifyMsg ? <p className="sub">{verifyMsg}</p> : null}
       {w.assets.length ? (
         <div className="scroll">
           <table>
@@ -318,14 +360,191 @@ function Content({ data }: { data: BackfillResponse }) {
   )
 }
 
+function TreasuryTimelineDrawer({ company }: { company: TreasuryCompany }) {
+  const state = useApi<TreasuryTimeline>(`/treasury/${encodeURIComponent(company.id)}`)
+  const drivers: [string, string, number][] = [
+    ['Sigma cushion (40%)', company.sigma == null ? '—' : `${plain(company.sigma, 2)}σ`, company.drivers.sigma],
+    ['Crypto exposure (30%)', company.exposure == null ? '—' : `${plain(company.exposure * 100, 1)}%`, company.drivers.exposure],
+    ['mNAV discount (20%)', company.mnav == null ? '—' : `${plain(company.mnav, 2)}×`, company.drivers.mnav],
+    ['30d outflow (10%)', company.flowKnown && company.flow != null ? signed(company.flow * 100, 1) : '—', company.drivers.flow],
+  ]
+
+  return (
+    <div className="treasury-detail">
+      <div className="drivers">
+        <div className="drv drv-head">
+          <span className="lbl">Driver</span>
+          <span>Normalized risk</span>
+          <span className="v">Raw</span>
+        </div>
+        {drivers.map(([label, raw, val]) => (
+          <div key={label} className="drv">
+            <span className="lbl">{label}</span>
+            <span className="pbar">
+              <span style={{ width: `${Math.round(Math.max(0, Math.min(1, val)) * 100)}%` }} />
+            </span>
+            <span className="v">{raw}</span>
+          </div>
+        ))}
+      </div>
+      {state.status === 'loading' ? (
+        <p className="sub">Loading {company.name ?? company.id} transaction timeline…</p>
+      ) : state.status === 'error' ? (
+        <p className="sub">{state.message}</p>
+      ) : state.data.transactions.length === 0 ? (
+        <p className="sub">No treasury transactions returned by CoinGecko.</p>
+      ) : (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th className="n">Net Change ({state.data.coin})</th>
+                <th className="n">Value</th>
+                <th className="n">Balance</th>
+                <th>Filing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.data.transactions.slice(0, 8).map((tx, idx) => (
+                <tr key={`${tx.date}-${idx}`}>
+                  <td>{tx.date.slice(0, 10)}</td>
+                  <td>{tx.type ?? '—'}</td>
+                  <td className="n num">{tx.change == null ? '—' : signed(tx.change, 0, '')}</td>
+                  <td className="n num">{compactUsd(tx.valueUsd)}</td>
+                  <td className="n num">{tx.balance == null ? '—' : tx.balance.toLocaleString('en-US', { maximumFractionDigits: 0 })}</td>
+                  <td>
+                    {tx.sourceUrl ? (
+                      <a href={tx.sourceUrl} target="_blank" rel="noreferrer">
+                        Source
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TreasuriesPanel() {
+  const state = useApi<TreasuryDeskResponse>('/desk')
+  const [selectedId, setSelectedId] = useState<string>('')
+
+  if (state.status === 'loading') {
+    return (
+      <section className="panel">
+        <div className="panel-title">
+          <h2>Corporate Crypto Treasuries (Treasury Risk Score)</h2>
+          <p className="sub">Loading BTC, ETH, and SOL public treasury balance sheets…</p>
+        </div>
+      </section>
+    )
+  }
+  if (state.status === 'error') {
+    return (
+      <section className="panel">
+        <div className="panel-title">
+          <h2>Corporate Crypto Treasuries (Treasury Risk Score)</h2>
+          <p className="sub">{state.message}</p>
+        </div>
+      </section>
+    )
+  }
+
+  const companies = state.data.companies ?? []
+  const picked = companies.find((c) => c.id === selectedId) ?? null
+
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <div className="panel-title">
+          <h2>Corporate Crypto Treasuries (Treasury Risk Score)</h2>
+          <p className="sub">
+            BTC, ETH, and SOL public companies scored 0–100 across sigma cushion (40%), balance-sheet exposure (30%), mNAV (20%), and 30d flow (10%). Click any company for driver breakdown and filing timeline.
+          </p>
+        </div>
+      </div>
+      {companies.length === 0 ? (
+        <p className="empty">No corporate treasury holdings loaded.</p>
+      ) : (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Coin</th>
+                <th className="n">Entry</th>
+                <th className="n">Spot</th>
+                <th className="n">Cushion</th>
+                <th className="n">Holdings USD</th>
+                <th className="n">mNAV</th>
+                <th className="n">30d Flow</th>
+                <th className="n">Risk Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {companies.map((c) => {
+                const score = c.score ?? 0
+                const tone = score >= 65 ? 'neg' : score >= 40 ? '' : 'pos'
+                const isSelected = picked?.id === c.id
+                return (
+                  <tr
+                    key={c.id}
+                    className={isSelected ? 'pick selected' : 'pick'}
+                    tabIndex={0}
+                    onClick={() => setSelectedId((cur) => (cur === c.id ? '' : c.id))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setSelectedId((cur) => (cur === c.id ? '' : c.id))
+                      }
+                    }}
+                  >
+                    <td>
+                      <b>{c.name ?? c.id}</b>
+                    </td>
+                    <td>
+                      <span className="tag">{c.coin}</span>
+                    </td>
+                    <td className="n num">{usd(c.entry)}</td>
+                    <td className="n num">{usd(c.price)}</td>
+                    <td className={c.cushion == null ? 'n' : c.cushion >= 0 ? 'n num up' : 'n num down'}>
+                      {c.cushion == null ? '—' : signed(c.cushion * 100, 1)}
+                    </td>
+                    <td className="n num">{compactUsd(c.cryptoValue)}</td>
+                    <td className="n num">{c.mnav == null ? '—' : `${plain(c.mnav, 2)}×`}</td>
+                    <td className="n num">{c.flowKnown && c.flow != null ? signed(c.flow * 100, 1) : '—'}</td>
+                    <td className="n num">
+                      <span className={`vpill ${tone}`}>{c.score ?? '—'}</span>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {picked ? <TreasuryTimelineDrawer company={picked} /> : null}
+    </section>
+  )
+}
+
 export function Scoreboard() {
   const state = useApi<BackfillResponse>('/backfill')
   return (
     <>
       <PageHeader
-        title="Monday Check scoreboard"
-        sub="Did the weekend tokenized price anticipate Monday? A live devnet oracle first, then the historical backfill from CoinGecko hourly history."
+        title="Oracle & Corporate Treasuries"
+        sub="Solana devnet Weekend Oracle verification, corporate crypto Treasury Risk Scores (BTC/ETH/SOL), and historical backfill from CoinGecko."
       />
+      <TreasuriesPanel />
       <OraclePanel />
       {state.status === 'loading' ? (
         <section className="panel">
