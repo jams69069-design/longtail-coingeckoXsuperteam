@@ -1,6 +1,8 @@
 node_modules
+**/node_modules
 web/node_modules
 web/dist
+api
 api-rs/target
 .git
 .env
