@@ -21,18 +21,3 @@ export type PoolCard = {
   candleTime: number | null
   note?: string
 }
-
-export type CryptoCard = {
-  costBps: 30
-  lead: number
-  pools: PoolCard[]
-  missing?: string
-}
-
-export const FACTORS: { key: keyof Factors; label: string; cap: number }[] = [
-  { key: 'manipulation', label: 'Manipulation', cap: 25 },
-  { key: 'structure', label: 'Structure', cap: 25 },
-  { key: 'zone', label: 'Zone', cap: 20 },
-  { key: 'poi', label: 'POI', cap: 15 },
-  { key: 'volume', label: 'Volume', cap: 15 },
-]

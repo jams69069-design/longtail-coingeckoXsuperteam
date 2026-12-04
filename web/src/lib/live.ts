@@ -48,9 +48,10 @@ const API_COPY: Record<string, string> = {
   'Todavía no hay fin de semana guardado.': 'No weekend is saved yet.',
   'No existe esa ruta.': 'That route does not exist.',
   'CoinGecko no respondió.': 'CoinGecko did not respond.',
+  'Falta COINGECKO_API_KEY. Copiá .env.example a .env en la raíz del repo.': 'Missing COINGECKO_API_KEY. Copy .env.example to .env at the repo root.',
 }
 
-function shown(message: string | undefined) {
+export function apiMessage(message: string | undefined) {
   if (!message) return 'CoinGecko did not respond.'
   return API_COPY[message] ?? message
 }
@@ -68,21 +69,14 @@ export function useLiveDesk(stockIds: string[] | null) {
     if (key == null) return
     const controller = new AbortController()
     const query = key ? `?ids=${encodeURIComponent(key)}` : ''
-    pull('/api/weekend', controller.signal)
-      .then(async (weekend) => {
+    pull(`/api/weekend${query}`, controller.signal)
+      .then((weekend) => {
         if (controller.signal.aborted) return
         if (weekend.response.ok) {
           setState({ status: 'ready', body: weekend.body, message: '' })
           return
         }
-        const desk = await pull(`/api/desk${query}`, controller.signal)
-        if (controller.signal.aborted) return
-        if (desk.response.ok) {
-          setState({ status: 'ready', body: desk.body, message: '' })
-          return
-        }
-        const message = desk.response.status === 503 ? weekend.body.message : desk.body.message
-        throw new Error(shown(message))
+        throw new Error(apiMessage(weekend.body.message))
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return

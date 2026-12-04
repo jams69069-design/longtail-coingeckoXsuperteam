@@ -53,39 +53,43 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
   const [tf, setTf] = useState<Tf>('1d')
   const [style, setStyle] = useState<Style>('candles')
   const [shadowOn, setShadowOn] = useState(true)
-  const [body, setBody] = useState<TapeBody | null>(null)
-  const [message, setMessage] = useState('')
+  const hasTarget = Boolean(pool || coin)
+  const requestKey = hasTarget ? `${tf}:${coin ?? ''}:${pool ?? ''}:${label}` : ''
+  const [result, setResult] = useState<{ key: string; body: TapeBody | null; error: string }>({
+    key: '',
+    body: null,
+    error: '',
+  })
 
   useEffect(() => {
-    if (!pool && !coin) {
-      setBody(null)
-      setMessage('No Solana pool, so there is no candle tape.')
-      return
-    }
+    if (!hasTarget) return
     const controller = new AbortController()
     const query = new URLSearchParams({ tf, label })
     if (coin) query.set('coin', coin)
     else if (pool) query.set('pool', pool)
-    setMessage('Reading the pool tape…')
     fetch(`/api/tape?${query}`, { signal: controller.signal })
       .then(async (response) => {
         const payload = (await response.json()) as TapeBody & { message?: string }
         if (controller.signal.aborted) return
         if (!response.ok) {
-          setBody(null)
-          setMessage(payload.message || 'The tape did not load.')
+          setResult({ key: requestKey, body: null, error: payload.message || 'The tape did not load.' })
           return
         }
-        setBody(payload)
-        setMessage('')
+        setResult({ key: requestKey, body: payload, error: '' })
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return
-        setBody(null)
-        setMessage('The tape did not load.')
+        setResult({ key: requestKey, body: null, error: 'The tape did not load.' })
       })
     return () => controller.abort()
-  }, [pool, coin, tf, label])
+  }, [hasTarget, requestKey, tf, pool, coin, label])
+
+  const body = hasTarget && result.key === requestKey ? result.body : null
+  const message = !hasTarget
+    ? 'No Solana pool, so there is no candle tape.'
+    : result.key === requestKey
+      ? result.error
+      : 'Reading the pool tape…'
 
   useGSAP(
     () => {
@@ -135,6 +139,7 @@ export function TapeChart({ pool, coin, label }: { pool: string | null; coin: st
 
 function Plot({ body, tf, style, shadowOn }: { body: TapeBody; tf: Tf; style: Style; shadowOn: boolean }) {
   const candles = body.candles
+  if (candles.length === 0) return null
   const future = shadowOn ? (body.paint.shadow.points.at(-1)?.bars ?? 0) : 0
   const slot = (W - PAD.l - PAD.r) / (candles.length + future)
   const xOf = (index: number) => PAD.l + (index + 0.5) * slot
@@ -165,7 +170,9 @@ function Plot({ body, tf, style, shadowOn }: { body: TapeBody; tf: Tf; style: St
       ].join(' ')
     : ''
   const ticks = [0, 1, 2, 3].map((row) => min + (span * (3 - row)) / 3)
-  const times = [candles[0], candles[Math.floor(candles.length / 2)], candles[candles.length - 1]]
+  const times = [...new Set([0, Math.floor(candles.length / 2), candles.length - 1])]
+    .map((index) => candles[index])
+    .filter((candle): candle is Candle => Boolean(candle))
 
   return (
     <svg className="tape-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${body.label} ${tf} ${style}`}>

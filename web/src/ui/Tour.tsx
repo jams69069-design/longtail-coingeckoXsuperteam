@@ -84,6 +84,11 @@ function place(target: Element | null, ring: HTMLElement, card: HTMLElement) {
 }
 
 export function Tour({ open, stamp, onClose }: { open: boolean; stamp: string; onClose: () => void }) {
+  if (!open) return null
+  return <TourDialog stamp={stamp} onClose={onClose} />
+}
+
+function TourDialog({ stamp, onClose }: { stamp: string; onClose: () => void }) {
   const [step, setStep] = useState(0)
   const ring = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLElement>(null)
@@ -91,11 +96,6 @@ export function Tour({ open, stamp, onClose }: { open: boolean; stamp: string; o
   const current = STEPS[step] ?? STEPS[0]
 
   useEffect(() => {
-    if (open) setStep(0)
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
       if (event.key === 'ArrowRight') setStep((value) => Math.min(STEPS.length - 1, value + 1))
@@ -104,13 +104,13 @@ export function Tour({ open, stamp, onClose }: { open: boolean; stamp: string; o
     window.addEventListener('keydown', onKey)
     next.current?.focus()
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, step, onClose])
+  }, [step, onClose])
 
   useGSAP(
     () => {
       const ringEl = ring.current
       const cardEl = card.current
-      if (!open || !ringEl || !cardEl) return
+      if (!ringEl || !cardEl) return
       const target = document.querySelector(current.selector)
       target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       const run = () => place(target, ringEl, cardEl)
@@ -121,10 +121,9 @@ export function Tour({ open, stamp, onClose }: { open: boolean; stamp: string; o
         window.removeEventListener('resize', run)
       }
     },
-    { dependencies: [open, step, stamp] },
+    { dependencies: [step, stamp] },
   )
 
-  if (!open) return null
   const last = step === STEPS.length - 1
 
   return (
