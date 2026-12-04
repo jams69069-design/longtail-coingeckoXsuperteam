@@ -1,6 +1,7 @@
 //! HTTP surface: `/health`, `/desk`, `/snapshots`, `/status`, `/backfill`, `/oracle`, and the MacroStrategy
 //! routes `/catalog`, `/news`, `/community`, `/tape`, `/weekend` ported from the former Node API.
 use std::{
+    collections::{HashMap, HashSet},
     future::Future,
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -18,7 +19,7 @@ use axum::{
     Json, Router,
 };
 use futures::future::{BoxFuture, FutureExt, Shared};
-use serde_json::json;
+use serde_json::{json, Value};
 
 use crate::{
     anchors,
@@ -37,15 +38,30 @@ struct Pending {
     expires: Option<Instant>,
 }
 
+/// `/weekend` is served stale-while-revalidate: fresh for `WEEKEND_FRESH`, then the last good body is served
+/// while one background refresh runs, up to `WEEKEND_STALE`; past that the request waits for a rebuild.
+const WEEKEND_FRESH: Duration = Duration::from_secs(60);
+const WEEKEND_STALE: Duration = Duration::from_secs(30 * 60);
+/// Bounded: `ids` comes from the client, so at most this many id sets are kept (oldest evicted).
+const WEEKEND_KEYS: usize = 32;
+
 pub struct AppState {
     cg: Arc<Cg>,
     pending: Mutex<Option<Pending>>,
     next_id: AtomicU64,
+    weekend_cache: Mutex<HashMap<String, (Instant, Value)>>,
+    weekend_refreshing: Mutex<HashSet<String>>,
 }
 
 impl AppState {
     pub fn new(cg: Arc<Cg>) -> Self {
-        Self { cg, pending: Mutex::new(None), next_id: AtomicU64::new(1) }
+        Self {
+            cg,
+            pending: Mutex::new(None),
+            next_id: AtomicU64::new(1),
+            weekend_cache: Mutex::new(HashMap::new()),
+            weekend_refreshing: Mutex::new(HashSet::new()),
+        }
     }
 
     /// One desk build at a time; a successful desk is reused for 60 s, a failure is not kept.
@@ -242,10 +258,43 @@ fn parse_ids(raw: &str) -> Vec<String> {
     out
 }
 
+fn store_weekend(state: &AppState, key: &str, body: &Value) {
+    let mut cache = state.weekend_cache.lock().unwrap();
+    if !cache.contains_key(key)
+        && cache.len() >= WEEKEND_KEYS
+        && let Some(oldest) = cache.iter().min_by_key(|(_, (at, _))| *at).map(|(k, _)| k.clone())
+    {
+        cache.remove(&oldest);
+    }
+    cache.insert(key.to_string(), (Instant::now(), body.clone()));
+}
+
 async fn weekend(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
     let ids = parse_ids(param(&params, "ids"));
+    let key = ids.join(",");
+    let cached = state.weekend_cache.lock().unwrap().get(&key).map(|(at, body)| (at.elapsed(), body.clone()));
+    if let Some((age, body)) = cached {
+        if age < WEEKEND_FRESH {
+            return Json(body).into_response();
+        }
+        if age < WEEKEND_STALE {
+            if state.weekend_refreshing.lock().unwrap().insert(key.clone()) {
+                let state = state.clone();
+                tokio::spawn(async move {
+                    if let Ok(fresh) = crate::sessiondesk::weekend(&state.cg, &ids).await {
+                        store_weekend(&state, &key, &fresh);
+                    }
+                    state.weekend_refreshing.lock().unwrap().remove(&key);
+                });
+            }
+            return Json(body).into_response();
+        }
+    }
     match crate::sessiondesk::weekend(&state.cg, &ids).await {
-        Ok(body) => Json(body).into_response(),
+        Ok(body) => {
+            store_weekend(&state, &key, &body);
+            Json(body).into_response()
+        }
         Err(error) => api_error(error),
     }
 }
@@ -272,6 +321,23 @@ async fn only_get_head(request: Request, next: Next) -> Response {
 }
 
 pub fn router(cg: Arc<Cg>) -> Router {
+    routes(Arc::new(AppState::new(cg)))
+}
+
+/// Live server: same routes, and the default `/weekend` desk is built once at boot so the first visitor
+/// after a restart does not wait for the cold CoinGecko fan-out.
+pub fn live_router(cg: Arc<Cg>) -> Router {
+    let state = Arc::new(AppState::new(cg));
+    let warm = state.clone();
+    tokio::spawn(async move {
+        if let Ok(body) = crate::sessiondesk::weekend(&warm.cg, &[]).await {
+            store_weekend(&warm, "", &body);
+        }
+    });
+    routes(state)
+}
+
+fn routes(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/snapshots", get(snapshots))
@@ -292,7 +358,7 @@ pub fn router(cg: Arc<Cg>) -> Router {
         .fallback(not_found)
         .layer(middleware::from_fn(only_get_head))
         .layer(middleware::map_response(cors))
-        .with_state(Arc::new(AppState::new(cg)))
+        .with_state(state)
 }
 
 pub async fn shutdown_signal<F: Future<Output = ()>>(extra: F) {

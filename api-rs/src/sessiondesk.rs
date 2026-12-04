@@ -23,6 +23,10 @@ use crate::{
 };
 
 const TABLE_LIMIT: usize = 8;
+/// Parallel `/rwas/{id}?tokens=true` requests while picking the Solana names.
+const DETAIL_PARALLEL: usize = 8;
+/// RWA detail (token list per chain) barely changes, so it is cached for an hour.
+const DETAIL_TTL_MINUTES: u64 = 60;
 const TRADE_PAGE_CAP: usize = 10;
 
 // NYSE early close, confirmed 3 Dec 2026 against the 2026 holiday calendar: 13:00 ET.
@@ -590,17 +594,32 @@ pub async fn build_session_desk(cg: &Cg, ids: &[String]) -> Result<Value, ApiErr
     } else {
         markets.into_iter().filter(|m| m.get("id").and_then(Value::as_str).is_some_and(|id| wanted.contains(&id))).collect()
     };
+    // Details are fetched in parallel (they only say which chains a token lives on, so they keep for an hour);
+    // market order is kept, and the default table still stops at TABLE_LIMIT Solana names.
+    let queue_ref = &queue;
+    let details: Vec<Value> = map_pool(queue.len(), DETAIL_PARALLEL, |i| {
+        async move {
+            match queue_ref[i].get("id").and_then(Value::as_str) {
+                Some(id) => cg
+                    .get(&format!("/rwas/{id}?tokens=true"), mins(DETAIL_TTL_MINUTES))
+                    .await
+                    .map(|d| (*d).clone())
+                    .unwrap_or(serde_json::json!({ "tokens": [] })),
+                None => serde_json::json!({ "tokens": [] }),
+            }
+        }
+        .boxed()
+    })
+    .await;
     let mut picked: Vec<(Value, Value)> = Vec::new();
-    for market in queue {
+    for (market, detail) in queue.iter().zip(details) {
         if wanted.is_empty() && picked.len() >= TABLE_LIMIT {
             break;
         }
-        let Some(id) = market.get("id").and_then(Value::as_str) else { continue };
-        let detail = cg.get(&format!("/rwas/{id}?tokens=true"), mins(5)).await.map(|d| (*d).clone()).unwrap_or(serde_json::json!({ "tokens": [] }));
-        if solana_token(&detail).is_none() {
+        if market.get("id").and_then(Value::as_str).is_none() || solana_token(&detail).is_none() {
             continue;
         }
-        picked.push((market, detail));
+        picked.push((market.clone(), detail));
     }
     let picked_ref = &picked;
     let raws: Vec<Raw> = map_pool(picked.len(), 4, |i| {
