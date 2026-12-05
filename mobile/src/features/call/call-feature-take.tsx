@@ -17,6 +17,7 @@ import {
   memoForTerms,
   nowMs,
   randomNonce,
+  resultLabel,
   shownPrice,
   sideLabel,
   signedPayload,
@@ -60,9 +61,23 @@ function Row({ label, value }: { label: string; value: string }) {
 function OpenCall({ call }: { call: StoredCall }) {
   return (
     <View className="gap-2">
-      <Text className="text-sm font-semibold text-neutral-900 dark:text-white">Open call</Text>
+      <Text className="text-sm font-semibold text-neutral-900 dark:text-white">
+        {call.result ? 'Resolved call' : 'Open call'}
+      </Text>
+      {call.result ? <Row label="Result" value={resultLabel(call.result)} /> : null}
       <Row label="Side" value={sideLabel(call.side)} />
-      <Row label="CoinGecko price" value={shownPrice(call.price)} />
+      <Row label="Sealed price" value={shownPrice(call.price)} />
+      {call.result ? (
+        <Row
+          label={call.resolveProxy ? 'Tokenized Solana price (proxy)' : 'Resolution price'}
+          value={shownPrice(call.resolvePrice)}
+        />
+      ) : null}
+      {call.resolveProxy ? (
+        <Text className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+          Not the official quote. The NYSE was closed, so this is the tokenized Solana print from CoinGecko.
+        </Text>
+      ) : null}
       <Row label="Taken" value={whenText(call.at)} />
       <Row label="Expires" value={whenText(call.expiresAt)} />
       <Row label="Devnet memo" value={ellipsify(call.tx, 6)} />
@@ -76,7 +91,17 @@ function OpenCall({ call }: { call: StoredCall }) {
   )
 }
 
-export function CallFeatureTake({ assetId, price, note }: { assetId: string; price: number | null; note: string }) {
+export function CallFeatureTake({
+  assetId,
+  price,
+  note,
+  rwa,
+}: {
+  assetId: string
+  price: number | null
+  note: string
+  rwa: boolean
+}) {
   const wallet = useMobileWallet()
   const { client, cluster } = useAppCluster()
   const account = wallet.account
@@ -93,6 +118,7 @@ export function CallFeatureTake({ assetId, price, note }: { assetId: string; pri
   const stored = useQuery({
     queryKey: ['social-call', SOCIAL_BASE_URL, callId],
     enabled: callId != null && SOCIAL_BASE_URL != null,
+    refetchInterval: (query) => (callId && query.state.data?.result == null ? 15_000 : false),
     queryFn: async () => {
       try {
         return await fetchCall(SOCIAL_BASE_URL as string, callId as string)
@@ -133,6 +159,7 @@ export function CallFeatureTake({ assetId, price, note }: { assetId: string; pri
         nonce: randomNonce(),
         exp: Math.floor(nowMs() / 1000) + AUTH_TTL_SEC,
         tx,
+        kind: rwa ? 'rwa' : 'crypto',
       })
       const signedBytes = await wallet.signMessages(new TextEncoder().encode(canonical(payload)))
       if (!signedBytes) throw new Error('The wallet did not return a signature.')

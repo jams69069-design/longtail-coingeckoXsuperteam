@@ -23,7 +23,19 @@ async fn main() {
     let max = env::var("SOCIAL_RATE_PER_MINUTE")
         .and_then(|value| value.parse().ok())
         .unwrap_or(30);
-    let app = social::router(social::Social::postgres(store, &rpc, max));
+    let state = social::Social::postgres(store, &rpc, max);
+    let worker = std::sync::Arc::clone(&state);
+    tokio::spawn(async move {
+        loop {
+            match worker.resolve_due().await {
+                Ok(closed) if closed > 0 => println!("social: resolved {closed}"),
+                Ok(_) => {}
+                Err(()) => eprintln!("social: resolve failed"),
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+        }
+    });
+    let app = social::router(state);
     let port = env::var("PORT")
         .and_then(|value| value.parse::<u16>().ok())
         .unwrap_or(8790);

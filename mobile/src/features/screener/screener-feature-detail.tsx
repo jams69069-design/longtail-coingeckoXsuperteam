@@ -199,6 +199,7 @@ function Detail({ row, fetchedAt, updatedAt }: { row: ScreenerRow; fetchedAt: st
               : 'Paper call for 1 hour. The sealed price is the CoinGecko price on this screen. No funds move.'
         }
         price={row.price}
+        rwa={row.universe === 'rwa'}
       />
 
       <ScreenerUiAttribution fetchedAt={fetchedAt} updatedAt={updatedAt} />
