@@ -13,8 +13,9 @@
     "lint": "expo lint --fix",
     "lint:check": "expo lint",
     "start": "expo start",
-    "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "test": "node --test src/lib/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "web": "expo start --web"
   },
   "displayName": "MacroStrategy",
   "description": "MacroStrategy: Solana Mobile (Seeker) app for the Long Tail screener. Devnet only.",
