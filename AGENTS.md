@@ -5,11 +5,12 @@ Rules for everyone who works in this repo, human or AI. If a rule here conflicts
 ## Architecture
 
 - There is one backend, written in Rust: `api-rs/`. Don't add other server backends or server languages. The former Node API in `api/` was removed.
-- `api-rs` binaries: `api` (HTTP server), `record` (recorder), `anchor` (devnet anchoring tool), `backfill` (weekend backfill), `oracle` (Weekend Oracle on devnet).
+- `api-rs` binaries: `api` (HTTP server), `record` (recorder), `anchor` (devnet anchoring tool), `backfill` (weekend backfill), `oracle` (Weekend Oracle on devnet), `social` (paper calls: verifies a devnet Memo, mounts no keypair, not published by the web nginx).
 - The web app is Vite + React in `web/`. It calls the API under `/api/*`; Vite (dev) and nginx (container) strip the `/api` prefix.
 - nginx (`web/nginx.conf`) only lets `GET` and `HEAD` through to the API. Anything else gets 405. The Rust server enforces the same rule.
 - Compose services (`compose.yaml`):
   - `api`: Rust HTTP server on `127.0.0.1:8787`.
+ - `social` (profile `social`): paper calls on `127.0.0.1:8790`. Not on the edge network, not proxied by nginx, no keypair.
   - `web`: nginx serving the built front on `127.0.0.1:8080`, proxying `/api/` to `api`.
   - `recorder`: writes CoinGecko snapshots to `data/` on a schedule.
   - `oracle`: Weekend Oracle; commits and resolves the weekend on devnet.

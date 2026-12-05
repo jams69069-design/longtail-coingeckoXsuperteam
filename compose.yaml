@@ -1,6 +1,7 @@
 # docker compose up --build
 #   web      http://127.0.0.1:8080   (nginx, proxies /api to the api)
 #   api      http://127.0.0.1:8787   (/health, /desk, /snapshots)
+#   social   http://127.0.0.1:8790   (paper calls; not proxied by web)
 #   recorder writes a CoinGecko snapshot to ./data every 15 minutes
 #   ts       profile "public": Tailscale Funnel → http://web:8080 only
 #            (do not start until a key exists in TS_AUTHKEY_DIR)
@@ -50,6 +51,27 @@ services:
       DATA_DIR: /data
     ports:
       - "127.0.0.1:${API_PORT:-8787}:8787"
+  # Paper calls. Start with: docker compose --profile social up -d --build social
+  # Not on the edge network and not in nginx, so the GET-only web proxy never publishes it.
+  # No keypair volume. DATABASE_URL comes from the environment (.env is not committed).
+  # The profile keeps a missing DATABASE_URL from restarting this container on the recording host.
+  social:
+    <<: *hard
+    profiles: ["social"]
+    build: ./api-rs
+    image: longtail-api
+    command: ["social"]
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    networks:
+      - app
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8790"
+      DATABASE_URL: ${DATABASE_URL:-}
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL:-https://api.devnet.solana.com}
+    ports:
+      - "127.0.0.1:${SOCIAL_PORT:-8790}:8790"
   recorder:
     <<: *rust
     command: ["record"]

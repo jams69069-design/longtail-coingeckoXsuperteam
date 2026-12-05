@@ -14,6 +14,7 @@ pub mod screener;
 pub mod server;
 pub mod session;
 pub mod snapshots;
+pub mod social;
 pub mod solana;
 pub mod status;
 pub mod catalog;
