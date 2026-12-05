@@ -32,7 +32,7 @@ Rules for everyone who works in this repo, human or AI. If a rule here conflicts
   ```bash
   npm audit
   docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/google/osv-scanner:latest \
-    scan source -L package-lock.json -L web/package-lock.json -L api-rs/Cargo.lock
+    scan source -L package-lock.json -L web/package-lock.json -L mobile/package-lock.json -L api-rs/Cargo.lock
   ```
 - Solana is devnet only. No mainnet.
 - The public surface is read-only (GET/HEAD) behind nginx. Any new POST route or newly exposed service must be reviewed before it is opened.

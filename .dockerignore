@@ -9,3 +9,4 @@ api-rs/target
 .env.local
 .cargo-cache
 data
+mobile
