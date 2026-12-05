@@ -112,14 +112,16 @@ Comentarios, follows, DMs, moderación, imágenes de perfil, tokenomics propio, 
 
 Lo que falta del MVP, partido el 5 dic 2026. Cada fila es una issue. El bloqueo es la relación nativa de GitHub, no solo el texto.
 
-| Issue | Entrega | SP | Bloqueada por |
+M1, M2 y M3 están en `main` (commits `36ab683` y `76b625f`, issues #1 cerrada). No tienen issue abierta.
+
+| Issue | Feature | SP | Bloqueada por |
 |---|---|---:|---|
-| [#7](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/7) | Una call paper queda sellada y se ve en el detalle del activo | 8 | nadie |
-| [#8](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/8) | La call vencida se resuelve en win, loss o flat | 5 | #7 |
-| [#9](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/9) | Un activo seguido avisa cuando la señal sale de WAIT | 5 | #7 |
-| [#10](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/10) | La call resuelta se revela y se comparte | 5 | #8 |
-| [#11](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/11) | Feed y leaderboard de calls firmadas y resueltas | 3 | #8 |
-| [#12](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/12) | APK final, README y video listos para el envío | 5 | #8, #9, #10, #11 |
+| [#7](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/7) | M4 Tomar call | 8 | nadie |
+| [#8](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/8) | M5 Resolución | 5 | #7 |
+| [#10](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/10) | M6 Reveal y share card | 5 | #8 |
+| [#9](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/9) | M7 Alertas push | 5 | #7 |
+| [#11](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/11) | M8 Feed y leaderboard | 3 | #8 |
+| [#12](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/12) | Envío (fase 5, fuera de la tabla MVP) | 5 | #8, #9, #10, #11 |
 
 #7 arranca ya. #8 y #9 pueden ir en paralelo después de #7. #10 y #11 esperan la resolución. #12 cierra el track.
 
