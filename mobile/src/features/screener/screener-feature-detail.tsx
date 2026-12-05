@@ -18,7 +18,7 @@ import {
   liquidityChangeText,
   tradesText,
 } from '@/lib/screener'
-import { errorText, useSessionDesk, useScreener, useTape } from './data-access/api-client'
+import { errorText, useSessionAsset, useScreener, useTape } from './data-access/api-client'
 import { ScreenerUiAttribution } from './ui/screener-ui-attribution'
 import { ScreenerUiBadge } from './ui/screener-ui-badge'
 import { ScreenerUiError, ScreenerUiLoading } from './ui/screener-ui-state'
@@ -49,18 +49,19 @@ export function ScreenerFeatureDetail({ id }: { id: string }) {
   const row = screener.data?.rows.find((r) => r.id === id) ?? null
 
   if (screener.isPending) return <ScreenerUiLoading label="Loading the screener…" />
-  if (screener.isError)
+  // A failed background refresh keeps the cached body on screen; the error shows only when there is nothing.
+  if (!screener.data)
     return <ScreenerUiError message={errorText(screener.error)} onRetry={() => void screener.refetch()} />
   if (!row) return <ScreenerUiError message="This asset is not in the screener right now." />
 
-  return <Detail fetchedAt={screener.data.fetchedAt} row={row} />
+  return <Detail fetchedAt={screener.data.fetchedAt} row={row} updatedAt={screener.dataUpdatedAt} />
 }
 
-function Detail({ row, fetchedAt }: { row: ScreenerRow; fetchedAt: string }) {
+function Detail({ row, fetchedAt, updatedAt }: { row: ScreenerRow; fetchedAt: string; updatedAt: number }) {
   const tape = useTape(tapePath(row))
   const isRwa = row.universe === 'rwa'
-  const desk = useSessionDesk(isRwa ? row.id : null)
-  const asset: SessionAsset | null = isRwa ? (desk.data?.assets?.find((a) => a.id === row.id) ?? null) : null
+  const desk = useSessionAsset(isRwa ? row.id : null)
+  const asset: SessionAsset | null = isRwa ? desk.asset : null
   const move = moveOf(row)
   const reading = tape.data?.reading
   const conviction = row.conviction
@@ -89,7 +90,7 @@ function Detail({ row, fetchedAt }: { row: ScreenerRow; fetchedAt: string }) {
           </Text>
         ) : tape.isPending ? (
           <ScreenerUiLoading label="Reading the tape…" />
-        ) : tape.isError ? (
+        ) : !tape.data ? (
           <ScreenerUiError message={errorText(tape.error)} onRetry={() => void tape.refetch()} />
         ) : reading ? (
           <>
@@ -161,10 +162,10 @@ function Detail({ row, fetchedAt }: { row: ScreenerRow; fetchedAt: string }) {
           title="NYSE close and trades"
           note="The Solana price is the tokenized print, a proxy for the stock, not the official quote. Trades split the latest Solana swaps into the regular NYSE session and the hours after the close; empty when the sample does not cross the close."
         >
-          {desk.isPending ? (
+          {asset == null && desk.isPending ? (
             <ScreenerUiLoading label="Loading the session desk…" />
-          ) : desk.isError ? (
-            <ScreenerUiError message={errorText(desk.error)} onRetry={() => void desk.refetch()} />
+          ) : asset == null && desk.isError ? (
+            <ScreenerUiError message={errorText(desk.error)} onRetry={desk.refetch} />
           ) : (
             <>
               <Line label="NYSE close" value={usd(asset?.sessionClose)} />
@@ -187,7 +188,7 @@ function Detail({ row, fetchedAt }: { row: ScreenerRow; fetchedAt: string }) {
         <Text className="text-xs text-neutral-500 dark:text-neutral-400">Screener note: {row.risk}</Text>
       ) : null}
 
-      <ScreenerUiAttribution fetchedAt={fetchedAt} />
+      <ScreenerUiAttribution fetchedAt={fetchedAt} updatedAt={updatedAt} />
     </ShellUiPage>
   )
 }

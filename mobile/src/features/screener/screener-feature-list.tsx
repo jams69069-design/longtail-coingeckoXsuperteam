@@ -4,7 +4,7 @@ import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
 import type { Universe } from '@/lib/api-types'
 import { badgeCounts, filterRows } from '@/lib/screener'
 import { errorText, useScreener } from './data-access/api-client'
-import { ScreenerUiAttribution } from './ui/screener-ui-attribution'
+import { ScreenerUiAttribution, ScreenerUiUpdated } from './ui/screener-ui-attribution'
 import { ScreenerUiRow } from './ui/screener-ui-row'
 import { ScreenerUiError, ScreenerUiLoading } from './ui/screener-ui-state'
 
@@ -19,6 +19,12 @@ export function ScreenerFeatureList() {
   const [universe, setUniverse] = useState<Universe>('all')
   // One request for every universe; the filter runs on the device.
   const screener = useScreener('all')
+  // The pull spinner is for a pull only; the background refresh of saved data shows as "refreshing…" in the header.
+  const [pulling, setPulling] = useState(false)
+  const onPull = () => {
+    setPulling(true)
+    void screener.refetch().finally(() => setPulling(false))
+  }
   const rows = useMemo(() => filterRows(screener.data?.rows ?? [], universe), [screener.data, universe])
   const counts = badgeCounts(rows)
 
@@ -50,6 +56,12 @@ export function ScreenerFeatureList() {
           {screener.data.partial ? ' · partial: some sources did not answer' : ''}
         </Text>
       ) : null}
+      {screener.data ? <ScreenerUiUpdated updatedAt={screener.dataUpdatedAt} refreshing={screener.isFetching} /> : null}
+      {screener.data && screener.isError && !screener.isFetching ? (
+        <Text className="text-xs text-amber-700 dark:text-amber-400">
+          Showing saved data: the refresh failed ({errorText(screener.error)}).
+        </Text>
+      ) : null}
     </View>
   )
 
@@ -63,7 +75,7 @@ export function ScreenerFeatureList() {
       ListEmptyComponent={
         screener.isPending ? (
           <ScreenerUiLoading label="Scoring RWA pools, Solana tokens, and CoinGecko majors…" />
-        ) : screener.isError ? (
+        ) : screener.isError && !screener.data ? (
           <ScreenerUiError message={errorText(screener.error)} onRetry={() => void screener.refetch()} />
         ) : (
           <Text className="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">
@@ -71,9 +83,13 @@ export function ScreenerFeatureList() {
           </Text>
         )
       }
-      ListFooterComponent={screener.data ? <ScreenerUiAttribution fetchedAt={screener.data.fetchedAt} /> : undefined}
+      ListFooterComponent={
+        screener.data ? (
+          <ScreenerUiAttribution fetchedAt={screener.data.fetchedAt} updatedAt={screener.dataUpdatedAt} />
+        ) : undefined
+      }
       ListHeaderComponent={header}
-      refreshControl={<RefreshControl refreshing={screener.isRefetching} onRefresh={() => void screener.refetch()} />}
+      refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} />}
       renderItem={({ item }) => <ScreenerUiRow row={item} />}
     />
   )

@@ -45,15 +45,27 @@ const WEEKEND_FRESH: Duration = Duration::from_secs(60);
 const WEEKEND_STALE: Duration = Duration::from_secs(30 * 60);
 /// Bounded: `ids` comes from the client, so at most this many id sets are kept (oldest evicted).
 const WEEKEND_KEYS: usize = 32;
+/// Keeper (live server only): every `WEEKEND_KEEPER_TICK` it rebuilds, one at a time, the default body and each
+/// id set a client asked for within `WEEKEND_KEEP_WARM`, once the body is `WEEKEND_REFRESH_AFTER` old. The cache
+/// is warm at boot and never reaches `WEEKEND_STALE`, so no request waits for a cold CoinGecko fan-out.
+const WEEKEND_KEEPER_TICK: Duration = Duration::from_secs(30);
+const WEEKEND_REFRESH_AFTER: Duration = Duration::from_secs(4 * 60);
+const WEEKEND_KEEP_WARM: Duration = WEEKEND_STALE;
 /// `/screener` is cached 120 s (fresh) and served stale-while-revalidate up to 15 min.
 const SCREENER_FRESH: Duration = Duration::from_secs(120);
 const SCREENER_STALE: Duration = Duration::from_secs(15 * 60);
+
+struct WeekendEntry {
+    built: Instant,
+    hit: Instant,
+    body: Value,
+}
 
 pub struct AppState {
     cg: Arc<Cg>,
     pending: Mutex<Option<Pending>>,
     next_id: AtomicU64,
-    weekend_cache: Mutex<HashMap<String, (Instant, Value)>>,
+    weekend_cache: Mutex<HashMap<String, WeekendEntry>>,
     weekend_refreshing: Mutex<HashSet<String>>,
     screener_cache: Mutex<HashMap<&'static str, (Instant, ScreenerResponse)>>,
     screener_refreshing: Mutex<HashSet<&'static str>>,
@@ -348,34 +360,82 @@ fn parse_ids(raw: &str) -> Vec<String> {
 }
 
 fn store_weekend(state: &AppState, key: &str, body: &Value) {
+    let now = Instant::now();
     let mut cache = state.weekend_cache.lock().unwrap();
-    if !cache.contains_key(key)
-        && cache.len() >= WEEKEND_KEYS
-        && let Some(oldest) = cache.iter().min_by_key(|(_, (at, _))| *at).map(|(k, _)| k.clone())
+    if let Some(entry) = cache.get_mut(key) {
+        entry.built = now;
+        entry.body = body.clone();
+        return;
+    }
+    if cache.len() >= WEEKEND_KEYS
+        && let Some(oldest) = cache.iter().min_by_key(|(_, e)| e.hit).map(|(k, _)| k.clone())
     {
         cache.remove(&oldest);
     }
-    cache.insert(key.to_string(), (Instant::now(), body.clone()));
+    cache.insert(key.to_string(), WeekendEntry { built: now, hit: now, body: body.clone() });
+}
+
+/// Rebuilds one id set unless a rebuild of it is already running. A failed build keeps the last good body.
+async fn refresh_weekend(state: &Arc<AppState>, key: &str) {
+    if !state.weekend_refreshing.lock().unwrap().insert(key.to_string()) {
+        return;
+    }
+    let ids = parse_ids(key);
+    if let Ok(fresh) = crate::sessiondesk::weekend(&state.cg, &ids).await {
+        store_weekend(state, key, &fresh);
+    }
+    state.weekend_refreshing.lock().unwrap().remove(key);
+}
+
+/// Id sets the keeper should rebuild now: the default one (always kept, built if missing) and any other set
+/// hit within `WEEKEND_KEEP_WARM`, when older than `WEEKEND_REFRESH_AFTER`. The default comes first.
+fn weekend_due(state: &AppState) -> Vec<String> {
+    let cache = state.weekend_cache.lock().unwrap();
+    let mut due = Vec::new();
+    if cache.get("").is_none_or(|e| e.built.elapsed() >= WEEKEND_REFRESH_AFTER) {
+        due.push(String::new());
+    }
+    let mut others: Vec<(&String, &WeekendEntry)> = cache
+        .iter()
+        .filter(|(k, e)| !k.is_empty() && e.hit.elapsed() < WEEKEND_KEEP_WARM && e.built.elapsed() >= WEEKEND_REFRESH_AFTER)
+        .collect();
+    others.sort_by_key(|(_, e)| e.built);
+    due.extend(others.into_iter().map(|(k, _)| k.clone()));
+    due
+}
+
+/// One keeper pass: rebuilds every due id set, sequentially, so the keeper never fans out in parallel.
+async fn keep_weekend_warm(state: &Arc<AppState>) {
+    for key in weekend_due(state) {
+        refresh_weekend(state, &key).await;
+    }
+}
+
+fn spawn_weekend_keeper(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(WEEKEND_KEEPER_TICK);
+        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            tick.tick().await;
+            keep_weekend_warm(&state).await;
+        }
+    })
 }
 
 async fn weekend(State(state): State<Arc<AppState>>, Query(params): Query<Params>) -> Response {
     let ids = parse_ids(param(&params, "ids"));
     let key = ids.join(",");
-    let cached = state.weekend_cache.lock().unwrap().get(&key).map(|(at, body)| (at.elapsed(), body.clone()));
+    let cached = state.weekend_cache.lock().unwrap().get_mut(&key).map(|e| {
+        e.hit = Instant::now();
+        (e.built.elapsed(), e.body.clone())
+    });
     if let Some((age, body)) = cached {
         if age < WEEKEND_FRESH {
             return Json(body).into_response();
         }
         if age < WEEKEND_STALE {
-            if state.weekend_refreshing.lock().unwrap().insert(key.clone()) {
-                let state = state.clone();
-                tokio::spawn(async move {
-                    if let Ok(fresh) = crate::sessiondesk::weekend(&state.cg, &ids).await {
-                        store_weekend(&state, &key, &fresh);
-                    }
-                    state.weekend_refreshing.lock().unwrap().remove(&key);
-                });
-            }
+            let state = state.clone();
+            tokio::spawn(async move { refresh_weekend(&state, &key).await });
             return Json(body).into_response();
         }
     }
@@ -413,16 +473,11 @@ pub fn router(cg: Arc<Cg>) -> Router {
     routes(Arc::new(AppState::new(cg)))
 }
 
-/// Live server: same routes, and the default `/weekend` desk is built once at boot so the first visitor
-/// after a restart does not wait for the cold CoinGecko fan-out.
+/// Live server: same routes, plus the `/weekend` keeper. Its first pass runs at boot, so the first visitor
+/// after a restart does not wait for the cold CoinGecko fan-out, and later passes refresh before expiry.
 pub fn live_router(cg: Arc<Cg>) -> Router {
     let state = Arc::new(AppState::new(cg));
-    let warm = state.clone();
-    tokio::spawn(async move {
-        if let Ok(body) = crate::sessiondesk::weekend(&warm.cg, &[]).await {
-            store_weekend(&warm, "", &body);
-        }
-    });
+    spawn_weekend_keeper(state.clone());
     routes(state)
 }
 
@@ -556,5 +611,119 @@ mod phase2_http_tests {
         }
 
         server.abort();
+    }
+}
+
+#[cfg(test)]
+mod weekend_keeper_tests {
+    use super::*;
+    use crate::session::et_instant;
+
+    const ORIGIN: &str = "https://pro-api.coingecko.com/api/v3";
+
+    /// Replay with empty RWA markets: the desk builds (no assets) for the default and for any id set.
+    fn state() -> Arc<AppState> {
+        let mut r = HashMap::new();
+        for per_page in [20, 50] {
+            r.insert(
+                format!("/rwas/markets?order=volume_desc&per_page={per_page}&page=1&sparkline=false"),
+                Ok(Arc::new(json!([]))),
+            );
+        }
+        Arc::new(AppState::new(Arc::new(Cg::replay(r, et_instant(2026, 12, 5, 12, 0), ORIGIN))))
+    }
+
+    fn put(state: &AppState, key: &str, built_ago: Duration, hit_ago: Duration) {
+        let now = Instant::now();
+        state.weekend_cache.lock().unwrap().insert(
+            key.to_string(),
+            WeekendEntry { built: now - built_ago, hit: now - hit_ago, body: json!({ "old": true }) },
+        );
+    }
+
+    fn built_age(state: &AppState, key: &str) -> Option<Duration> {
+        state.weekend_cache.lock().unwrap().get(key).map(|e| e.built.elapsed())
+    }
+
+    #[tokio::test]
+    async fn keeper_warms_the_default_weekend_at_boot_without_any_client() {
+        let state = state();
+        let keeper = spawn_weekend_keeper(state.clone());
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while built_age(&state, "").is_none() && Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        keeper.abort();
+        assert!(built_age(&state, "").is_some(), "the default /weekend body must be built by the keeper alone");
+
+        // A request right after boot is served from the warm entry, and only records the hit.
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let built_before = state.weekend_cache.lock().unwrap()[""].built;
+        let server = tokio::spawn(axum::serve(listener, routes(state.clone())).into_future());
+        let res = reqwest::get(format!("http://{addr}/weekend")).await.unwrap();
+        assert_eq!(res.status(), 200);
+        server.abort();
+        assert_eq!(state.weekend_cache.lock().unwrap()[""].built, built_before, "served from the warm entry, no rebuild");
+    }
+
+    #[test]
+    fn due_list_has_the_missing_default_first_then_stale_keys_that_clients_still_ask_for() {
+        let state = state();
+        let fresh = Duration::from_secs(10);
+        let stale = WEEKEND_REFRESH_AFTER + Duration::from_secs(1);
+        put(&state, "apple", stale, fresh);
+        put(&state, "nvidia", stale + Duration::from_secs(60), fresh);
+        put(&state, "tesla", fresh, fresh);
+        put(&state, "abandoned", stale, WEEKEND_KEEP_WARM + Duration::from_secs(1));
+        assert_eq!(weekend_due(&state), vec!["".to_string(), "nvidia".into(), "apple".into()]);
+
+        put(&state, "", fresh, fresh);
+        assert_eq!(weekend_due(&state), vec!["nvidia".to_string(), "apple".into()]);
+    }
+
+    #[tokio::test]
+    async fn a_keeper_pass_rebuilds_due_keys_and_leaves_fresh_or_abandoned_ones() {
+        let state = state();
+        let fresh = Duration::from_secs(10);
+        let stale = WEEKEND_REFRESH_AFTER + Duration::from_secs(1);
+        let abandoned = WEEKEND_KEEP_WARM + Duration::from_secs(1);
+        put(&state, "", stale, abandoned);
+        put(&state, "nvidia", stale, fresh);
+        put(&state, "tesla", fresh, fresh);
+        put(&state, "apple", stale, abandoned);
+
+        keep_weekend_warm(&state).await;
+
+        assert!(built_age(&state, "").unwrap() < fresh, "the default is kept warm even with no recent hit");
+        assert!(built_age(&state, "nvidia").unwrap() < fresh);
+        assert!(built_age(&state, "tesla").unwrap() >= fresh);
+        assert!(built_age(&state, "apple").unwrap() >= stale);
+        assert!(weekend_due(&state).is_empty());
+        assert!(state.weekend_refreshing.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_failed_rebuild_keeps_the_last_good_body() {
+        let state = Arc::new(AppState::new(Arc::new(Cg::replay(HashMap::new(), et_instant(2026, 12, 5, 12, 0), ORIGIN))));
+        let stale = WEEKEND_REFRESH_AFTER + Duration::from_secs(1);
+        put(&state, "nvidia", stale, Duration::ZERO);
+        refresh_weekend(&state, "nvidia").await;
+        let cache = state.weekend_cache.lock().unwrap();
+        assert_eq!(cache["nvidia"].body, json!({ "old": true }));
+        assert!(cache["nvidia"].built.elapsed() >= stale);
+    }
+
+    #[test]
+    fn store_evicts_the_least_recently_hit_key_when_full() {
+        let state = state();
+        for i in 0..WEEKEND_KEYS {
+            put(&state, &format!("k{i}"), Duration::ZERO, Duration::from_secs(1000 - i as u64));
+        }
+        store_weekend(&state, "new", &json!({}));
+        let cache = state.weekend_cache.lock().unwrap();
+        assert_eq!(cache.len(), WEEKEND_KEYS);
+        assert!(!cache.contains_key("k0"));
+        assert!(cache.contains_key("new"));
     }
 }
