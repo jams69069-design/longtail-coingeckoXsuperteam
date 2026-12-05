@@ -108,6 +108,23 @@ Comentarios, follows, DMs, moderación, imágenes de perfil, tokenomics propio, 
 - README separado (antes vs desde 1 dic), `.env.example`, 2–4 screenshots/GIFs, secciones `"How Coingecko API is used"` y `"How Solana Mobile is used"`, video ≤3 min con wallet flow, y submit en Superteam Earn antes del **15 dic 23:59 UTC** (dejando día 14 como colchón).
 - **Gate:** CI verde, APK final publicado en GitHub Release y submission enviada.
 
+## Slices
+
+Lo que falta del MVP, partido el 5 dic 2026. Cada fila es una issue. El bloqueo es la relación nativa de GitHub, no solo el texto.
+
+| Issue | Entrega | SP | Bloqueada por |
+|---|---|---:|---|
+| [#7](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/7) | Una call paper queda sellada y se ve en el detalle del activo | 8 | nadie |
+| [#8](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/8) | La call vencida se resuelve en win, loss o flat | 5 | #7 |
+| [#9](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/9) | Un activo seguido avisa cuando la señal sale de WAIT | 5 | #7 |
+| [#10](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/10) | La call resuelta se revela y se comparte | 5 | #8 |
+| [#11](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/11) | Feed y leaderboard de calls firmadas y resueltas | 3 | #8 |
+| [#12](https://github.com/jfiora/longtail-coingeckoXsuperteam/issues/12) | APK final, README y video listos para el envío | 5 | #8, #9, #10, #11 |
+
+#7 arranca ya. #8 y #9 pueden ir en paralelo después de #7. #10 y #11 esperan la resolución. #12 cierra el track.
+
+M1–M3 y la UI de analytics en `web/` ya están en `main`. No tienen issue nueva. QR, widget, Jupiter, SKR, Genesis y dApp Store siguen fuera.
+
 ## Decisiones pendientes
 
 Ninguna. Resueltas el 4 dic: Postgres en Railway, vencimiento único de 1 h, nombre **MacroStrategy**, stack Expo + React Native + TypeScript (no Kotlin).
