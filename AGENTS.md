@@ -26,7 +26,7 @@ Rules for everyone who works in this repo, human or AI. If a rule here conflicts
 
 ## Task tracking (ClickUp + GitHub Issues)
 
-Tasks live in ClickUp, folder `longtail` in the nudu space: lists Roadmap, Desarrollo, and Bugs e incidentes. Statuses: backlog, asignada, en curso, en revisión, hecha.
+Tasks live in ClickUp, folder `longtail` in the nudu space: lists Roadmap (`1600680000002891`), Desarrollo (`1600680000002892`), and Bugs e incidentes (`1600680000002893`). Statuses: backlog, asignada, en curso, en revisión, hecha.
 
 1. Read the ClickUp task and its GitHub issue (title `[CU-<id>] ...`) before starting. Move the task to **en curso**.
 2. Branch and PR names include `CU-<id>`, e.g. `cu-<id>-short-description`; the PR title starts with `[CU-<id>]` and the body links the task and closes the issue.
