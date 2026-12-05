@@ -49,7 +49,7 @@ const WEEKEND_KEYS: usize = 32;
 /// id set a client asked for within `WEEKEND_KEEP_WARM`, once the body is `WEEKEND_REFRESH_AFTER` old. The cache
 /// is warm at boot and never reaches `WEEKEND_STALE`, so no request waits for a cold CoinGecko fan-out.
 const WEEKEND_KEEPER_TICK: Duration = Duration::from_secs(30);
-const WEEKEND_REFRESH_AFTER: Duration = Duration::from_secs(4 * 60);
+const WEEKEND_REFRESH_AFTER: Duration = Duration::from_secs(15 * 60);
 const WEEKEND_KEEP_WARM: Duration = WEEKEND_STALE;
 /// `/screener` is cached 120 s (fresh) and served stale-while-revalidate up to 15 min.
 const SCREENER_FRESH: Duration = Duration::from_secs(120);
