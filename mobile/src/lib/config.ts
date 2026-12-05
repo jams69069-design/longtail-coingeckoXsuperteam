@@ -21,3 +21,5 @@ export function apiUrl(base: string, path: string): string {
 
 // Expo inlines EXPO_PUBLIC_* at build time only with this exact dotted access.
 export const API_BASE_URL = normalizeBaseUrl(process.env.EXPO_PUBLIC_API_URL)
+// social accepts POST /calls. It is a different origin from the GET-only web proxy.
+export const SOCIAL_BASE_URL = normalizeBaseUrl(process.env.EXPO_PUBLIC_SOCIAL_URL)

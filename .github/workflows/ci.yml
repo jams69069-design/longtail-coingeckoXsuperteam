@@ -32,7 +32,7 @@ jobs:
       - run: npm run build
       - name: browser hash check
         run: node --test web/src/lib/verify.test.ts
-      - name: cargo test
+      - name: cargo test (api-rs, including the social binary)
         working-directory: api-rs
         run: cargo test --locked
       - name: docker compose build

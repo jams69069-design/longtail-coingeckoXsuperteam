@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 
+import { CallFeatureTake } from '@/features/call/call-feature-take'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import type { ScreenerRow, SessionAsset } from '@/lib/api-types'
 import { EMPTY, compactUsd, plain, reserveUsd, shortAddress, signed, usd } from '@/lib/format'
@@ -187,6 +188,18 @@ function Detail({ row, fetchedAt, updatedAt }: { row: ScreenerRow; fetchedAt: st
       {row.risk ? (
         <Text className="text-xs text-neutral-500 dark:text-neutral-400">Screener note: {row.risk}</Text>
       ) : null}
+
+      <CallFeatureTake
+        assetId={row.id}
+        note={
+          row.universe === 'rwa'
+            ? 'Paper call for 1 hour. The sealed price is the tokenized CoinGecko print, a proxy for the stock, not the official quote. No funds move.'
+            : row.source === 'coingecko-spot'
+              ? 'Paper call for 1 hour. The sealed price is the CoinGecko spot print, a proxy. No funds move.'
+              : 'Paper call for 1 hour. The sealed price is the CoinGecko price on this screen. No funds move.'
+        }
+        price={row.price}
+      />
 
       <ScreenerUiAttribution fetchedAt={fetchedAt} updatedAt={updatedAt} />
     </ShellUiPage>

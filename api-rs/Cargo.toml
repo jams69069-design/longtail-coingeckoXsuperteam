@@ -28,6 +28,10 @@ path = "src/bin/backfill.rs"
 name = "oracle"
 path = "src/bin/oracle.rs"
 
+[[bin]]
+name = "social"
+path = "src/bin/social.rs"
+
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "net", "process"] }
@@ -40,6 +44,11 @@ ed25519-dalek = "3"
 bs58 = "0.5"
 base64 = "0.22"
 jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+getrandom = "0.4"
+tokio-postgres = "0.7"
+tokio-postgres-rustls = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
 
 [profile.release]
 lto = "thin"

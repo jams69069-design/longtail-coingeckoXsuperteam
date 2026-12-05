@@ -4,7 +4,7 @@ Android app for the Long Tail project (Solana Mobile / Seeker track). Expo + Rea
 `npx solana-mobile@latest create --template expo-kit-wallet` (official template, `@solana/kit` + Mobile Wallet Adapter).
 Spec: [`docs/plans/seeker-app.md`](../docs/plans/seeker-app.md).
 
-Status: **Phase 2 (M1–M3)**.
+Status: **M1–M4**. M4 takes a paper call: Long, Short, or Wait, signed as a devnet Memo and stored by `social`.
 
 - **M1:** connect a wallet over MWA, show the full address, and sign a plain message. Devnet only: the cluster list has
   devnet and nothing else, and the template's mainnet reads (`.skr` domain, Genesis Token) were removed.
@@ -25,8 +25,10 @@ Every screen with data shows "Data by Coingecko API" and "Not financial advice".
 ## API URL
 
 The app reads the `api-rs` base URL from `EXPO_PUBLIC_API_URL` at build time (see [`.env.example`](.env.example)).
-Without it, the data screens show a configuration error. The app only sends `GET` requests and never holds a
-CoinGecko key. For an emulator against a local `api-rs`, use `http://10.0.2.2:8787`.
+Without it, the data screens show a configuration error. Screener reads are `GET` and the app never holds a
+CoinGecko key. Taking a call `POST`s to `social` (`EXPO_PUBLIC_SOCIAL_URL`), which checks the wallet signature
+and the devnet Memo. For an emulator against a local `api-rs`, use `http://10.0.2.2:8787` and
+`http://10.0.2.2:8790` for social.
 
 ```bash
 EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 npm run android
