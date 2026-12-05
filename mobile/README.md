@@ -4,7 +4,9 @@ Android app for the Long Tail project (Solana Mobile / Seeker track). Expo + Rea
 `npx solana-mobile@latest create --template expo-kit-wallet` (official template, `@solana/kit` + Mobile Wallet Adapter).
 Spec: [`docs/plans/seeker-app.md`](../docs/plans/seeker-app.md).
 
-Status: **M1–M4**. M4 takes a paper call: Long, Short, or Wait, signed as a devnet Memo and stored by `social`.
+Status: **M1–M5**. M4 takes a paper call: Long, Short, or Wait, signed as a devnet Memo and stored by `social`.
+M5 closes it when the hour is up: win, loss, or flat from the CoinGecko price. An RWA that expires outside
+NYSE hours uses the tokenized Solana price, and the screen labels that print as a proxy, not the official quote.
 
 - **M1:** connect a wallet over MWA, show the full address, and sign a plain message. Devnet only: the cluster list has
   devnet and nothing else, and the template's mainnet reads (`.skr` domain, Genesis Token) were removed.

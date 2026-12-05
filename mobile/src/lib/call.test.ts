@@ -8,6 +8,7 @@ import {
   memoForTerms,
   randomNonce,
   readStoredCall,
+  resultLabel,
   shownPrice,
   sideLabel,
   signedPayload,
@@ -58,8 +59,34 @@ test('the signed payload keeps the nonce and the expiry', () => {
   )
 })
 
+test('a signed rwa payload names the kind and leaves the memo terms alone', () => {
+  const terms = draftCall({ asset: 'nvidia-2', side: 'long', price: 106.2, nowMs: at })
+  assert.ok(terms)
+  const payload = signedPayload(terms, {
+    nonce: '0123456789abcdef0123456789abcdef',
+    exp: 1764950700,
+    tx: 'sig',
+    kind: 'rwa',
+  })
+  assert.equal(
+    canonical(payload),
+    '{"asset":"nvidia-2","at":"2026-12-05T18:00:00.000Z","exp":1764950700,"expiresAt":"2026-12-05T19:00:00.000Z","kind":"rwa","nonce":"0123456789abcdef0123456789abcdef","price":106.2,"side":"long","tx":"sig","v":1}',
+  )
+  assert.equal(canonical(termsJson(terms)), canonical({
+    asset: 'nvidia-2',
+    at: terms.at,
+    expiresAt: terms.expiresAt,
+    price: 106.2,
+    side: 'long',
+  }))
+})
+
 test('labels stay empty when the value is missing', () => {
   assert.equal(sideLabel('long'), 'Long')
+  assert.equal(resultLabel('win'), 'Win')
+  assert.equal(resultLabel('loss'), 'Loss')
+  assert.equal(resultLabel('flat'), 'Flat')
+  assert.equal(resultLabel(null), EMPTY)
   assert.equal(sideLabel('nope'), EMPTY)
   assert.equal(whenText(null), EMPTY)
   assert.equal(whenText('not-a-date'), EMPTY)
@@ -99,7 +126,25 @@ test('a stored call with no price renders empty, never 0', () => {
   assert.equal(readStoredCall({ ...base }).price, null)
   assert.equal(shownPrice(readStoredCall({ ...base, price: null }).price), EMPTY)
   assert.equal(readStoredCall({ ...base, price: 106.2 }).price, 106.2)
+  assert.equal(readStoredCall({ ...base, price: 106.2 }).result, null)
+  assert.equal(readStoredCall({ ...base, price: 106.2 }).resolvePrice, null)
+  assert.equal(readStoredCall({ ...base, price: 106.2 }).resolveProxy, false)
+  const resolved = readStoredCall({
+    ...base,
+    price: 100,
+    result: 'win',
+    resolvePrice: 110,
+    resolveProxy: true,
+    kind: 'rwa',
+  })
+  assert.equal(resolved.result, 'win')
+  assert.equal(resolved.resolvePrice, 110)
+  assert.equal(resolved.kind, 'rwa')
+  assert.equal(resolved.resolveProxy, true)
+  assert.equal(shownPrice(readStoredCall({ ...base, price: 100, result: 'loss', resolvePrice: 0 }).resolvePrice), EMPTY)
+  assert.equal(shownPrice(readStoredCall({ ...base, price: 100, result: 'flat', resolvePrice: null }).resolvePrice), EMPTY)
   assert.throws(() => readStoredCall({ ...base, cluster: 'mainnet', price: 1 }), /could not be read/)
+  assert.throws(() => readStoredCall({ ...base, price: 1, result: 'draw' }), /could not be read/)
 })
 
 test('submit and fetch read the stored call, and the server message is kept', async () => {

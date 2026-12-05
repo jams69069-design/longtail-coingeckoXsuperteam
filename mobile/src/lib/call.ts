@@ -5,6 +5,8 @@ import { apiUrl } from './config.ts'
 import { canonical, memoFor, sha256Hex, type Json } from './verify.ts'
 
 export type CallSide = 'long' | 'short' | 'wait'
+export type CallKind = 'crypto' | 'rwa'
+export type CallResult = 'win' | 'loss' | 'flat'
 
 export const CALL_TTL_MS = 60 * 60 * 1000
 export const AUTH_TTL_SEC = 10 * 60
@@ -27,6 +29,10 @@ export type StoredCall = {
   expiresAt: string
   tx: string
   memo: string
+  kind: CallKind
+  result: CallResult | null
+  resolvePrice: number | null
+  resolveProxy: boolean
   cluster: 'devnet'
   paper: true
 }
@@ -77,8 +83,11 @@ export function termsJson(terms: CallTerms): Json {
   }
 }
 
-export function signedPayload(terms: CallTerms, extra: { nonce: string; exp: number; tx: string }): Json {
-  return {
+export function signedPayload(
+  terms: CallTerms,
+  extra: { nonce: string; exp: number; tx: string; kind?: CallKind },
+): Json {
+  const payload: Json = {
     asset: terms.asset,
     at: terms.at,
     exp: extra.exp,
@@ -89,6 +98,8 @@ export function signedPayload(terms: CallTerms, extra: { nonce: string; exp: num
     tx: extra.tx,
     v: 1,
   }
+  if (extra.kind) payload.kind = extra.kind
+  return payload
 }
 
 export async function memoForTerms(terms: CallTerms): Promise<string> {
@@ -112,6 +123,13 @@ export function sideLabel(side: string | null | undefined): string {
   if (side === 'long') return 'Long'
   if (side === 'short') return 'Short'
   if (side === 'wait') return 'Wait'
+  return EMPTY
+}
+
+export function resultLabel(result: string | null | undefined): string {
+  if (result === 'win') return 'Win'
+  if (result === 'loss') return 'Loss'
+  if (result === 'flat') return 'Flat'
   return EMPTY
 }
 
@@ -177,21 +195,31 @@ export function readStoredCall(value: unknown): StoredCall {
   for (const key of ['id', 'address', 'asset', 'at', 'expiresAt', 'tx', 'memo'] as const) {
     if (typeof record[key] !== 'string' || record[key] === '') throw new Error('The call could not be read.')
   }
-  const price =
-    typeof record.price === 'number' && Number.isFinite(record.price) && record.price > 0 ? record.price : null
+  const result = record.result
+  if (result != null && result !== 'win' && result !== 'loss' && result !== 'flat') {
+    throw new Error('The call could not be read.')
+  }
   return {
     id: record.id as string,
     address: record.address as string,
     asset: record.asset as string,
     side,
-    price,
+    price: readPrice(record.price),
     at: record.at as string,
     expiresAt: record.expiresAt as string,
     tx: record.tx as string,
     memo: record.memo as string,
+    kind: record.kind === 'rwa' ? 'rwa' : 'crypto',
+    result: result === 'win' || result === 'loss' || result === 'flat' ? result : null,
+    resolvePrice: readPrice(record.resolvePrice),
+    resolveProxy: record.resolveProxy === true,
     cluster: 'devnet',
     paper: true,
   }
+}
+
+function readPrice(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 }
 
 export function readCallResponse(body: unknown): StoredCall {

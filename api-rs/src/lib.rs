@@ -9,6 +9,7 @@ pub mod desk;
 pub mod env;
 pub mod insights;
 pub mod oracle;
+pub mod resolve;
 pub mod score;
 pub mod screener;
 pub mod server;

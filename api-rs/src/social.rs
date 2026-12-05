@@ -2,6 +2,9 @@
 //! Memo whose text is `247macro:v1:` plus the sha256 of the canonical call terms. Nothing here
 //! moves tokens: the transaction may only be a Memo (and an optional compute-budget instruction).
 //! The devnet keypair is never loaded.
+//!
+//! Once the hour is up, `resolve_due` reads the CoinGecko print at expiry and stores win, loss,
+//! or flat. A call that has not expired stays open. A missing CoinGecko price is left open.
 
 use std::{
     collections::{HashMap, VecDeque},
@@ -22,7 +25,7 @@ use futures::future::BoxFuture;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
 
-use crate::{canon, snapshots, solana};
+use crate::{canon, cg::Cg, resolve, snapshots, solana};
 
 const BODY_LIMIT: usize = 4096;
 const RATE_WINDOW: Duration = Duration::from_secs(60);
@@ -43,6 +46,8 @@ const PAYLOAD_KEYS: &[&str] = &[
     "v",
 ];
 
+const CALL_COLUMNS: &str = "id, address, asset, side, price, taken_at, expires_at, tx_signature, memo, kind, result, resolve_price, resolve_proxy";
+
 const SCHEMA: &str = "\
 CREATE TABLE IF NOT EXISTS social_nonces (\
     nonce TEXT PRIMARY KEY,\
@@ -58,8 +63,16 @@ CREATE TABLE IF NOT EXISTS social_calls (\
     taken_at TEXT NOT NULL,\
     expires_at TEXT NOT NULL,\
     tx_signature TEXT NOT NULL UNIQUE,\
-    memo TEXT NOT NULL\
-);";
+    memo TEXT NOT NULL,\
+    kind TEXT NOT NULL DEFAULT 'crypto',\
+    result TEXT,\
+    resolve_price TEXT,\
+    resolve_proxy BOOLEAN NOT NULL DEFAULT FALSE\
+);\
+ALTER TABLE social_calls ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'crypto';\
+ALTER TABLE social_calls ADD COLUMN IF NOT EXISTS result TEXT;\
+ALTER TABLE social_calls ADD COLUMN IF NOT EXISTS resolve_price TEXT;\
+ALTER TABLE social_calls ADD COLUMN IF NOT EXISTS resolve_proxy BOOLEAN NOT NULL DEFAULT FALSE;";
 
 #[derive(Clone)]
 struct Call {
@@ -72,6 +85,10 @@ struct Call {
     expires_at: String,
     tx: String,
     memo: String,
+    kind: String,
+    result: Option<String>,
+    resolve_price: Option<String>,
+    resolve_proxy: bool,
 }
 
 #[derive(Debug)]
@@ -90,6 +107,7 @@ impl Reject {
     }
 }
 
+#[derive(Debug)]
 enum StoreError {
     Nonce,
     Tx,
@@ -116,10 +134,46 @@ trait CallStore: Send + Sync {
         exp: i64,
     ) -> BoxFuture<'a, Result<(), StoreError>>;
     fn get<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<Call>, StoreError>>;
+    fn due<'a>(&'a self, now_iso: &'a str) -> BoxFuture<'a, Result<Vec<Call>, StoreError>>;
+    fn close<'a>(
+        &'a self,
+        id: &'a str,
+        result: &'a str,
+        price: &'a str,
+        proxy: bool,
+    ) -> BoxFuture<'a, Result<bool, StoreError>>;
 }
 
 trait Chain: Send + Sync {
     fn lookup<'a>(&'a self, signature: &'a str) -> BoxFuture<'a, Result<ChainTx, ChainFail>>;
+}
+
+trait Quotes: Send + Sync {
+    fn at<'a>(
+        &'a self,
+        asset: &'a str,
+        kind: &'a str,
+        at_ms: i64,
+    ) -> BoxFuture<'a, Option<resolve::Quote>>;
+}
+
+struct CgQuotes {
+    cg: Cg,
+}
+
+impl Quotes for CgQuotes {
+    fn at<'a>(
+        &'a self,
+        asset: &'a str,
+        kind: &'a str,
+        at_ms: i64,
+    ) -> BoxFuture<'a, Option<resolve::Quote>> {
+        Box::pin(async move {
+            let path = resolve::chart_path(asset, kind)?;
+            let body = self.cg.get(&path, Duration::from_secs(30)).await.ok()?;
+            resolve::quote_from_chart(kind, body.as_ref(), at_ms)
+        })
+    }
 }
 
 struct Limiter {
@@ -155,6 +209,7 @@ impl Limiter {
 pub struct Social {
     store: Arc<dyn CallStore>,
     chain: Arc<dyn Chain>,
+    quotes: Arc<dyn Quotes>,
     limiter: Mutex<Limiter>,
     now: Arc<dyn Fn() -> Timestamp + Send + Sync>,
     max_hits: u32,
@@ -165,10 +220,52 @@ impl Social {
         Arc::new(Self {
             store: Arc::new(store),
             chain: Arc::new(DevnetChain::new(rpc)),
+            quotes: Arc::new(CgQuotes { cg: Cg::live() }),
             limiter: Mutex::new(Limiter::new()),
             now: Arc::new(Timestamp::now),
             max_hits: max_hits.clamp(1, 600),
         })
+    }
+
+    /// Close calls whose hour has passed. An open call, and a call with no CoinGecko price, stay open.
+    pub async fn resolve_due(&self) -> Result<usize, ()> {
+        let now = self.clock();
+        let due = self.store.due(&snapshots::iso(now)).await.map_err(|_| ())?;
+        let mut closed = 0usize;
+        for call in due {
+            let Some(expires) = parse_iso(&call.expires_at) else {
+                continue;
+            };
+            if expires > now {
+                continue;
+            }
+            let Some(quote) = self
+                .quotes
+                .at(&call.asset, &call.kind, expires.as_millisecond())
+                .await
+            else {
+                continue;
+            };
+            let Some(sealed) = serde_json::from_str::<f64>(&call.price)
+                .ok()
+                .filter(|price| price.is_finite() && *price > 0.0)
+            else {
+                continue;
+            };
+            let Some(printed) = price_text(&json!(quote.price)) else {
+                continue;
+            };
+            let outcome = resolve::judge(&call.side, sealed, quote.price);
+            if self
+                .store
+                .close(&call.id, outcome.as_str(), &printed, quote.proxy)
+                .await
+                .unwrap_or(false)
+            {
+                closed += 1;
+            }
+        }
+        Ok(closed)
     }
 
     fn clock(&self) -> Timestamp {
@@ -259,7 +356,12 @@ fn reject(reason: Reject) -> axum::response::Response {
 }
 
 fn call_json(call: &Call) -> Value {
-    let price: Value = serde_json::from_str(&call.price).unwrap_or(Value::Null);
+    let price: Value = positive_number(&call.price);
+    let resolve_price = call
+        .resolve_price
+        .as_deref()
+        .map(positive_number)
+        .unwrap_or(Value::Null);
     json!({
         "id": call.id,
         "address": call.address,
@@ -270,9 +372,20 @@ fn call_json(call: &Call) -> Value {
         "expiresAt": call.expires_at,
         "tx": call.tx,
         "memo": call.memo,
+        "kind": call.kind,
+        "result": call.result.as_deref().map(Value::from).unwrap_or(Value::Null),
+        "resolvePrice": resolve_price,
+        "resolveProxy": call.resolve_proxy,
         "cluster": "devnet",
         "paper": true,
     })
+}
+
+fn positive_number(text: &str) -> Value {
+    serde_json::from_str::<Value>(text)
+        .ok()
+        .filter(|value| value.as_f64().is_some_and(|n| n.is_finite() && n > 0.0))
+        .unwrap_or(Value::Null)
 }
 
 impl Social {
@@ -309,6 +422,10 @@ impl Social {
             expires_at: checked.expires_at,
             tx: checked.tx,
             memo,
+            kind: checked.kind,
+            result: None,
+            resolve_price: None,
+            resolve_proxy: false,
         };
         self.store
             .insert(&call, &checked.nonce, checked.exp)
@@ -339,6 +456,7 @@ struct Checked {
     tx: String,
     nonce: String,
     exp: i64,
+    kind: String,
 }
 
 fn split(body: &Value) -> Result<(String, String, Value), Reject> {
@@ -373,9 +491,19 @@ fn check_payload(payload: &Value, now: Timestamp) -> Result<Checked, Reject> {
     let obj = payload
         .as_object()
         .ok_or_else(|| Reject::bad("The payload is not valid."))?;
-    if obj.len() != PAYLOAD_KEYS.len() || PAYLOAD_KEYS.iter().any(|key| !obj.contains_key(*key)) {
+    let has_kind = obj.contains_key("kind");
+    let expected = PAYLOAD_KEYS.len() + usize::from(has_kind);
+    if obj.len() != expected || PAYLOAD_KEYS.iter().any(|key| !obj.contains_key(*key)) {
         return Err(Reject::bad("The payload is not valid."));
     }
+    let kind = if has_kind {
+        match payload["kind"].as_str() {
+            Some(kind @ ("crypto" | "rwa")) => kind.to_string(),
+            _ => return Err(Reject::bad("The payload is not valid.")),
+        }
+    } else {
+        "crypto".to_string()
+    };
     if payload["v"].as_i64() != Some(1) {
         return Err(Reject::bad("The payload is not valid."));
     }
@@ -451,6 +579,7 @@ fn check_payload(payload: &Value, now: Timestamp) -> Result<Checked, Reject> {
         tx: tx.to_string(),
         nonce: nonce.to_string(),
         exp,
+        kind,
     })
 }
 
@@ -695,8 +824,8 @@ impl CallStore for PgStore {
                 }
             })?;
             tx.execute(
-                "INSERT INTO social_calls (id, address, asset, side, price, taken_at, expires_at, tx_signature, memo) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
-                &[&call.id, &call.address, &call.asset, &call.side, &call.price, &call.at, &call.expires_at, &call.tx, &call.memo],
+                "INSERT INTO social_calls (id, address, asset, side, price, taken_at, expires_at, tx_signature, memo, kind, result, resolve_price, resolve_proxy) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+                &[&call.id, &call.address, &call.asset, &call.side, &call.price, &call.at, &call.expires_at, &call.tx, &call.memo, &call.kind, &call.result, &call.resolve_price, &call.resolve_proxy],
             )
             .await
             .map_err(|err| if is_unique(&err) { StoreError::Tx } else { StoreError::Unavailable })?;
@@ -710,23 +839,67 @@ impl CallStore for PgStore {
             let client = self.client.lock().await;
             let row = client
                 .query_opt(
-                    "SELECT id, address, asset, side, price, taken_at, expires_at, tx_signature, memo FROM social_calls WHERE id = $1",
+                    &format!("SELECT {CALL_COLUMNS} FROM social_calls WHERE id = $1"),
                     &[&id],
                 )
                 .await
                 .map_err(|_| StoreError::Unavailable)?;
-            Ok(row.map(|row| Call {
-                id: row.get(0),
-                address: row.get(1),
-                asset: row.get(2),
-                side: row.get(3),
-                price: row.get(4),
-                at: row.get(5),
-                expires_at: row.get(6),
-                tx: row.get(7),
-                memo: row.get(8),
-            }))
+            Ok(row.as_ref().map(call_from_row))
         })
+    }
+
+    fn due<'a>(&'a self, now_iso: &'a str) -> BoxFuture<'a, Result<Vec<Call>, StoreError>> {
+        Box::pin(async move {
+            let client = self.client.lock().await;
+            let rows = client
+                .query(
+                    &format!(
+                        "SELECT {CALL_COLUMNS} FROM social_calls WHERE result IS NULL AND expires_at <= $1 ORDER BY expires_at LIMIT 50"
+                    ),
+                    &[&now_iso],
+                )
+                .await
+                .map_err(|_| StoreError::Unavailable)?;
+            Ok(rows.iter().map(call_from_row).collect())
+        })
+    }
+
+    fn close<'a>(
+        &'a self,
+        id: &'a str,
+        result: &'a str,
+        price: &'a str,
+        proxy: bool,
+    ) -> BoxFuture<'a, Result<bool, StoreError>> {
+        Box::pin(async move {
+            let client = self.client.lock().await;
+            let updated = client
+                .execute(
+                    "UPDATE social_calls SET result = $2, resolve_price = $3, resolve_proxy = $4 WHERE id = $1 AND result IS NULL",
+                    &[&id, &result, &price, &proxy],
+                )
+                .await
+                .map_err(|_| StoreError::Unavailable)?;
+            Ok(updated == 1)
+        })
+    }
+}
+
+fn call_from_row(row: &tokio_postgres::Row) -> Call {
+    Call {
+        id: row.get(0),
+        address: row.get(1),
+        asset: row.get(2),
+        side: row.get(3),
+        price: row.get(4),
+        at: row.get(5),
+        expires_at: row.get(6),
+        tx: row.get(7),
+        memo: row.get(8),
+        kind: row.get(9),
+        result: row.get(10),
+        resolve_price: row.get(11),
+        resolve_proxy: row.get(12),
     }
 }
 
@@ -839,6 +1012,43 @@ mod tests {
                 Ok(guard.calls.get(id).cloned())
             })
         }
+
+        fn due<'a>(&'a self, now_iso: &'a str) -> BoxFuture<'a, Result<Vec<Call>, StoreError>> {
+            Box::pin(async move {
+                let guard = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+                let mut due: Vec<Call> = guard
+                    .calls
+                    .values()
+                    .filter(|call| call.result.is_none() && call.expires_at.as_str() <= now_iso)
+                    .cloned()
+                    .collect();
+                due.sort_by(|a, b| a.expires_at.cmp(&b.expires_at));
+                due.truncate(50);
+                Ok(due)
+            })
+        }
+
+        fn close<'a>(
+            &'a self,
+            id: &'a str,
+            result: &'a str,
+            price: &'a str,
+            proxy: bool,
+        ) -> BoxFuture<'a, Result<bool, StoreError>> {
+            Box::pin(async move {
+                let mut guard = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+                let Some(call) = guard.calls.get_mut(id) else {
+                    return Ok(false);
+                };
+                if call.result.is_some() {
+                    return Ok(false);
+                }
+                call.result = Some(result.to_string());
+                call.resolve_price = Some(price.to_string());
+                call.resolve_proxy = proxy;
+                Ok(true)
+            })
+        }
     }
 
     struct ScriptChain {
@@ -870,6 +1080,19 @@ mod tests {
         }
     }
 
+    struct NoQuotes;
+
+    impl Quotes for NoQuotes {
+        fn at<'a>(
+            &'a self,
+            _asset: &'a str,
+            _kind: &'a str,
+            _at_ms: i64,
+        ) -> BoxFuture<'a, Option<resolve::Quote>> {
+            Box::pin(async move { None })
+        }
+    }
+
     fn wallet() -> SigningKey {
         SigningKey::from_bytes(&[7u8; 32])
     }
@@ -889,6 +1112,7 @@ mod tests {
             chain: Arc::new(ScriptChain {
                 inner: Mutex::new(script),
             }),
+            quotes: Arc::new(NoQuotes),
             limiter: Mutex::new(Limiter::new()),
             now: Arc::new(move || now),
             max_hits,
@@ -1109,6 +1333,10 @@ mod tests {
         assert_eq!(created["call"]["expiresAt"], "2026-12-05T19:00:00.000Z");
         assert_eq!(created["call"]["cluster"], "devnet");
         assert_eq!(created["call"]["paper"], json!(true));
+        assert!(created["call"]["result"].is_null());
+        assert!(created["call"]["resolvePrice"].is_null());
+        assert_eq!(created["call"]["resolveProxy"], json!(false));
+        assert_eq!(created["call"]["kind"], "crypto");
         assert_eq!(created["call"]["memo"], memo);
         let id = created["call"]["id"].as_str().unwrap();
         let client = reqwest::Client::new();
@@ -1282,5 +1510,127 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(oversized.status(), 413);
+    }
+
+    #[test]
+    fn kind_is_crypto_or_rwa_and_stays_out_of_the_memo() {
+        let now = fixed_now();
+        let mut body = payload(&tx_sig(1), "0123456789abcdef", now.as_second() + 60);
+        let checked = check_payload(&body, now).unwrap();
+        assert_eq!(checked.kind, "crypto");
+        let hash = canon::hash_value(&checked.terms);
+        body["kind"] = json!("rwa");
+        let rwa = check_payload(&body, now).unwrap();
+        assert_eq!(rwa.kind, "rwa");
+        assert_eq!(canon::hash_value(&rwa.terms), hash);
+        body["kind"] = json!("stock");
+        assert!(check_payload(&body, now).is_err());
+    }
+
+    fn paper(id: &str, asset: &str, kind: &str, side: &str, price: &str, expires_at: &str) -> Call {
+        Call {
+            id: id.into(),
+            address: "addr".into(),
+            asset: asset.into(),
+            side: side.into(),
+            price: price.into(),
+            at: "2026-12-05T18:00:00.000Z".into(),
+            expires_at: expires_at.into(),
+            tx: id.into(),
+            memo: "247macro:v1:abc".into(),
+            kind: kind.into(),
+            result: None,
+            resolve_price: None,
+            resolve_proxy: false,
+        }
+    }
+
+    #[tokio::test]
+    async fn expired_calls_close_from_coingecko_fixtures() {
+        use crate::cg::CgError;
+
+        let expiry = "2026-12-05T19:00:00.000Z";
+        let at_ms = expiry.parse::<Timestamp>().unwrap().as_millisecond();
+        let now = "2026-12-05T19:30:00Z".parse::<Timestamp>().unwrap();
+        let mut responses: HashMap<String, Result<Arc<Value>, CgError>> = HashMap::new();
+        for (asset, price) in [
+            ("btc", 110.0),
+            ("eth", 110.0),
+            ("eq", 100.0),
+            ("hold", 40.0),
+            ("zero", 0.0),
+        ] {
+            let path = resolve::chart_path(asset, "crypto").unwrap();
+            responses.insert(path, Ok(Arc::new(json!({ "prices": [[at_ms, price]] }))));
+        }
+        let nvda = resolve::chart_path("nvda", "rwa").unwrap();
+        responses.insert(
+            nvda,
+            Ok(Arc::new(json!({
+                "prices": [[at_ms, 999.0]],
+                "tokenized_prices": [[at_ms, 106.2]],
+            }))),
+        );
+        let state = Arc::new(Social {
+            store: Arc::new(MemoryStore::default()),
+            chain: Arc::new(ScriptChain {
+                inner: Mutex::new(Script {
+                    found: false,
+                    failed: false,
+                    memo_only: true,
+                    memo: None,
+                    fee_payer: String::new(),
+                }),
+            }),
+            quotes: Arc::new(CgQuotes {
+                cg: Cg::replay(responses, at_ms, "https://pro-api.coingecko.com/api/v3"),
+            }),
+            limiter: Mutex::new(Limiter::new()),
+            now: Arc::new(move || now),
+            max_hits: 30,
+        });
+        let later = "2026-12-05T20:30:00.000Z";
+        let rows = [
+            paper("btc", "btc", "crypto", "long", "100", expiry),
+            paper("eth", "eth", "crypto", "short", "100", expiry),
+            paper("eq", "eq", "crypto", "long", "100", expiry),
+            paper("hold", "hold", "crypto", "wait", "50", expiry),
+            paper("nvda", "nvda", "rwa", "long", "100", expiry),
+            paper("later", "later", "crypto", "long", "100", later),
+            paper("gone", "gone", "crypto", "long", "100", expiry),
+            paper("zero", "zero", "crypto", "long", "100", expiry),
+        ];
+        for call in &rows {
+            state
+                .store
+                .insert(call, &format!("n{}", call.id), 0)
+                .await
+                .unwrap();
+        }
+        assert_eq!(state.resolve_due().await.unwrap(), 5);
+
+        let btc = state.store.get("btc").await.unwrap().unwrap();
+        assert_eq!(btc.result.as_deref(), Some("win"));
+        assert_eq!(btc.resolve_price.as_deref(), Some("110"));
+        assert!(!btc.resolve_proxy);
+        let eth = state.store.get("eth").await.unwrap().unwrap();
+        assert_eq!(eth.result.as_deref(), Some("loss"));
+        assert_eq!(eth.resolve_price.as_deref(), Some("110"));
+        let eq = state.store.get("eq").await.unwrap().unwrap();
+        assert_eq!(eq.result.as_deref(), Some("flat"));
+        assert_eq!(eq.resolve_price.as_deref(), Some("100"));
+        let hold = state.store.get("hold").await.unwrap().unwrap();
+        assert_eq!(hold.result.as_deref(), Some("flat"));
+        assert_eq!(hold.resolve_price.as_deref(), Some("40"));
+        let nvda = state.store.get("nvda").await.unwrap().unwrap();
+        assert_eq!(nvda.result.as_deref(), Some("win"));
+        assert_eq!(nvda.resolve_price.as_deref(), Some("106.2"));
+        assert!(nvda.resolve_proxy);
+        for id in ["later", "gone", "zero"] {
+            let call = state.store.get(id).await.unwrap().unwrap();
+            assert_eq!(call.result, None, "{id}");
+            assert_eq!(call.resolve_price, None, "{id}");
+        }
+        assert_eq!(state.resolve_due().await.unwrap(), 0);
     }
 }
