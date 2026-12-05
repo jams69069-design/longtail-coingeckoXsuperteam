@@ -24,6 +24,15 @@ Rules for everyone who works in this repo, human or AI. If a rule here conflicts
 - Never merge or push to `main` with red CI. If `main` is red, fixing it comes first.
 - Delete branches after they are merged.
 
+## Task tracking (ClickUp + GitHub Issues)
+
+Tasks live in ClickUp, folder `longtail` in the nudu space: lists Roadmap, Desarrollo, and Bugs e incidentes. Statuses: backlog, asignada, en curso, en revisión, hecha.
+
+1. Read the ClickUp task and its GitHub issue (title `[CU-<id>] ...`) before starting. Move the task to **en curso**.
+2. Branch and PR names include `CU-<id>`, e.g. `cu-<id>-short-description`; the PR title starts with `[CU-<id>]` and the body links the task and closes the issue.
+3. When done, comment the PR link on the ClickUp task and move it to **en revisión**, only with green CI.
+4. Never mark a task **hecha**. Only Joaquín does that, after merging.
+
 ## Security
 
 - Never commit API keys, keypairs or `.env` files. The devnet keypair lives outside the repo (`~/dev/env/longtail`, set through `KEYPAIR_DIR`).
