@@ -36,13 +36,21 @@ Si el finde ya tiene Memo, hay una segunda línea de pool.
 
 La liquidez es la reserva del pool contra la reserva guardada el viernes. Si la muestra de trades no cruza el cierre, no hay conteo.
 
+## Work before 1 Dec 2026
+
+Rust API (`api-rs`), web screener (`web/`), historical backfill, and devnet oracle commitment.
+
+## Work since 1 Dec 2026 (Seeker mobile app)
+
+Native Android Expo app in `mobile/` and the backend `social` service (`api-rs/src/bin/social.rs`). Judges can install the release APK, connect via Mobile Wallet Adapter, and take paper calls anchored on devnet with CoinGecko prices.
+
 ## How Coingecko API is used
 
 La clave va en el header, nunca en la URL ni en el navegador. La carta de la acción usa `GET /rwas/markets`, `GET /rwas/{id}/market_chart`, `GET /onchain/networks/solana/tokens/{mint}/pools` y `GET /onchain/networks/solana/tokens/{mint}/trades`. Cada cifra de la tabla enlaza el request. La atribución visible es `Data by Coingecko API`.
 
 ## How Solana is used
 
-Los pools de Solana son la reserva de la acción. El anchor de Rust manda un Memo del programa `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr` con el hash del finde. La pantalla enlaza esa transacción. El cluster por defecto es devnet.
+Los pools de Solana son la reserva de la acción. El anchor de Rust manda un Memo del programa `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr` con el hash del finde. La pantalla enlaza esa transacción. El cluster por defecto es devnet. Mobile wallet integration uses MWA (Mobile Wallet Adapter) with devnet transactions.
 
 ## Weekend backfill and oracle
 
